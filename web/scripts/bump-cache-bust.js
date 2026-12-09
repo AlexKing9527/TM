@@ -15,13 +15,10 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const lib = require('./lib-cache-bust.js');
 // 本脚本在 web/scripts/ 下：WEB = web/，REPO = 仓库根（只用于打印相对路径与定位 web/index.html）
 const WEB = path.resolve(__dirname, '..');
 const REPO = path.resolve(WEB, '..');
-
-const VER_RE = /\?v=[a-zA-Z0-9_-]+/g;
-const SKIP_DIRS = new Set(['.bak-r103', '.bak-r106', '.git', 'node_modules', 'scripts', 'docs']);
-const JS_TARGETS = ['feature-manifest.js', 'tm-feature-loader.js'];
 
 function todayVer() {
   const d = new Date();
@@ -38,38 +35,24 @@ if (!/^[a-zA-Z0-9_-]+$/.test(newTag)) {
   process.exit(1);
 }
 
-function* walk(dir, ext) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.isDirectory()) {
-      if (SKIP_DIRS.has(e.name)) continue;
-      yield* walk(path.join(dir, e.name), ext);
-    } else if (e.isFile() && ext.test(e.name)) {
-      yield path.join(dir, e.name);
-    }
-  }
-}
-
 function targets() {
-  const html = [...walk(WEB, /\.html$/)];
-  const js = JS_TARGETS.map((name) => path.join(WEB, name)).filter((abs) => fs.existsSync(abs));
-  return html.concat(js);
+  return lib.cacheBustTargets(WEB);
 }
 
 function scan(text) {
-  return text.match(VER_RE) || [];
+  return lib.scan(text);
 }
 
 function short(abs) {
   return path.relative(REPO, abs).replace(/\\/g, '/');
 }
 
-// buildVersion 1.3.5.3 → 'tm1355'。约定：戳跟着版本走，否则 OTA 后玩家端继续吃旧缓存。
+// buildVersion 1.3.5.3 → 'tm1353'。约定：戳跟着版本走，否则 OTA 后玩家端继续吃旧缓存。
 function expectedTagFromBuild() {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
     const version = String((pkg.build && pkg.build.buildVersion) || pkg.version || '').trim();
-    if (!/^\d+(\.\d+)*$/.test(version)) return '';
-    return 'tm' + version.replace(/\./g, '');
+    return lib.tagFromVersion(version);
   } catch (_) {
     return '';
   }
@@ -104,10 +87,10 @@ function check() {
   const total = perFile.reduce((sum, item) => sum + item[1], 0);
   const actualTag = values[0][0].slice(3);
   const expectedTag = expectedTagFromBuild();
-  // 只警告不拦：真修法是让 release.js 自己扇出（计划 B.4），那要动发版脚本，得在发版机上验。
+  // release.js --prepare 已会随版本扇出全部缓存戳；这里仍警告，覆盖手工改版本号的场景。
   if (expectedTag && actualTag !== expectedTag) {
     console.warn('[bump-cache-bust] WARN 缓存戳 ' + actualTag + ' 与 package buildVersion 推出的 ' + expectedTag + ' 不同步');
-    console.warn('                     OTA 后玩家端会继续命中旧缓存。发版前跑：node scripts/bump-cache-bust.js ' + expectedTag);
+    console.warn('                     OTA 后玩家端会继续命中旧缓存。跑：node scripts/bump-cache-bust.js ' + expectedTag);
   }
   console.log('[bump-cache-bust] PASS ?v=' + actualTag + ' · ' + perFile.length + ' 个文件 · ' + total + ' 处');
 }
@@ -121,13 +104,11 @@ function rewrite() {
     const before = fs.readFileSync(file, 'utf8');
     const hits = scan(before);
     if (!hits.length) continue;
-    const after = before.replace(VER_RE, () => target);
-    const afterHits = scan(after);
-    if (afterHits.length !== hits.length) {
-      throw new Error(short(file) + ' 替换前后数量不一致：' + hits.length + ' → ' + afterHits.length);
-    }
-    if (afterHits.some((hit) => hit !== target)) {
-      throw new Error(short(file) + ' 替换后仍有非目标取值（正则未覆盖），中止');
+    let after;
+    try {
+      after = lib.rewriteTag(before, newTag);
+    } catch (error) {
+      throw new Error(short(file) + ' ' + (error && error.message ? error.message : error));
     }
     if (after === before) continue;
     fs.writeFileSync(file, after, 'utf8');
