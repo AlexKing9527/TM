@@ -2826,8 +2826,8 @@
     },
     {
       "path": "battle/index.html",
-      "sha256": "0a36a3942e16783a369b7aec6f0187ecc667bba23d28595c696963d31bfba265",
-      "size": 386489
+      "sha256": "95b4c9f4be06d7ea9f362e79dde90298dd034fcc2852b4c723cef96d8d34cd5f",
+      "size": 386349
     },
     {
       "path": "battle/render-resolution.js",
@@ -3111,8 +3111,8 @@
     },
     {
       "path": "editor.html",
-      "sha256": "25c9b14f06e63495ec2ec382cecae64b0f57759ffbafb5cb04fbd054069f2f36",
-      "size": 186374
+      "sha256": "53a61efd233571fb5fa5ded55da6fe8599dda16cab2897e0d6956919ddefe032",
+      "size": 185914
     },
     {
       "path": "editor.js",
@@ -3121,8 +3121,8 @@
     },
     {
       "path": "feature-manifest.js",
-      "sha256": "3238ad8408f1dcd5fbb95c3461ab953b2fcea18a60c3c5b601f07777f86c2a96",
-      "size": 2597
+      "sha256": "00dfa41d2dd7468d2903fe7bc9a6c78979cb739fe77c375b7a050d11fe9f01dd",
+      "size": 2471
     },
     {
       "path": "generated/tm-ai-change-applier.bundle.js",
@@ -3136,8 +3136,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "cdb57033af8daf05ef26377d6ab7143c8ca6af11a7ac47bdbba73ce837e909e6",
-      "size": 103954
+      "sha256": "c358ad1373db11ee8ba3f450097ec8484565cc0bab6cba4c0f2cbcb455dff3b4",
+      "size": 96707
     },
     {
       "path": "INDEX.md",
@@ -3571,8 +3571,8 @@
     },
     {
       "path": "map-editor.html",
-      "sha256": "89fc5fe10324063b8e4bc5bd85f88c2f18bb16e5ceb8464e1618a46584b74efa",
-      "size": 114005
+      "sha256": "369e723a9de92427112f4af4450cd421598bb323f6dc57874d2d55eb8ac4d936",
+      "size": 113767
     },
     {
       "path": "map-integration.js",
@@ -3911,8 +3911,8 @@
     },
     {
       "path": "preview/scenario-editor-reset-preview.html",
-      "sha256": "6cae3a9ba05327f975ec1d9775b084beba29221733668cd5109c978d8d68612b",
-      "size": 34536
+      "sha256": "b51970f0f683b2b43b6dc191569446509a42d805da671d7ed1d7453056f71976",
+      "size": 34004
     },
     {
       "path": "preview/scenario-editor-reset-style.css",
@@ -4161,8 +4161,8 @@
     },
     {
       "path": "tm-battle-embed.js",
-      "sha256": "84561e64f6c1ba613302f27eee3b97da02cab0e3d986e6cad613526bf73a7467",
-      "size": 5122
+      "sha256": "99e289860ecc3beb1f04c842139323ef475cf7021a874305320a3d83a3a0592f",
+      "size": 5174
     },
     {
       "path": "tm-battle-resolve.js",
@@ -4951,8 +4951,8 @@
     },
     {
       "path": "tm-feature-loader.js",
-      "sha256": "890b7c2a7bb760f3975ffd2234b026b4abd6ae5cc63236a9052dc1e2ba06e6a2",
-      "size": 22644
+      "sha256": "222ca39bd6390a19100feea05228770f8f740a28b4d18a9198842010cd2130df",
+      "size": 22626
     },
     {
       "path": "tm-feedback-loops.js",
@@ -6221,8 +6221,8 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "abc40fa92038cdea4e034fd8f382694794c2474644a654a998c79c4e9c07e37a",
-      "size": 168544
+      "sha256": "025cd004ef1afe630291bbf0666fd5f1c4e4e30e853f1996a71ee45e028a34c9",
+      "size": 161329
     },
     {
       "path": "tm-start-selector.js",

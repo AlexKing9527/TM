@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  var BATTLE_URL = 'battle/index.html?v=20260914-battle7'; // 带缓存戳，避免旧iframe协议配新主游戏
+  var BATTLE_URL = 'battle/index.html?v=' + (window._TM_CACHE_V || 'dev'); // 带缓存戳，避免旧iframe协议配新主游戏；戳由 index.html 从 meta 派生
   var START_TIMEOUT = 12000;
 
   function launch(config) {

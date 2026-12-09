@@ -13,6 +13,10 @@ node scripts/lint-arch-all.js || {
   echo "[pre-push] 架构守卫红——修复后再推。"
   exit 1
 }
+node scripts/bump-cache-bust.js --check || {
+  echo "[pre-push] 缓存戳不唯一——跑 node scripts/bump-cache-bust.js <tag> 统一后再推。"
+  exit 1
+}
 node ../scripts/regen-derived.js --check --head --after-lint || {
   echo "[pre-push] 派生文件过期——照上面的修法重生成、提交后再推。"
   exit 1

@@ -56,9 +56,12 @@ jobs:
         run: node scripts/verify-release-contract.js
       - name: Hot-update builder fixture
         run: node web/scripts/verify-hot-builder-gates.js
-      - name: Architecture guards (8/8)
+      - name: Architecture guards (umbrella)
         working-directory: web
         run: node scripts/lint-arch-all.js
+      - name: Cache-bust tag is unique
+        working-directory: web
+        run: node scripts/bump-cache-bust.js --check
       - name: Full smoke suite
         working-directory: web
         run: node scripts/ci-smokes.js --jobs 2
