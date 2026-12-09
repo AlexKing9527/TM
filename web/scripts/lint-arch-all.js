@@ -31,13 +31,14 @@ const CHECKS = [
   { name: 'lint-silent-catch', file: 'lint-silent-catch.js' },
   { name: 'lint-smoke-source-pins', file: 'lint-smoke-source-pins.js' },
   { name: 'lint-admin-tree', file: 'lint-admin-tree.js' },
+  { name: 'build-arch-metrics', file: 'build-arch-metrics.js', args: ['--check'] },
   { name: 'ref-check', file: 'ref-check.js' }
 ];
 
 let failed = 0;
 for (const c of CHECKS) {
   const t0 = Date.now();
-  const r = cp.spawnSync(process.execPath, [path.join(__dirname, c.file)], { encoding: 'utf8', windowsHide: true });
+  const r = cp.spawnSync(process.execPath, [path.join(__dirname, c.file)].concat(c.args || []), { encoding: 'utf8', windowsHide: true });
   const ok = r.status === 0;
   if (!ok) failed++;
   console.log(`[lint-arch-all] ${ok ? 'PASS' : 'FAIL'}  ${c.name} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);

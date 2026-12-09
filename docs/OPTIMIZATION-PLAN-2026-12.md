@@ -35,7 +35,7 @@ T8  失败回滚：git checkout -- <本步文件>，删除 docs/.plan-backup/<st
 
 | 代号 | 命令 | 通过条件 |
 |---|---|---|
-| `[G1]` | `node web/scripts/lint-arch-all.js` | `PASS — 架构守卫全绿`（现 19 项，不是文档里写的 8 项） |
+| `[G1]` | `node web/scripts/lint-arch-all.js` | `PASS — 架构守卫全绿`（现 20 项，不是文档里写的 8 项；新增 `build-arch-metrics --check`） |
 | `[G2]` | `node web/scripts/ci-smokes.js` | `0 FAIL`，`[ci-smokes] PASS gate` |
 | `[G3]` | `node scripts/regen-derived.js --check` | 全 `fresh`，无 `stale` |
 | `[R]` | `node scripts/regen-derived.js` | 动过 `web/*.js` / `*.html` 后**必须**跑；随后 `git diff` 里应只多出 3 份清单 |
@@ -396,3 +396,13 @@ T8  失败回滚：git checkout -- <本步文件>，删除 docs/.plan-backup/<st
 另外 `git config core.hooksPath` 为空 —— `hooks/pre-push` 在本机其实没生效，新加的缓存戳校验只有在装了钩子（或走 GitHub Actions）的机器上才拦得住。装钩子属于 A 阶段余项。
 
 
+
+## 14. 执行记录 · 第二批（B.4 + C + H 的体检脚本）
+
+| 步骤 | 落地物 | 验证 |
+|---|---|---|
+| B.4 缓存戳随发版扇出 | 新增 `web/scripts/lib-cache-bust.js`，把「哪些文件带 `?v=`、怎么改」收敛成唯一规则；`bump-cache-bust.js` 改为调用它；`release.js` 的 `planVersionFanOut` 把全部缓存戳文件纳入**同一个原子扇出事务**（带 .bak、写后回读、失败整体回滚）；`validateVersionFanOutPlan` 校验每处 `?v=` 都是新版本值且不漏文件 | `release.js --self-test` **51 项 PASS**（原 48，新增：三文件全盖 tm9999 / 5 处无遗漏 / 漏同步计划被拒）；`bump-cache-bust --check` 625 处 PASS |
+| C 文档自证 | 新增 `web/scripts/build-arch-metrics.js` + `arch-metrics.json`（10 项指标 + `rules` 口径段 + `--check`）；挂进 `[G1]`（19→20）；`ARCHITECTURE.md` 的 310/662/15,668/159 等手写数字全部改成对 JSON 的引用；`AGENTS.md` 修正门禁数、smoke 数并补上缓存戳/资产闸/一键体检命令 | `build-arch-metrics --check` 10 项一致；`lint-arch-all` 20/20 PASS |
+| H 一键体检 | 新增 `scripts/verify-release-health.js`，串 G1–G9，版本号从 `package.json` 推导；`--quick` 跳 G2 全量 smoke | `--quick` 实测 **8 PASS + 1 SKIP，0 未过**；G8 报 `assets 554/554 · png 538/538` |
+
+**指标口径的一个差异（避免后人以为数字对不上）**：§1 快照是早期人工抽查口径（2119 js / 3329 空 catch / 1046 全局名）；机器口径改为「git 跟踪的 web/*.js，排除度量脚本自身」，当前是 **2135 / 3338 / 1276（其中 194 个被 ≥2 文件赋值）**。两者不是同一把尺子，趋势可比、绝对值不可混用；`arch-metrics.json` 的 `rules` 段是唯一权威。

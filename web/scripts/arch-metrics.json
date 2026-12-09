@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "rules": {
+    "source": "git ls-files -- web（只看已跟踪文件，忽略本机 untracked/generated 垃圾；排除度量脚本自身，避免规则文案里的 GM./DA. 被自己统计）",
+    "scriptSrcCount": "web/index.html 中带 src= 的 <script> 标签数",
+    "inlineScriptCount": "web/index.html 中不带 src= 的 <script> 开标签数",
+    "jsFileCount": "git 跟踪且位于 web/ 下、扩展名为 .js 的文件数",
+    "totalLines": "上述 js 文件的换行分隔行数之和",
+    "gmReads": "上述 js 中 GM. 的出现次数（读+写都算，守卫另有 lint-gm-writes 只管写）",
+    "daCalls": "上述 js 中 DA. 的出现次数",
+    "windowGlobals": "上述 js 中 window.<名字> = 的唯一名字数",
+    "duplicateGlobals": "被 2 个及以上不同 js 文件赋值的 window.<名字> 数量",
+    "emptyCatch": "上述 js 中 catch(...) { } 空块数（允许空白，不允许注释）",
+    "eagerBytes": "index.html 里每个 <script src> 指向的文件 size 之和（URL 去掉 ?v= 后）"
+  },
+  "metrics": {
+    "scriptSrcCount": 499,
+    "inlineScriptCount": 15,
+    "jsFileCount": 2135,
+    "totalLines": 939316,
+    "gmReads": 26517,
+    "daCalls": 224,
+    "windowGlobals": 1276,
+    "duplicateGlobals": 194,
+    "emptyCatch": 3338,
+    "eagerBytes": 22664499
+  }
+}

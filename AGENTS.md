@@ -82,11 +82,15 @@ node scripts/release.js --publish --version 1.3.4.9 --with-installer --notes "�
 ## 五、发版前后必绿的门禁（本机先跑，别指望 CI 兜底）
 
 ```bash
-node web/scripts/ci-smokes.js               # 全量 smoke（现 774）·0 FAIL
-node web/scripts/lint-arch-all.js           # 架构守卫 8/8（棘轮·基线只降不升）
+node scripts/verify-release-health.js --quick # 一条命令跑完下面 9 门（--quick 跳 G2 全量 smoke）；发版前去掉 --quick 跑全量
+node web/scripts/ci-smokes.js               # 全量 smoke（现 1152）·0 FAIL（本机老 CPU 上 workshop-lock-recovery 可能撞压力期限，需在发版机复核）
+node web/scripts/lint-arch-all.js           # 架构守卫伞形 20 项（棘轮·基线只降不升·含 arch-metrics --check）
+node web/scripts/bump-cache-bust.js --check # ?v= 取值唯一·不许硬编码 _TM_CACHE_V·与 buildVersion 同步则无警告
 node web/scripts/verify-official-scenario-parity.js   # 官方剧本派生对账
 node scripts/verify-release-contract.js     # 跨管线契约 + 热更基线逐文件对齐
 node scripts/sync-hot-baseline.js --check --version <版本>   # 基线=纯跟踪树·PASS
+# 资产完整性由 build-hot-update-package.js 的 GATE-6b 在打包时硬拦：
+# 基线声明的 assets/ 打包覆盖率 < 0.9 即 exit 1（1.3.4.9 丢图事故）。非发版机的 4/554 会被拒，属预期。
 ```
 
 CI（push main 触发 `guards` + `mobile-release-contracts`；ship-* release 触发 `pages-production`）会复跑这些。**别直接推 main 绕过 review**（`CLAUDE.md` 协作纪律）——除非仓主明确让你直接发版。

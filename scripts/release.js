@@ -32,6 +32,8 @@ const os = require('os');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const windowsSigning = require('./lib/windows-signing.js');
+// 2026-12·缓存戳规则只有一份：手工 bump 工具与本文件共用，避免「index.html 改了、清单没改」。
+const cacheBust = require('../web/scripts/lib-cache-bust.js');
 
 const REAL_ROOT = path.resolve(__dirname, '..');
 
@@ -409,31 +411,47 @@ function planVersionFanOut(code) {
   indexNext = _replaceFanOutAnchor(indexNext, 'index.html footer 版本号',
     /(<span id="tm-foot-ver">)[\d.]+(<\/span>)/, '$1' + CFG.version + '$2');
 
-  return {
-    version: CFG.version,
-    versionCode: code,
-    semver,
-    descriptions: [
-      'package.json·version/buildVersion/output/artifactName',
-      'package-lock.json·version/packages[""]',
-      'mobile/release-version.json·version/versionCode',
-      'web/version.json',
-      'index.html meta tm-version',
-      'index.html footer 版本号'
-    ],
-    edits: [
-      { path: packageFile, original: packageOriginal, content: Buffer.from(JSON.stringify(pkg, null, 2) + '\n') },
-      { path: lockFile, original: lockOriginal, content: Buffer.from(JSON.stringify(lock, null, 2) + '\n') },
-      { path: mobileFile, original: mobileOriginal, content: Buffer.from(JSON.stringify({ version: CFG.version, versionCode: code }, null, 2) + '\n') },
-      { path: versionFile, original: versionOriginal, content: Buffer.from(JSON.stringify({ version: CFG.version, date: today(), notes: CFG.notes || '' }, null, 2) + '\n') },
-      { path: indexFile, original: indexOriginal, content: Buffer.from(indexNext) }
-    ]
-  };
+  // 2026-12·缓存戳随版本一起盖，且所有带 ?v= 的文件进同一个原子事务：
+  // 只改 index.html 会让 --check 看到两种取值，等于 prepare 一出就红。规则取自共享模块。
+  const cacheTag = cacheBust.tagFromVersion(CFG.version);
+  indexNext = cacheBust.rewriteTag(indexNext, cacheTag);
+  if (!cacheBust.scan(indexNext).length) {
+    throw _fanOutError('扇出失败·index.html 没有 ?v= 缓存戳锚点');
+  }
+  const edits = [
+    { path: packageFile, original: packageOriginal, content: Buffer.from(JSON.stringify(pkg, null, 2) + '\n') },
+    { path: lockFile, original: lockOriginal, content: Buffer.from(JSON.stringify(lock, null, 2) + '\n') },
+    { path: mobileFile, original: mobileOriginal, content: Buffer.from(JSON.stringify({ version: CFG.version, versionCode: code }, null, 2) + '\n') },
+    { path: versionFile, original: versionOriginal, content: Buffer.from(JSON.stringify({ version: CFG.version, date: today(), notes: CFG.notes || '' }, null, 2) + '\n') },
+    { path: indexFile, original: indexOriginal, content: Buffer.from(indexNext) }
+  ];
+  const descriptions = [
+    'package.json·version/buildVersion/output/artifactName',
+    'package-lock.json·version/packages[""]',
+    'mobile/release-version.json·version/versionCode',
+    'web/version.json',
+    'index.html meta tm-version',
+    'index.html footer 版本号'
+  ];
+  let tagFileCount = 1;
+  for (const file of cacheBust.cacheBustTargets(P.web())) {
+    if (path.resolve(file) === path.resolve(indexFile)) continue;
+    const original = _readFanOutFile(file, '缓存戳文件');
+    const text = original.toString('utf-8');
+    if (!cacheBust.scan(text).length) continue;
+    const next = cacheBust.rewriteTag(text, cacheTag);
+    if (next === text) continue;
+    edits.push({ path: file, original, content: Buffer.from(next) });
+    tagFileCount++;
+  }
+  descriptions.push('index.html 与运行时清单的 ?v= 缓存戳（' + tagFileCount + ' 文件 → ' + cacheTag + '）');
+
+  return { version: CFG.version, versionCode: code, semver, descriptions, edits };
 }
 
 function validateVersionFanOutPlan(plan) {
-  if (!plan || !Array.isArray(plan.edits) || plan.edits.length !== 5) {
-    throw _fanOutError('扇出计划必须完整包含 5 个目标文件');
+  if (!plan || !Array.isArray(plan.edits) || plan.edits.length < 5) {
+    throw _fanOutError('扇出计划必须至少包含 5 个版本目标文件');
   }
   const paths = new Set();
   plan.edits.forEach(edit => {
@@ -464,6 +482,27 @@ function validateVersionFanOutPlan(plan) {
   if (!(new RegExp('<meta\\s+name="tm-version"\\s+content="' + escaped + '"')).test(html)
     || !(new RegExp('<span id="tm-foot-ver">' + escaped + '<\\/span>')).test(html)) {
     throw _fanOutError('扇出计划校验失败·index.html 版本锚点');
+  }
+  // 缓存戳：计划里每一处 ?v= 都必须是新版本推出的值，且不能有漏网文件。
+  const cacheTag = cacheBust.tagFromVersion(plan.version);
+  let stamped = 0;
+  plan.edits.forEach(edit => {
+    const hits = cacheBust.scan(edit.content.toString('utf-8'));
+    if (!hits.length) return;
+    stamped += hits.length;
+    if (hits.some(hit => hit !== '?v=' + cacheTag)) {
+      throw _fanOutError('扇出计划校验失败·缓存戳未同步·' + edit.path);
+    }
+  });
+  if (!stamped) throw _fanOutError('扇出计划校验失败·没有任何 ?v= 缓存戳锚点');
+  const planned = new Set(plan.edits.map(edit => path.resolve(edit.path)));
+  for (const file of cacheBust.cacheBustTargets(P.web())) {
+    const hits = cacheBust.scan(fs.readFileSync(file, 'utf8'));
+    if (!hits.length) continue;
+    // 已经是目标值的文件无需进计划；只有「当前还是旧值」的文件漏了才算漏网。
+    if (hits.some(hit => hit !== '?v=' + cacheTag) && !planned.has(path.resolve(file))) {
+      throw _fanOutError('扇出计划校验失败·漏掉缓存戳文件·' + file);
+    }
   }
   return plan;
 }
@@ -953,7 +992,11 @@ function selfTest() {
   fs.writeFileSync(path.join(tmp, 'mobile', 'release-version.json'), JSON.stringify({ version: '1.3.3.5', versionCode: 1335 }, null, 2));
   fs.writeFileSync(path.join(tmp, 'web', 'version.json'), JSON.stringify({ version: '1.3.3.5' }));
   fs.writeFileSync(path.join(tmp, 'web', 'index.html'),
-    '<meta name="tm-version" content="1.3.3.5"><div class="f-ver">天 命　测试版 <span id="tm-foot-ver">1.3.3.5</span></div>');
+    '<meta name="tm-version" content="1.3.3.5"><div class="f-ver">天 命　测试版 <span id="tm-foot-ver">1.3.3.5</span></div>'
+    + '<script src="a.js?v=tm1335"></script><script src="b.js?v=tm1335"></script>');
+  // 缓存戳也在两份运行时清单里——fanOut 必须一次盖全部，否则 prepare 后 --check 立刻红。
+  fs.writeFileSync(path.join(tmp, 'web', 'feature-manifest.js'), "const M = ['a.js?v=tm1335', 'b.js?v=tm1335'];\n");
+  fs.writeFileSync(path.join(tmp, 'web', 'tm-feature-loader.js'), "const S = 'feature-manifest.js?v=tm1335';\n");
   fs.writeFileSync(path.join(tmp, 'web', 'changelog.json'), JSON.stringify({ entries: [{ date: today(), module: '9.9.9.9·t', title: 't', items: [] }] }));
   CFG.root = tmp; CFG.version = '9.9.9.9'; CFG.versionCodeArg = '9999';
   let n = 0;
@@ -1002,7 +1045,7 @@ function selfTest() {
   ok(injectedFanOutFailure && injectedFanOutFailure.code === 'release-version-fanout-failed',
     'fanOut·第三文件故障返回结构化事务错误');
   ok(transactionPlan.edits.every(edit => fs.readFileSync(edit.path).equals(originalFanOutBytes.get(edit.path))),
-    'fanOut·中途失败后五个目标恢复原字节');
+    'fanOut·中途失败后全部目标恢复原字节');
   ok(transactionPlan.edits.every(edit => {
     const backup = edit.path + '.bak-release-' + CFG.ts;
     return !fs.existsSync(backup) || fs.readFileSync(backup).equals(originalFanOutBytes.get(edit.path));
@@ -1045,6 +1088,26 @@ function selfTest() {
   ok(readJson(path.join(tmp, 'web', 'version.json')).version === '9.9.9.9', 'version.json');
   const html = fs.readFileSync(path.join(tmp, 'web', 'index.html'), 'utf-8');
   ok(/content="9\.9\.9\.9"/.test(html) && />9\.9\.9\.9<\/span>/.test(html), 'index.html meta+footer');
+  // 缓存戳必须三处同变（index.html + 两份运行时清单），且只有一个取值。
+  const tagFiles = ['index.html', 'feature-manifest.js', 'tm-feature-loader.js'].map(name => path.join(tmp, 'web', name));
+  ok(tagFiles.every(file => cacheBust.scan(fs.readFileSync(file, 'utf8')).every(hit => hit === '?v=tm9999')),
+    'fanOut·缓存戳三文件全部盖成 tm9999');
+  ok(tagFiles.reduce((sum, file) => sum + cacheBust.scan(fs.readFileSync(file, 'utf8')).length, 0) === 5,
+    'fanOut·缓存戳 5 处无遗漏');
+  ok((() => {
+    try {
+      const bad = planVersionFanOut(9999);
+      bad.edits.forEach(edit => {
+        if (path.resolve(edit.path) === path.resolve(P.indexHtml())) {
+          edit.content = Buffer.from(edit.content.toString('utf-8').replace(/\?v=tm9999/g, '?v=tm0000'));
+        }
+      });
+      validateVersionFanOutPlan(bad);
+      return false;
+    } catch (error) {
+      return error.code === 'release-version-fanout-failed' && /缓存戳/.test(error.message);
+    }
+  })(), 'fanOut·缓存戳漏同步的计划被拒');
   ok(fs.readdirSync(tmp).some(f => f.indexOf('package.json.bak-release-') === 0), '.bak 备份在');
   // 重跑同版本必被单调闸拒·buildVersion 已盖成目标值 → gateVersion 的 ≤ 判定必触发
   ok(cmpVersions('9.9.9.9', readJson(path.join(tmp, 'package.json')).build.buildVersion) === 0, '重跑同版本会被单调闸拒（buildVersion 已盖戳等值）');
