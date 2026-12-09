@@ -2,9 +2,10 @@
 
 > 目的：让任何维护者（包括三个月后的你自己）在 30 分钟内定位 80% 的代码。
 > 这是当前**实然**架构，不是理想架构。理想参见文末"长期演化方向"。
-> 最后更新：2026-06-13（数字全部按当日 `web/` 实测重校；上次 2026-04-24 的文件数/行号已大幅过期）
+> 最后更新：2026-12-09（结构描述人工维护；**所有数字不再手写**，改由 `scripts/arch-metrics.json` 生成并进 `[G1]` 强制校验）
 
-> **速览（2026-06-13 实测）**：`web/` 共约 **662** 个 `.js`、约 **138 万行**（含 4.6MB 生成剧本包与 vendor）；`index.html` 顺序加载 **310** 段 `<script>`；对外挂载点 `window.* =` 约 **1258** 个；`GM.` 被引用 **15,668** 次、`P.` **4,467** 次，统一门面 `DA.*` 仅 **205** 次（建好但采用率仍停在路线图第一步，见 §10）。平铺层 ≥5000 行文件 3 个（`tm-tinyi-v3` 6938 / `tm-endturn-apply` 5378 / `tm-chaoyi-changchao` 5100），2000–5000 行 41 个。
+> **速览**：文件数、行数、`<script>` 段数、`window.* =` 挂载点数、`GM.` / `DA.` 采用率、空 catch 数、首屏字节——一律见 [`scripts/arch-metrics.json`](scripts/arch-metrics.json) 的 `metrics` 段；口径写在同一文件的 `rules` 段。
+> 这里只保留**不随时间变化的结构事实**：加载顺序即依赖顺序；平铺层仍是主要组织方式（`tm-tinyi-v3` / `tm-endturn-apply` / `tm-chaoyi-changchao` 等巨石文件），门面采用率长期偏低（见 §10）。要判断现状是变好还是变坏，对比 `arch-metrics.json` 的历次提交，不要信本文里任何写死的数字。
 
 ---
 
@@ -55,7 +56,7 @@
 
 ## 3. 文件加载顺序（重要！全局 window.* 靠顺序）
 
-index.html 按依赖顺序加载 **310 段 `<script>`**（2026-06-13 实测；2026-04-28 时为 161，半年内随功能扩张近翻倍）。**加载顺序 = 依赖关系**：靠前的先就位。下面的分层是"心智骨架"，非逐文件清单——逐行以 `index.html` 为准。关键分层：
+index.html 按依赖顺序加载脚本（当前段数见 `scripts/arch-metrics.json` 的 `scriptSrcCount`；2026 上半年段数近乎翻倍，只能当趋势看）。**加载顺序 = 依赖关系**：靠前的先就位。下面的分层是"心智骨架"，非逐文件清单——逐行以 `index.html` 为准。关键分层：
 
 ```
 第 1 层 · 基础数据 & 工具
@@ -295,7 +296,7 @@ tm-var-drawers / -ext / -final · 变量抽屉的 3 代版本
 
 ## 9. 新维护者 15 分钟上手路径
 
-1. 打开 `index.html` 看 `<script src=...>` 列表（~310 段），建立文件分层心智（见 §3）
+1. 打开 `index.html` 看 `<script src=...>` 列表（当前段数见 `scripts/arch-metrics.json`），建立文件分层心智（见 §3）
 2. 读 `tm-data-model.js` 了解 GM/P 字段大致形状
 3. 读生命周期入口（已不在单一文件）：`startGame` @ `tm-patches.js`（补丁覆盖原始定义）、`enterGame` @ `tm-game-loop.js`、`fullLoadGame` @ `tm-save-lifecycle.js`
 4. 打开 `?test=1` 跑 smoke test，看 DA / Schema / Validator 都正常
@@ -312,13 +313,13 @@ tm-var-drawers / -ext / -final · 变量抽屉的 3 代版本
 **已落地（原路线图项）**
 - ✅ 合并 `tm-guoku-p2/p4/p5/p6` → 现仅存 `tm-guoku-engine.js`（`tm-corruption`/`tm-neitang` 的 p2/p4 后补也已并）
 - ✅ endTurn 拆为显式管道：7 step（`prep/plan-prefetch/ai/post-ai-edict/systems/render-and-finalize/prepare-commit-barrier`，见 §6），每 step 独立 onError
-- ✅ JSDoc/类型：`@ts-check` 已覆盖 `tm-*.js` 的 **78%**（239/306）
-- ✅ 导航债清零：1500+ 行根文件 TOC 覆盖 **62/62 = 100%**（2026-06-13 一刀补齐；`debt-report.js` 已认 `§字母`/`Module:` 等约定）。各大文件顶部均有「章节导航」块，靠 grep 小节标题跳转、不写行号
+- ✅ JSDoc/类型：主体 `tm-*.js` 已纳入 `@ts-check`（覆盖率随时间变化，不要写死；逐个补 JSDoc 比批量加头部有意义）
+- ✅ 导航债清零：1500+ 行根文件 TOC 于 2026-06-13 一刀补齐（`debt-report.js` 已认 `§字母`/`Module:` 等约定）。各大文件顶部均有「章节导航」块，靠 grep 小节标题跳转、不写行号
 
 **仍欠（按杠杆排序，优先做上面的）**
-1. **DA 门面采用率停滞**：`DA.*` 仅 **205** 次调用 vs `GM.` 裸访问 **15,668** 次。门面建好了却没人用 → 解耦收益没兑现。该按文件分批把热路径 `GM.guoku/officeTree/chars` 迁到 `DA.*`（不破坏、加标注、逐文件验 smoke）。
+1. **DA 门面采用率停滞**：`DA.*` 调用 vs `GM.` 裸访问的当前比值见 `scripts/arch-metrics.json` 的 `daCalls` / `gmReads`（两者差距长期是数量级）。门面建好了却没人用 → 解耦收益没兑现。该按文件分批把热路径 `GM.guoku/officeTree/chars` 迁到 `DA.*`（不破坏、加标注、逐文件验 smoke）。
 2. **巨石文件**：平铺层 `tm-tinyi-v3.js`(6938)/`tm-endturn-apply.js`(5378)/`tm-chaoyi-changchao.js`(5100) 仍是单 IIFE，且有 ~3200 行单函数。按 DEV-GUIDE 小步切，保持 `window.*` 挂载名不变。
-3. **回退项**：`localStorage` 未 try 从 0 涨回 33；空 catch 159。lint 工具已能逐个定位。
+3. **回退项**：`localStorage` 未 try 的写法曾从 0 涨回 33；空 catch 当前数见 `scripts/arch-metrics.json` 的 `emptyCatch`。lint 工具已能逐个定位。
 4. **持续**：每新增 AI 字段必经 `TM_AI_SCHEMA`，每新增数据字段优先经 `DA.*`（别再加裸 `GM.` 访问扩大 #1 的债）。
 5. **文件名规范化**：`tm-tinyi-v3.js`/`phase8-formal-*` 等违例改名见 `docs/NAMING-PLAN.md`（搭车整包热更发，别单发）。
 
