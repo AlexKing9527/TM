@@ -470,6 +470,8 @@ function main() {
   };
   if (minAppVersion) manifest.minAppVersion = minAppVersion;
   if (manifestOnly) {
+    // --manifest-only 只算哈希、不出可发布包（sync-hot-baseline / regen-derived 用它维护基线）。
+    // GATE-6b 刻意放在这个早退之后：资产齐不齐是「发版机」的约束，不能把派生流程也一起锁死。
     const manifestOut = path.resolve(arg('manifest-out', path.join(outDir, version + '.manifest-only.json')));
     fs.mkdirSync(path.dirname(manifestOut), { recursive: true });
     fs.writeFileSync(manifestOut, JSON.stringify(manifest, null, 2), 'utf-8');
@@ -477,6 +479,34 @@ function main() {
     console.log('[hot-update] files:', finalManifestFiles.length);
     return;
   }
+
+  // GATE-6b·资产完整性（硬闸·2026-12 加）·canonical 基线声明了美术资源，包里就必须带上。
+  //   1.3.4.9 事故的形状：OTA 从 828MB 缩成 22MB → 安卓玩家全丢立绘。原 GATE-6 只 warn，这里堵死。
+  //   放在打包/签名之前，避免先写出一个 200MB 的坏包再回滚。
+  if (!explicitFiles.length) {
+    // 基线必须跟着「被包的 web 根」走，不能用 __dirname——否则 --web-root 合成树会读到真实仓基线
+    const baselinePath = path.join(WEB_ROOT, '.hot-update-manifest.json');
+    try {
+      const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf-8'));
+      const expectedAssets = (baseline.files || []).filter((row) => String(row.path).startsWith('assets/'));
+      const expectedPng = expectedAssets.filter((row) => /\.png$/i.test(String(row.path))).length;
+      if (expectedAssets.length) {
+        const packedAssets = finalManifestFiles.filter((row) => row.path.startsWith('assets/')).length;
+        const ratio = packedAssets / expectedAssets.length;
+        if (ratio < 0.9) {
+          console.error('[GATE-6b] 资产缺失：canonical 基线声明 ' + expectedAssets.length + ' 个 assets（含 ' + expectedPng + ' 张 png），清单里只有 ' + packedAssets + ' 个。');
+          console.error('          这是 1.3.4.9 丢图事故的形状：本机 web/assets 不全时禁止出全量热更包。');
+          console.error('          请在仓主发版机（assets 齐全）重跑；先确认资产不是被移走/改名。');
+          process.exit(1);
+        }
+        console.log('[GATE-6b] assets ' + packedAssets + '/' + expectedAssets.length + '（png ' + expectedPng + '）·通过');
+      }
+    } catch (error) {
+      // 基线缺失/损坏不阻断：GATE-2 清单闭包与 verify-release-contract 另有兜底
+      console.warn('[GATE-6b] 读不到 canonical 基线，跳过资产完整性检查·' + (error && error.message || error));
+    }
+  }
+
   const channel = String(arg('channel', 'stable') || 'stable').trim();
   if (!/^(stable|beta)$/.test(channel)) throw new Error('热更新 channel 仅允许 stable/beta');
   const expiresDays = Number(arg('expires-days', '180'));

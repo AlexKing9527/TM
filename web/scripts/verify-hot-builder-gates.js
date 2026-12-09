@@ -131,6 +131,42 @@ fs.writeFileSync(path.join(WEB, 'index.html'),
 r = build(['--version', '9.0.0.1', '--out', path.join(TMP, 'outF2')]);
 assert(r.status !== 0 && /GATE-5/.test(r.stderr) && /tm-version/.test(r.stderr), 'F·GATE-5 拦 meta 缺失');
 
+// ── H·GATE-6b·资产完整性（1.3.4.9 丢图事故形状） ──
+// 基线必须跟着 --web-root 走：这条用例本身就是防「闸门读错基线」的回归。
+function writeBaseline(assetCount, pngCount) {
+  const files = [];
+  for (let i = 0; i < assetCount; i++) {
+    files.push({ path: 'assets/' + (i < pngCount ? 'p' + i + '.png' : 'f' + i + '.txt'), sha256: 'x', size: 1 });
+  }
+  fs.writeFileSync(path.join(WEB, '.hot-update-manifest.json'), JSON.stringify({ files }));
+}
+function seedAssets(n) {
+  fs.mkdirSync(path.join(WEB, 'assets'), { recursive: true });
+  for (let i = 0; i < n; i++) fs.writeFileSync(path.join(WEB, 'assets', 'p' + i + '.png'), Buffer.from([137, 80, 78, 71]));
+}
+resetTree('9.0.0.1');
+seedAssets(1);
+writeBaseline(10, 10);
+r = build(['--version', '9.0.0.1', '--out', path.join(TMP, 'outH1')]);
+assert(r.status !== 0 && /GATE-6b/.test(r.stderr), 'H·GATE-6b 拦「基线要 10 张图、包里只有 1 张」');
+assert(/10 个 assets/.test(r.stderr) && /只有 1 个/.test(r.stderr), 'H·GATE-6b 报出期望/实际数量（可定位）');
+resetTree('9.0.0.1');
+seedAssets(9);
+writeBaseline(10, 10);
+r = build(['--version', '9.0.0.1', '--out', path.join(TMP, 'outH2')]);
+assert(r.status === 0 && /GATE-6b\] assets 9\/10/.test(r.stdout), 'H·9/10 命中 0.9 阈值边界·放行且打印覆盖率');
+resetTree('9.0.0.1');
+seedAssets(12);
+writeBaseline(10, 10);
+r = build(['--version', '9.0.0.1', '--out', path.join(TMP, 'outH3')]);
+assert(r.status === 0, 'H·资产超出基线（新增图）不误伤');
+resetTree('9.0.0.1');
+seedAssets(0);
+r = build(['--version', '9.0.0.1', '--out', path.join(TMP, 'outH4')]);
+assert(r.status === 0, 'H·无基线（合成树/未 init）时跳过而不阻断');
+r = build(['--version', '9.0.0.1', '--files', 'a.js', '--allow-partial-DANGEROUS', '--out', path.join(TMP, 'outH5')]);
+assert(r.status === 0, 'H·--files 部分包不受 GATE-6b 约束（本就不含全量资产）');
+
 // ── G·GATE-4 对账逻辑存在性（健康构建即隐式跑过·此处验源码在位） ──
 const builderSrc = fs.readFileSync(BUILDER, 'utf-8');
 assert(/GATE-4/.test(builderSrc) && /zipSet/.test(builderSrc), 'G·GATE-4 zip↔manifest 对账在构建路径上');
