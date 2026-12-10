@@ -406,3 +406,9 @@ T8  失败回滚：git checkout -- <本步文件>，删除 docs/.plan-backup/<st
 | H 一键体检 | 新增 `scripts/verify-release-health.js`，串 G1–G9，版本号从 `package.json` 推导；`--quick` 跳 G2 全量 smoke | `--quick` 实测 **8 PASS + 1 SKIP，0 未过**；G8 报 `assets 554/554 · png 538/538` |
 
 **指标口径的一个差异（避免后人以为数字对不上）**：§1 快照是早期人工抽查口径（2119 js / 3329 空 catch / 1046 全局名）；机器口径改为「git 跟踪的 web/*.js，排除度量脚本自身」，当前是 **2135 / 3338 / 1276（其中 194 个被 ≥2 文件赋值）**。两者不是同一把尺子，趋势可比、绝对值不可混用；`arch-metrics.json` 的 `rules` 段是唯一权威。
+
+## 15. 本机占位资产（非发版内容·勿提交基线）
+
+`node scripts/local-placeholder-assets.js` 为这台缺美术资源的机器补齐基线声明的 554 个资产（541 张图 / 5 段静音 BGM / 4 个系统字体副本），图上都带「占位图 · PLACEHOLDER」字样。生成前备份三份派生清单，生成后重算基线；`--restore` 可完全回滚。
+
+**红线**：生成物全部被 `.gitignore` 覆盖，但 `web/.hot-update-manifest.json` 会被改成占位哈希——该文件**不得提交、不得用于发版**。发版前必须 `--restore` 并确认基线回到发版机状态。真美术只在仓主发版机，GATE-6b 就是为这条边界设的。
