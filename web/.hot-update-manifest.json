@@ -236,13 +236,13 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_bandit_rebel.png",
-      "sha256": "3eb430252e42154123fa5f4c192d7908b4a77d7546ad5356d6146390804691aa",
-      "size": 192956
+      "sha256": "1b92e8ea0a179788517e4e21dc868e43be289e994ff482ae6b379525390f7ce6",
+      "size": 193525
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_east_asian_foreign_civil.png",
-      "sha256": "f6a33353dda85171895dcc94a1bff3b489fc5653736190d35408e1586a1a30e7",
-      "size": 192917
+      "sha256": "3847ba13c5640add8b2df370bcbbf8f34d4c1092e4a53caff56b66d923dd140d",
+      "size": 192646
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_east_asian_foreign_lady.png",
@@ -251,8 +251,8 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_east_asian_foreign_military.png",
-      "sha256": "e76a2b986088512470b366cc1f780030e416cf4108df594768537be20de918d6",
-      "size": 191238
+      "sha256": "222d39933f37c4f87a04d2c3c92374bcb1c7dc0738955a335010f396f9abc250",
+      "size": 191311
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_east_asian_foreign_monk.png",
@@ -271,8 +271,8 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_jin_jurchen_noble.png",
-      "sha256": "01cac5965a8c6871c5e435389f213bcdff0201746a701a60e90329357f108d24",
-      "size": 188867
+      "sha256": "0e4d5f690a00864b4be7b15fc04d170f0f7ffc38928094ce1a7294cc7daa6862",
+      "size": 188938
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_liao_khitan_exile_commander.png",
@@ -281,13 +281,13 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_maritime_island_chief_merchant.png",
-      "sha256": "d3a9a0c21a15a54ed1af28991637a8f49ca5f1365b1dc2e00fba269f7623aa5f",
-      "size": 192076
+      "sha256": "42087e5c613f7a12ef3c4ae1ccebb3a73d404cf37ba17398664aa13f99c911e4",
+      "size": 192157
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_maritime_island_elite_woman_priest.png",
-      "sha256": "5f8cdc5e37582a88b133ebe5d7c873b636905844ebe37a7760e253fd5fcf425e",
-      "size": 193269
+      "sha256": "f93764f6edc069c300f34b6d028351d6b4c015168ef7b671cf8e857bfcb1084e",
+      "size": 193469
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_maritime_island_warrior.png",
@@ -296,33 +296,33 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_misc_male_official.png",
-      "sha256": "544da35f96004d447ebfe92eab276a2464be171bcdd1ab3fc420769347aff21b",
-      "size": 192743
+      "sha256": "8ccf0cb6e3636f71abc86007193e3bad835738cbb00c65d70b4469403549d722",
+      "size": 192507
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_outer_northeast_hunter_chief.png",
-      "sha256": "cd2e4dd2029114fd1ccbe9de4f3d255d2d55893b2503627d31019deab3440a68",
-      "size": 192173
+      "sha256": "80e1b2c3148ecb886b1df60edc9268d32a7799caac1edc5fa717ab590c5658c3",
+      "size": 191986
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_silkroad_cleric_scholar.png",
-      "sha256": "db68a5019770ef076f1de13b11c57b056890a8e6da81a0cf0d8d2bf3f209c01e",
-      "size": 190891
+      "sha256": "e776d2ec3f8570993c55d728306e73eb8d8cf62cfae8e24788aa965f7e2ea6e8",
+      "size": 190869
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_silkroad_merchant_official.png",
-      "sha256": "90066ce906a1e6c62d22cff1c46060b8b18561287f4a8b361cc67db2489b6b22",
-      "size": 191809
+      "sha256": "07e4475d53455840a86fc90ad4d6b50abdf613ef334965ea15a5a0b591faff66",
+      "size": 191644
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_silkroad_turkic_warrior.png",
-      "sha256": "f82ff8f8e4b16f225a32a3986af4124e72ebf4a5eb613902d5361234872cedc0",
-      "size": 193751
+      "sha256": "741bac82975c5a986c4e2c586b9cbc793aabd1be75c5f6e6c9bad827a792d88d",
+      "size": 194082
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_song_civil_official.png",
-      "sha256": "0a36258f47c92b299aa673d027938379012e817d7ff885a68f42cceaec8fbe3d",
-      "size": 192067
+      "sha256": "205661f89550f5a5a4f248b91e81d8c2393f9dc84c07451e4fb96b8a478c1907",
+      "size": 192126
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_song_eunuch_attendant.png",
@@ -331,18 +331,18 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_song_female_elite.png",
-      "sha256": "07b9e0812d017b6c6fa2e607948b0d8aa44ccaaf011f9e68f530bde9f1b58668",
-      "size": 190666
+      "sha256": "651ad3a64450c5fb0b52947ad5189c09a4bba675f3520bbef16ba689a43530ba",
+      "size": 190633
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_song_field_officer.png",
-      "sha256": "4442a9a98aef6e9df07d65553e27c27fa805a29264206a1030191df9f1a9eb1b",
-      "size": 191669
+      "sha256": "2c15000d107cf22e607db74e15eb29566186e0f4603fdb3d265fd441c3be87c1",
+      "size": 191775
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_song_loyalist_commander.png",
-      "sha256": "709c65d862a85c119c546adcaed3d98c8f5b5589c3bd207756e128c4228fb043",
-      "size": 194602
+      "sha256": "ed773019900d3a0f9c71d001555c62645054ea334e3bfea699397402a9e11009",
+      "size": 194603
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_song_scholar.png",
@@ -351,8 +351,8 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_southeast_asian_court_chief.png",
-      "sha256": "d241dc8afcb93051d1ff75e2511ce23e0f9be5ba305949c4db82a5cacd5c4e4b",
-      "size": 189271
+      "sha256": "0ce2b8b0ca773f01abaaa79cc4e1aaeb113c83d84d307531bf0a57da9f6ca074",
+      "size": 189061
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_southwest_chieftain_envoy.png",
@@ -361,8 +361,8 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_southwest_female_chieftain.png",
-      "sha256": "fb2af937ba575a57a003f5f1afdc2f5b9c71d9e44c00796e3aa9cf5daa1e639e",
-      "size": 190817
+      "sha256": "edd5ffdb02286b5ba7b3386db7e1aab1d9642118c7ce1c267bbbdbaf6fe15130",
+      "size": 190874
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_southwest_priest.png",
@@ -391,18 +391,18 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_steppe_warrior_chieftain.png",
-      "sha256": "40852569833d9c8450998df4fd5c8d688b2e6fad200a7f5e91cddb126e093c8e",
-      "size": 194189
+      "sha256": "4cac22d748b7deaf62e3427a6a7a6c6b268b4b1cb1d9642716da714bec88e99b",
+      "size": 194066
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_tibetan_chieftain.png",
-      "sha256": "6f7b00a20262c213a86a4e3576d7b150fdf06707b12d12050a4cfc7c201e2555",
-      "size": 191109
+      "sha256": "2a80487ce2f4cb836ea60653d61cf6a93cf841c399fb37b6dff085710334cc8a",
+      "size": 191026
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_tibetan_monk_priest.png",
-      "sha256": "b9d0dbcc0868fff1feea04221a8e6f4d9cfce9c0bdc306011488bbf18878c273",
-      "size": 192187
+      "sha256": "8b1af3111e2e4ff5bcbbdb8bc5197bfd3caac751aea58d48f49623ab453d796e",
+      "size": 192469
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_xixia_frontier_officer.png",
@@ -411,8 +411,8 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_xixia_official.png",
-      "sha256": "61a2c0f32f11f3fc61723d643d6010193d3bc516db0796fa88ec9fa5ed523475",
-      "size": 190439
+      "sha256": "5b7fc7dfad971de32841837e0baabf4f8a11d78f9fdb824b8cf37dd6de8261c0",
+      "size": 190503
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_young_noble_male.png",
@@ -431,8 +431,8 @@
     },
     {
       "path": "assets/portraits/shaosong/傅亮.png",
-      "sha256": "86a29c45bc50495ae31fba22a118325633378bdb431de9edb88b44254151bd33",
-      "size": 188413
+      "sha256": "2195f6fd6479dc36f9655ac8a0e7c1239aa85d9f3324e2b13d3eff59f30f636c",
+      "size": 188202
     },
     {
       "path": "assets/portraits/shaosong/关师古.png",
@@ -441,8 +441,8 @@
     },
     {
       "path": "assets/portraits/shaosong/刘光世.png",
-      "sha256": "fd74f35bfaa0e89480e8c13db378ad65d8ecf94f9ed08fc6fd543f74add885cf",
-      "size": 194451
+      "sha256": "24614abaed133157db26a3936711386f52f54c51dfb23bce3fca2127ea277f01",
+      "size": 194060
     },
     {
       "path": "assets/portraits/shaosong/刘庆覃.png",
@@ -451,18 +451,18 @@
     },
     {
       "path": "assets/portraits/shaosong/刘晏.png",
-      "sha256": "a8eea1a1d6b4e863fd973279d49194f473769e0ba45a03a1d1ece84db147f8ab",
-      "size": 186927
+      "sha256": "82d61d7cb247bab1875ab71e1374dc409b653429624d64bf44b9d8720422d412",
+      "size": 187000
     },
     {
       "path": "assets/portraits/shaosong/刘正彦.png",
-      "sha256": "ed9bf5a5513c407161431c1f65046683db75f164df0788dd55d15dac4cbe300e",
-      "size": 189527
+      "sha256": "ce5127d309d09ce97d774a5b79877685bf94f9a9c03787da5be9172e27d95eee",
+      "size": 189422
     },
     {
       "path": "assets/portraits/shaosong/刘豫.png",
-      "sha256": "65b57a3f58b10d3aa7ef29dbf9ef77bec73709f59a0a24dbb104e5489c2be8fc",
-      "size": 194293
+      "sha256": "59da858366e8786f105f02c489dd0145b947156314e875f35568815a690e89c2",
+      "size": 194340
     },
     {
       "path": "assets/portraits/shaosong/刘锜.png",
@@ -491,8 +491,8 @@
     },
     {
       "path": "assets/portraits/shaosong/吕好问.png",
-      "sha256": "522f7c19e645344b197597d66c8448e41cf001b1f41ce0bd49ec7f0d19467007",
-      "size": 188576
+      "sha256": "9ba7330a4c5bffe56c72018cd8d785c109eedb317240e4ebffa84e4b2d9d9ab1",
+      "size": 188727
     },
     {
       "path": "assets/portraits/shaosong/吕颐浩.png",
@@ -501,8 +501,8 @@
     },
     {
       "path": "assets/portraits/shaosong/吴氏.png",
-      "sha256": "10867fa40e63c33abd4facd1690f9d395ccc536c39ca87cd0cda3465a3e0eb8a",
-      "size": 185130
+      "sha256": "5ec2860ea323551c528c816c9ca49ae5b8307539b8d4cfe96557c119ff2afbfe",
+      "size": 185113
     },
     {
       "path": "assets/portraits/shaosong/吴玠.png",
@@ -511,8 +511,8 @@
     },
     {
       "path": "assets/portraits/shaosong/周望.png",
-      "sha256": "3eda2e6785d085d692b2592a56c4eb3b028cc25d97c66ded4ccff5259d70829b",
-      "size": 186602
+      "sha256": "6c1052d6fec523fb40f94205db948be786bb89bd018276c0bccf3e69e056a328",
+      "size": 186500
     },
     {
       "path": "assets/portraits/shaosong/呼延通.png",
@@ -536,18 +536,18 @@
     },
     {
       "path": "assets/portraits/shaosong/姚端.png",
-      "sha256": "39b3f46078ef1c28f65b369a013811638b27db8d0b65c1c009843ddd577ab6c9",
-      "size": 197139
+      "sha256": "7ebec67db7f065f19ada9fa84cfef1cc7e3bc50d133f1ca32d0e72de798cdbce",
+      "size": 197008
     },
     {
       "path": "assets/portraits/shaosong/姚鹏.png",
-      "sha256": "185a608c56fc58279224fa1d477fa72ea17f83dcb80e0558e5d6c995ce8e32d1",
-      "size": 198198
+      "sha256": "01af0999b62fdeb2e58c807edc5b08d55bfa3f28669505a9523fa266301320c8",
+      "size": 197979
     },
     {
       "path": "assets/portraits/shaosong/孙昭远.png",
-      "sha256": "a59f23244dcbf6e08432b3ebb60b0e4f787ead2b5673788daa5da5ef3bb845f2",
-      "size": 192846
+      "sha256": "df253b8659202dc10357d68ff3e56bb2596e31342cf66ec6368e7d015f75787a",
+      "size": 192208
     },
     {
       "path": "assets/portraits/shaosong/孙竢.png",
@@ -556,13 +556,13 @@
     },
     {
       "path": "assets/portraits/shaosong/孟忠厚.png",
-      "sha256": "698eb090b8033b704b54d3ebd6580fe5bf24a1b6f14fb9044837e4df95da3abc",
-      "size": 185389
+      "sha256": "eb57c55a47f0a7ad10e8efa499b8a034e599bf27b852c56db47e07fb544b3bb9",
+      "size": 185241
     },
     {
       "path": "assets/portraits/shaosong/孟皇后.png",
-      "sha256": "f036779eb6a8b1b43c286f9c56b948b7d0216d552b71f3b15cc3bc69a6ab5122",
-      "size": 181314
+      "sha256": "af0e6e9bfa0a276559c7ac3e859042dd352ead7ae9f2379a87112ccdb7a1fb95",
+      "size": 181058
     },
     {
       "path": "assets/portraits/shaosong/完颜吴乞买.png",
@@ -581,8 +581,8 @@
     },
     {
       "path": "assets/portraits/shaosong/完颜宗翰.png",
-      "sha256": "1985e011bf05b43d7f3d0db6758ea4a4ac42eec82b0ba2ef7e8475a52f7b1093",
-      "size": 191074
+      "sha256": "e6de31082aa800305977e530a51672978248b421989ecd20b025b6a960676a3c",
+      "size": 191030
     },
     {
       "path": "assets/portraits/shaosong/完颜宗辅.png",
@@ -591,18 +591,18 @@
     },
     {
       "path": "assets/portraits/shaosong/完颜希尹.png",
-      "sha256": "bd398af77fbcdec768106a834d2b9d3c0acefe0901de91c53a0fba1d573260e2",
-      "size": 191532
+      "sha256": "7043222c578b653b22990e4f6df62a611dc33b23719570ed0a9af925e95ca859",
+      "size": 191582
     },
     {
       "path": "assets/portraits/shaosong/完颜拔离速.png",
-      "sha256": "8ea3b02189d24657417d7d36e7a288f3a460cdff3cba8e1eb7deb435969fa738",
-      "size": 195055
+      "sha256": "7e3cedae6008070d14ad33f5182e5157e17a9ded1eef63598f370727a08d2237",
+      "size": 194601
     },
     {
       "path": "assets/portraits/shaosong/完颜挞懒.png",
-      "sha256": "26d4d68ad7e685deb91a2d921c35fa1d579fa95b285e9ab77403286852d41b7b",
-      "size": 193755
+      "sha256": "6ed873f63c571f5b9ae092da14c0a903f09a81a1ccc9685c28a0da85ea4d41f7",
+      "size": 193877
     },
     {
       "path": "assets/portraits/shaosong/完颜斜也.png",
@@ -626,8 +626,8 @@
     },
     {
       "path": "assets/portraits/shaosong/完颜蒲鲁虎.png",
-      "sha256": "27362f4173e587bc70f2ac03da4111d4c853bcc2b76462fa513a3572eb2df937",
-      "size": 193217
+      "sha256": "c9ffbae6e84b38b0b362cac30f047a2fdac568327da7094db4ff67bcc5c6596a",
+      "size": 192870
     },
     {
       "path": "assets/portraits/shaosong/完颜银术可.png",
@@ -646,8 +646,8 @@
     },
     {
       "path": "assets/portraits/shaosong/富直柔.png",
-      "sha256": "f465596c42c6b6daf2f9cc353780719d672e9b1f642caca1b13b3b22b0585eb9",
-      "size": 179738
+      "sha256": "e89b47f71ff949875de7614e8fb869251d34323c142a53289f4aafe7de5b7493",
+      "size": 179656
     },
     {
       "path": "assets/portraits/shaosong/察哥.png",
@@ -656,8 +656,8 @@
     },
     {
       "path": "assets/portraits/shaosong/岳飞.png",
-      "sha256": "984538ed7f9b737fd8b1625fb8882c14ae2836dc2a16ba684bc9a314840d04f6",
-      "size": 185083
+      "sha256": "0402a938379d10e6518bfe4fe9b09da4762863677419e7776e26b1599a2acf81",
+      "size": 185255
     },
     {
       "path": "assets/portraits/shaosong/巨师古.png",
@@ -671,13 +671,13 @@
     },
     {
       "path": "assets/portraits/shaosong/平忠盛.png",
-      "sha256": "3acbf528fd2922f00b56c76de00239795ff75c0819b6cd5fe8c5a2435d30645d",
-      "size": 189353
+      "sha256": "2faf25e32d86e983be031cd15d690584e6ddbd483d3609cc6cf839c8c99a468b",
+      "size": 189232
     },
     {
       "path": "assets/portraits/shaosong/庞荣.png",
-      "sha256": "3aacefc9ed4c017f02080309625df331f389ff1917d8bfae3c283003a3ed0eb9",
-      "size": 188060
+      "sha256": "c5ea4afa5ea0c4f9a55b6854f5899b7cd3700a678da68764d0874d4e8608d8d1",
+      "size": 188206
     },
     {
       "path": "assets/portraits/shaosong/康履.png",
@@ -691,13 +691,13 @@
     },
     {
       "path": "assets/portraits/shaosong/张九成.png",
-      "sha256": "447f46e6ec4b09e061da2f942b2aa01a7e8fb737025fbd6d07242810ce5eebee",
-      "size": 191518
+      "sha256": "c65b35512bc4ab0c4ad1b66dffd6e1fe93d07ede74a8ec526251a3966fe5138c",
+      "size": 191475
     },
     {
       "path": "assets/portraits/shaosong/张俊.png",
-      "sha256": "9f5e05890e09a87733f65cb54b965037c53b3fc3f81c8513a6cfc7f31782da47",
-      "size": 195937
+      "sha256": "62a0acaad7cc7a01fdbf43a961513ed43e3fa0bfb627167079e6d804a6bbbc5b",
+      "size": 195621
     },
     {
       "path": "assets/portraits/shaosong/张孝纯.png",
@@ -706,23 +706,23 @@
     },
     {
       "path": "assets/portraits/shaosong/张宪.png",
-      "sha256": "d90e7142cfddc9364fcffb7b9a0487753390f7016e68b51158e58714d646594b",
-      "size": 190654
+      "sha256": "dc326987464cd8154ca6b9569576b434eaad7d51659fd69c3c210fe1cdb3202a",
+      "size": 190747
     },
     {
       "path": "assets/portraits/shaosong/张悫.png",
-      "sha256": "68573a56a69e79c44f8f7782205f49800c9266da6e6d34b10fac3f8f3753b94e",
-      "size": 191757
+      "sha256": "6c0c61928a50006fe3ae88b78cbe8438e66bfc3278a62b335ee38653e7fcd4f3",
+      "size": 192232
     },
     {
       "path": "assets/portraits/shaosong/张所.png",
-      "sha256": "99b0ba1e6e9da638b55a6e66620165c16fc5da07dc61f3522052d47fe607438f",
-      "size": 193476
+      "sha256": "d62a282b87c4e56994a3df43fe34ed29d9ec4537b35ff489720ea739a824e060",
+      "size": 193320
     },
     {
       "path": "assets/portraits/shaosong/张氏(婕妤).png",
-      "sha256": "f1392d75d1eb63e28acb53fc36e73507537ed07d754366db0c151aa8c6b611a4",
-      "size": 195751
+      "sha256": "e69f228440ada7d38ade0af44be32c189d145b48d42d362b51af49fab87252dd",
+      "size": 195717
     },
     {
       "path": "assets/portraits/shaosong/张浚.png",
@@ -731,8 +731,8 @@
     },
     {
       "path": "assets/portraits/shaosong/张深.png",
-      "sha256": "86dfc833de886b9d8db7380134ebd83408a3789d046016b45472048af63ed28b",
-      "size": 193883
+      "sha256": "b467580d6fc427897263fb1762097e10cfcdf9189e0c164daa92635087c09243",
+      "size": 193461
     },
     {
       "path": "assets/portraits/shaosong/张邦昌.png",
@@ -746,8 +746,8 @@
     },
     {
       "path": "assets/portraits/shaosong/忽图剌.png",
-      "sha256": "5593b0c503b23b2c454675e70465d8dfeac9e87228ac9a70fd3a202ba3d16634",
-      "size": 194235
+      "sha256": "22a36f76752a0a88844929bbbc560022f10d5d93aabc70fc3adfe631535560e6",
+      "size": 194566
     },
     {
       "path": "assets/portraits/shaosong/把儿坛.png",
@@ -766,8 +766,8 @@
     },
     {
       "path": "assets/portraits/shaosong/斡道冲.png",
-      "sha256": "c63dc6a3f61140ee1c46ff2dae8dc9819c17e3ed3a04e079fc772db6c6f1487f",
-      "size": 190866
+      "sha256": "49b2749fbacf9f2a48dafdcd6ef10d0d1913484b3113d848540e9d5c6ad13233",
+      "size": 190633
     },
     {
       "path": "assets/portraits/shaosong/时立爱.png",
@@ -776,8 +776,8 @@
     },
     {
       "path": "assets/portraits/shaosong/曲端.png",
-      "sha256": "b3468f67bfe0920a9c12e9b0913a54233bf8702f5249d47cab476fef1ae51e35",
-      "size": 187209
+      "sha256": "221b12b739f8181e47c7b57dcc290a833494927d2f5051b72903761afaabad9a",
+      "size": 187095
     },
     {
       "path": "assets/portraits/shaosong/曾孝序.png",
@@ -786,8 +786,8 @@
     },
     {
       "path": "assets/portraits/shaosong/曾开.png",
-      "sha256": "b68874f9cd0a2b658b34f80f479f2ff3a11200d72d6b16deabdd3da9683b869f",
-      "size": 183686
+      "sha256": "a474a2e816dc41c912a3570a56cae59ce6e6966f76f9c237f8da0bdebd271e5a",
+      "size": 183761
     },
     {
       "path": "assets/portraits/shaosong/朱凤英.png",
@@ -816,18 +816,18 @@
     },
     {
       "path": "assets/portraits/shaosong/李仁忠.png",
-      "sha256": "4617eeebcaa49ef6d0ceb019cc28d4686e294c4d5f6af8681e453524570c0d30",
-      "size": 188499
+      "sha256": "4eef9270bb226e027483a903a98f5a07dd056ce2c7d0b6971ef1edc002429fcd",
+      "size": 188479
     },
     {
       "path": "assets/portraits/shaosong/李仁礼.png",
-      "sha256": "12022954ca91e7df06c9110b6e1739f64e7d5b576b887c24e46b558be3d42df7",
-      "size": 187017
+      "sha256": "a9276a18ebf0e6ba3115083621dcb0b87cf96d4e2c32ca49e7a8958144669955",
+      "size": 186694
     },
     {
       "path": "assets/portraits/shaosong/李彦仙.png",
-      "sha256": "7eb35b1f23edfec7082b7186ab0fb449329325c7d827c59330046f2c26a54451",
-      "size": 191589
+      "sha256": "4b08883d9d86f194fad15ced696b7797b89198bd5866a23c513c6bdf240e1764",
+      "size": 191272
     },
     {
       "path": "assets/portraits/shaosong/李横.png",
@@ -836,13 +836,13 @@
     },
     {
       "path": "assets/portraits/shaosong/李纲.png",
-      "sha256": "0a4c50636083030928f5942efedc4543a47e52f7a7d300f4dd40991d528a6503",
-      "size": 192409
+      "sha256": "0505a5e0eca677560d32b95782e8584dfbc753bbb3dc59cc8c6964736cbcb596",
+      "size": 192548
     },
     {
       "path": "assets/portraits/shaosong/杜充.png",
-      "sha256": "4a4a51a5e8b439d05dd8e4bbe6ceb7800f4efabe51ee187eff6b27da55213d79",
-      "size": 190349
+      "sha256": "cbd19d6ef4619468d0bda7a589df338506265cb70440c6724ee2621b8e3ffc15",
+      "size": 190646
     },
     {
       "path": "assets/portraits/shaosong/杨惟忠.png",
@@ -851,18 +851,18 @@
     },
     {
       "path": "assets/portraits/shaosong/杨政.png",
-      "sha256": "fb90a11db71c384684ca3c0be8de43a683c21e86ab30971a678a29030e98a562",
-      "size": 190921
+      "sha256": "14f4289519441fe08be227621014cb79d7caec681a1a9060cccb26361605d156",
+      "size": 191192
     },
     {
       "path": "assets/portraits/shaosong/杨时.png",
-      "sha256": "9004c975a243a7f26274fdc4714bcc94c8c549073ab664a4f955f7be6fc601e7",
-      "size": 190926
+      "sha256": "5ffdcc3f62489868919faf1230cef0794bee97df2e2b0956b19651445e61732e",
+      "size": 190900
     },
     {
       "path": "assets/portraits/shaosong/杨沂中.png",
-      "sha256": "560852eda4fe42b58b7def6a7560f82a1df260f94a1ece38479c0376b6f409f0",
-      "size": 194869
+      "sha256": "8a9474047e197d0c295557b103c51b993c585efc6c0abe7c10921b5a0b078429",
+      "size": 194704
     },
     {
       "path": "assets/portraits/shaosong/林景默.png",
@@ -871,8 +871,8 @@
     },
     {
       "path": "assets/portraits/shaosong/柔福帝姬.png",
-      "sha256": "9c631cdc83361fcc70dab9e253191e3b6a9d255717a0be8f7f678800de16c6cc",
-      "size": 189408
+      "sha256": "e531581d2f1a0c01907cd8dea3313d01c628cedf2e0a4e32ebf30fd8b352d84d",
+      "size": 189416
     },
     {
       "path": "assets/portraits/shaosong/梁红玉.png",
@@ -881,13 +881,13 @@
     },
     {
       "path": "assets/portraits/shaosong/段正严.png",
-      "sha256": "36f360e5b2019936440cab37037998e7c2328a97460aaadb33732ecb126b3091",
-      "size": 187327
+      "sha256": "c92bb2588a8a3fd62b60c7a387ca7da60a0e3a2bb813e6e6e8d7200771c4c8b8",
+      "size": 187575
     },
     {
       "path": "assets/portraits/shaosong/汪伯彦.png",
-      "sha256": "ef22f4b8e1cf29bf19791441035caff5a3b0e23baa53c76f06c87832ea24b604",
-      "size": 187114
+      "sha256": "fbe72892c5d67372371cedc623249aaa4b736490e5e37f09185fd9408992184f",
+      "size": 187271
     },
     {
       "path": "assets/portraits/shaosong/洪皓.png",
@@ -906,8 +906,8 @@
     },
     {
       "path": "assets/portraits/shaosong/潘贤妃.png",
-      "sha256": "62df9d475c87215ad00ff9b341128daeafc4778c7ecd26969377ca2dd9b8b8b4",
-      "size": 192936
+      "sha256": "837c2866a31e29ed876f02308f784116a4622914e3df205896c138c056433ff7",
+      "size": 193640
     },
     {
       "path": "assets/portraits/shaosong/牛皋.png",
@@ -916,33 +916,33 @@
     },
     {
       "path": "assets/portraits/shaosong/王似.png",
-      "sha256": "d8c0cda3a15fcf542626cbba4281eaf03772ad294639f64de5ef2dd7daca8aa9",
-      "size": 188078
+      "sha256": "e46ef798e8255defeaeac2e0beca99f91b52cb5cdd146b78cbf64a71cf2f4d26",
+      "size": 188023
     },
     {
       "path": "assets/portraits/shaosong/王庶.png",
-      "sha256": "d02fb8995b7bab4e40ac702c4e97471b2132a6fa8faf7cdd21a7465d46cf22b7",
-      "size": 184711
+      "sha256": "170a4686f337bfc24e918ea3158ebb603240cf1536a58d6d4d26a7c376d103ce",
+      "size": 184285
     },
     {
       "path": "assets/portraits/shaosong/王彦.png",
-      "sha256": "27b017462b244afb95318b2704ea9fddb0c7a08bed63a5d98bc011f015443ed1",
-      "size": 185810
+      "sha256": "4c139bd47699cc47aa0edf78a7a1b73655828bf385fe5c3af7b19cbc1428a7c4",
+      "size": 185698
     },
     {
       "path": "assets/portraits/shaosong/王时雍.png",
-      "sha256": "662e719cdffe6b2d2a2428602f3376bbbae0efeecd9e4fc3bdc4eef339c4e869",
-      "size": 185516
+      "sha256": "fed0a44ae7a2930a64e6b980c8597c0de82ad76ba04c0fb23d7dc186575820f5",
+      "size": 185480
     },
     {
       "path": "assets/portraits/shaosong/王楷.png",
-      "sha256": "6426ff2d2fcad0e4ac30cb3269f575ffc53cbb8a1db18ee1df55d9ce94e11ee9",
-      "size": 185185
+      "sha256": "12aa463d0ce36521c718ef3691bf8b893f9860b267c607d470c8167d5b3c838d",
+      "size": 185145
     },
     {
       "path": "assets/portraits/shaosong/王渊.png",
-      "sha256": "80b7651a9296f56fb36adf3957112813d666277c4c20527a9e44601d99413a53",
-      "size": 189775
+      "sha256": "ce16259b30c36be050db337076377f0bbd720815b0e14ec51bfef81e4b3582b6",
+      "size": 190047
     },
     {
       "path": "assets/portraits/shaosong/王贵.png",
@@ -961,23 +961,23 @@
     },
     {
       "path": "assets/portraits/shaosong/耶律南仙.png",
-      "sha256": "8e5b02617464db92495c3e6983d95322b92d4ff8da9b2845218eb2692f5ddabb",
-      "size": 189544
+      "sha256": "66496eff4830b82831f06dbfa309f14363ee31f5579cd3a3fba85b6f965c3654",
+      "size": 189560
     },
     {
       "path": "assets/portraits/shaosong/胡安国.png",
-      "sha256": "400ac4cd632fed9a3cd061168888dfcb5abe5cf6116d026d88452aa8db332560",
-      "size": 188903
+      "sha256": "c59bd10386559abf08876876078998c75aa591f6d5191ae76df7402fff3340af",
+      "size": 188766
     },
     {
       "path": "assets/portraits/shaosong/胡闳休.png",
-      "sha256": "c266b12d6b422396ca9ad55088300569a2f1e6287e3d82bf5a29ab9efc7f9faf",
-      "size": 189219
+      "sha256": "f1f119d8f031c6393d70f3f9bc9b091d86042e7acd381918f6b70eef88f8aa71",
+      "size": 189091
     },
     {
       "path": "assets/portraits/shaosong/苗傅.png",
-      "sha256": "6d0a871dc2ef676e7654e6c95d45b8ff3eddbea01b061c149a4303f62071c109",
-      "size": 185234
+      "sha256": "26e5666f073951a4792e67eb275f27792e705fdab9a9691da065fa38f539bff2",
+      "size": 185003
     },
     {
       "path": "assets/portraits/shaosong/范致虚.png",
@@ -986,8 +986,8 @@
     },
     {
       "path": "assets/portraits/shaosong/萧合达.png",
-      "sha256": "9da62f6ce6032ed37f24a632e42a6cad42c505da8640af73416609146d6f1be9",
-      "size": 187938
+      "sha256": "77f1ff3b2a78f891485a9ee47c26aa9a579a975616cd28af168798135f6711af",
+      "size": 188044
     },
     {
       "path": "assets/portraits/shaosong/萧庆.png",
@@ -1001,8 +1001,8 @@
     },
     {
       "path": "assets/portraits/shaosong/萧特谋.png",
-      "sha256": "8b24a5695b691cf71875997e4c47425eb6521d0ca6ce6110ebfe9ef9c0838371",
-      "size": 189935
+      "sha256": "d63db6b3bb9e5137ec12cde3e0f389c21fb2fbfdc1e26c26c19e5ca9aaec3316",
+      "size": 189701
     },
     {
       "path": "assets/portraits/shaosong/萧高六.png",
@@ -1011,8 +1011,8 @@
     },
     {
       "path": "assets/portraits/shaosong/董先.png",
-      "sha256": "a40fe78d3e7015c7856f69dbd04b21c7d24de4a36324bceced49cf42cafc8c58",
-      "size": 185487
+      "sha256": "6f736e0a501eaf239cb34b529489e46b3485d5c76c12d283f59753412f2c0237",
+      "size": 185140
     },
     {
       "path": "assets/portraits/shaosong/蔡松年.png",
@@ -1021,8 +1021,8 @@
     },
     {
       "path": "assets/portraits/shaosong/解元.png",
-      "sha256": "6c00125657c8a0a4087eb0e4fa33eb7bd4e3c598940ffe5d8af916b32415ecea",
-      "size": 190140
+      "sha256": "1b694111df1c8a67efdaccfadb44f74896bc34cba43d797ae04c461cd549a38b",
+      "size": 189883
     },
     {
       "path": "assets/portraits/shaosong/许翰.png",
@@ -1031,13 +1031,13 @@
     },
     {
       "path": "assets/portraits/shaosong/贡噶宁布.png",
-      "sha256": "03b9d1eda074d852805c51bfc03bac7e3598d7cb05f1e2a3e07fd6490e447969",
-      "size": 188845
+      "sha256": "25c634138907dac00da57e5fb5f0498b8f13a45413dd062ec35a9fa8ed941bec",
+      "size": 188308
     },
     {
       "path": "assets/portraits/shaosong/赵令畤.png",
-      "sha256": "89b7e90fe8912ea2d720e5622ec7ff1fffebc75742f772519478105d76071c76",
-      "size": 194854
+      "sha256": "77c30b25664f09afae0ceb6e6658fdcc066b0379655aa0630bb0c79bd78e2013",
+      "size": 194513
     },
     {
       "path": "assets/portraits/shaosong/赵佶.png",
@@ -1046,18 +1046,18 @@
     },
     {
       "path": "assets/portraits/shaosong/赵哲.png",
-      "sha256": "fc2f61787390cc587af3c73362d36f8ecf0acee8033c47d011acca12fb0da80d",
-      "size": 190313
+      "sha256": "6144c7ecab0648572d1483f7510f1763b9c8364954a49744b55caabc64412ebd",
+      "size": 190903
     },
     {
       "path": "assets/portraits/shaosong/赵明诚.png",
-      "sha256": "6c4496d0b758e7248055e8b12286fafeb57eb3fbb6489b781faa20189cff4d55",
-      "size": 192573
+      "sha256": "b8bd82f8d91500263978c89bb3dfd0db4c9e956c62e686cae9edcf94ec9b6310",
+      "size": 192231
     },
     {
       "path": "assets/portraits/shaosong/赵构.png",
-      "sha256": "3683b5e7ae77f13320694b1fb1a9f9f7b9a6d7a34986935e864418b982ff2e77",
-      "size": 194178
+      "sha256": "f8bf68a373a85d06bb6d1cd50a9ecb90e61beae1c6fb47c570f069cb5d6980e4",
+      "size": 194330
     },
     {
       "path": "assets/portraits/shaosong/赵桓.png",
@@ -1066,8 +1066,8 @@
     },
     {
       "path": "assets/portraits/shaosong/赵榛.png",
-      "sha256": "7c6ec09ffc40c46ae6dc38cea2aa2122dfcfa4b3116cadfb05d4a071f225c2d2",
-      "size": 191967
+      "sha256": "5f62eda11747afdb1173b6a2b4378c77f78bc7a4b8199e2f9b8378e40d38572a",
+      "size": 191871
     },
     {
       "path": "assets/portraits/shaosong/赵点.png",
@@ -1076,13 +1076,13 @@
     },
     {
       "path": "assets/portraits/shaosong/赵谌.png",
-      "sha256": "4f4502e4be63bef63dc94a180775e99fc08c68d21209d0603aacdb127a44ff59",
-      "size": 191521
+      "sha256": "9eeeedfe00bf9313fc070e40a5e41a7ee6977ed3ff81a338563a5c468d3e1094",
+      "size": 191472
     },
     {
       "path": "assets/portraits/shaosong/赵鼎.png",
-      "sha256": "65494146e4f005cac0705567dcfec7a9035504b143ceff5489da1e57c8c92429",
-      "size": 189655
+      "sha256": "845894ad07ff78200b267601f9eb4ad336de314f62e9c6bccd8a6e928075a5e7",
+      "size": 189684
     },
     {
       "path": "assets/portraits/shaosong/路允迪.png",
@@ -1096,18 +1096,18 @@
     },
     {
       "path": "assets/portraits/shaosong/郑知常.png",
-      "sha256": "3397fb8d3b147905264b55f641662a08c62de0e88b0372b5c6e5f291667adfdd",
-      "size": 193101
+      "sha256": "63cbb3bd9482863b545080317b38dba011bf233d7116f99f01a2c76ee1e0ece2",
+      "size": 193134
     },
     {
       "path": "assets/portraits/shaosong/郝晸.png",
-      "sha256": "3708296b1b20c489ea8d62a3668a32fb371ca12cc65351d7b7877dbfcb5a8ff7",
-      "size": 190104
+      "sha256": "b7516fed9137abf380aac8d83f787cfc87dd509617087da0196a2da4fbbbee96",
+      "size": 190195
     },
     {
       "path": "assets/portraits/shaosong/郭浩.png",
-      "sha256": "6cecc733dc616bd27b072e7e343fb2487a2135fcbe8df76ed02149bc0c5e684c",
-      "size": 189369
+      "sha256": "4d32135c152a5d3a06ab80fcf0adc41378df6c2be3aff0e0d31196ae1140b4bd",
+      "size": 189576
     },
     {
       "path": "assets/portraits/shaosong/金富仪.png",
@@ -1116,13 +1116,13 @@
     },
     {
       "path": "assets/portraits/shaosong/金富轼.png",
-      "sha256": "cb6a768a332f9e1fa18cc324a4c40703cfd5562c04a9ac31357f295b29032193",
-      "size": 186636
+      "sha256": "305d7045940ed796061af2d88db0d8c33b2ff3f0ab468d79a6ee398f8372bbf5",
+      "size": 186593
     },
     {
       "path": "assets/portraits/shaosong/陈与义.png",
-      "sha256": "ba5cc984284263b991094b722445916462ee965a69fbe4ac1d3a6504a9d9d009",
-      "size": 188661
+      "sha256": "1f5444c595382996cd35167cc859702dc8286d486984befeb3f0a56f06894a17",
+      "size": 188342
     },
     {
       "path": "assets/portraits/shaosong/陈规.png",
@@ -1131,18 +1131,18 @@
     },
     {
       "path": "assets/portraits/shaosong/韦氏.png",
-      "sha256": "30017d8b3611d24064158fc3e67facff7cd46d21759b825f4087c17d14ad3438",
-      "size": 184952
+      "sha256": "d3aa72dd0fc3c6684aaa77ef0215c88398caa4f1b45d638c3b31d7c952fa91e1",
+      "size": 185018
     },
     {
       "path": "assets/portraits/shaosong/韩世忠.png",
-      "sha256": "3d1b3335f39746212a3ebb91c4e176c3c6e31b7f350dcf84afe6896140e4888b",
-      "size": 182239
+      "sha256": "81864ab1ac93c7a8da65f931e7d38cd2cdf1f1dfb1c8d05f0118fb7d054f4ae0",
+      "size": 182448
     },
     {
       "path": "assets/portraits/shaosong/韩企先.png",
-      "sha256": "67c67f46bb34d2491abf8c2d95982d47ab0eea6069e9ae109ac7cd225f71ce8b",
-      "size": 187192
+      "sha256": "b743d75184bf6267694985f1435f8ac35a51449f12100f4dd9a710271b1dfd74",
+      "size": 187213
     },
     {
       "path": "assets/portraits/shaosong/韩昉.png",
@@ -1151,8 +1151,8 @@
     },
     {
       "path": "assets/portraits/shaosong/韩肖胄.png",
-      "sha256": "e6eb9a2b5014e79622a5784e03295d01547485a7da88e83d85f6b9a33f850732",
-      "size": 183796
+      "sha256": "1e9bff1067049ef81d109344950f674999e7bb60a7d39e08d7d45db5c456ac5a",
+      "size": 183772
     },
     {
       "path": "assets/portraits/shaosong/颜岐.png",
@@ -1161,8 +1161,8 @@
     },
     {
       "path": "assets/portraits/shaosong/高令则.png",
-      "sha256": "756af6924d478c9652dc67cb1f08c69992a445b6033a0d8300eba93662d3fb79",
-      "size": 187909
+      "sha256": "ad7491dc3fe8135af17ff0cb41f6a2ee0950d1605ce53d45fa8f23b5b8eb286d",
+      "size": 187861
     },
     {
       "path": "assets/portraits/shaosong/高庆裔.png",
@@ -1176,8 +1176,8 @@
     },
     {
       "path": "assets/portraits/shaosong/高量成.png",
-      "sha256": "1996575a9c1e0d570db62b51f10b2087e6928b4b6c560cd479a647e3d57d3433",
-      "size": 180605
+      "sha256": "55ba7ace5f9d78c7452107a4e847843d260222786f46528dc8d381df7a64db61",
+      "size": 180693
     },
     {
       "path": "assets/portraits/shaosong/黄潜善.png",
@@ -1201,8 +1201,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-09a2964a484b.png",
-      "sha256": "ae225add89a4d6cc76de24f82030ed4092a6f1d73fc79ef7597bdd30c8733cf1",
-      "size": 192492
+      "sha256": "5dbedbd0d239ab5e201d394474cd37c0cbcdcf9f8c94ad2353e1f047d72abbf7",
+      "size": 192430
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-0d2c834ecefd.png",
@@ -1226,18 +1226,18 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-1239346ee3cb.png",
-      "sha256": "1a7b21756c18c0f2a91b935b032aefadd314843079519d3b06d4c4a674b997ac",
-      "size": 191580
+      "sha256": "3615bfae2682a109d4215f3e85c7299ae3fd9900ac41b45c80a2f6e95d728966",
+      "size": 191533
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-153d35e048eb.png",
-      "sha256": "43f982f2145309049817ad421584272d27a3117a7650e13c8705302f23cedbbb",
-      "size": 192281
+      "sha256": "869038928e183728b96f5a65a36ebf8877ac5538e3d781b51705d0f2609469ae",
+      "size": 192002
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-1b0e1b232a58.png",
-      "sha256": "189ce836f19b924b914756b8370776f6e163af5822d566278a0c8c680292468c",
-      "size": 189916
+      "sha256": "8a8a4e00ec0161f98e8ba9a9c6f8e322b69d140370e5e41ff591d753685cb7cc",
+      "size": 190474
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-1b4493a80c31.png",
@@ -1246,18 +1246,18 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-1b9a0a3a8851.png",
-      "sha256": "ea3b2cfebefb23a87de0ee6220e74c04cc6ca6e6a4cd9ec259bfba899a431bd4",
-      "size": 193234
+      "sha256": "e2d69f7ce683f71734c5b81e40f3bd97163e9844b4f6626f266ad92b9969ce24",
+      "size": 192986
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-1d09b3c30916.png",
-      "sha256": "27c628694765f24a16d2272be39b09418500f3758ea7b6ddc7d1ffe0e1d62f50",
-      "size": 191821
+      "sha256": "0b026a29100304333d693b4f864ceb8402ae1520050907acb9d625e2f98990b9",
+      "size": 191859
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-1d3bed0016f2.png",
-      "sha256": "4f80d61c82a995c7af418beb7c85e899e8fb4d37ce6007591227a10b2829c683",
-      "size": 190668
+      "sha256": "8c055affe841a15b5b38f367468783b326867c7fff209f2c93240c8d9c7f5fa5",
+      "size": 190333
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-257d1272a490.png",
@@ -1276,8 +1276,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-2bf08096d186.png",
-      "sha256": "33c62b98af014901d7d00111f137c8ecddfd9606b21bf32593859ca831467a01",
-      "size": 190849
+      "sha256": "7769cbe08d597607472ef65361f1d89bce026ed6543dcb98d907dd29f10e06ca",
+      "size": 190841
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-48a7a883d938.png",
@@ -1286,33 +1286,33 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-4db0d950f314.png",
-      "sha256": "8f7d0d15a9b5180e961e05f7fb51a4d5e7476f0f1bd5f92ca2a755200059a995",
-      "size": 190307
+      "sha256": "c88ba549148a37ff840192c1bbfb651b045590a4179258757e4652e6075080b0",
+      "size": 190217
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-51aacf22a7cc.png",
-      "sha256": "a08b1149c38b36d5425ac0c0f56385837f93c43ef744dbaf344ab1a422b83d39",
-      "size": 191908
+      "sha256": "7ce71524b5c2815a3a31018315945d3910be701dd028356fdb8e34c298cc74e9",
+      "size": 191371
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-520672923626.png",
-      "sha256": "080dce1b020aa86719c7bfd7b4e16de39ba7474d7cfa81d907ce951ab76e0a90",
-      "size": 193463
+      "sha256": "25eab273e51980b407134c645c851677f921ebebe850da5174f9100cd4f14daf",
+      "size": 193541
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-535ea9c19b97.png",
-      "sha256": "7d48477c8eb691bc6241ac24c818e8aeaaf17b8fff97e75e1d26870973841229",
-      "size": 192202
+      "sha256": "c7c1e5dd3c6cdd1fe513061bea2d260ecab1182944fa5c93280c60b166d5d6f1",
+      "size": 192247
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-583b00e6c127.png",
-      "sha256": "e96c18304b3e47ce4ed48b247c1f4b84bace2b17e60bd3a2c271a417424fe57e",
-      "size": 191049
+      "sha256": "a369d63e7089c39edba806c8eea1c7837dc5f046cc6d326fe8bd12e1ec360803",
+      "size": 191381
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-5ff27e4a1474.png",
-      "sha256": "7541d20599146575cf24fe6b063546789559123e838c1ed88a1c5c33870f7daf",
-      "size": 189830
+      "sha256": "8c7120c0b48de41371f00e407d525a41413eae7587261916ac029defabeccb90",
+      "size": 189773
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-637383efcc4f.png",
@@ -1321,13 +1321,13 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-688218650cbf.png",
-      "sha256": "48c70adc76f0d0eab5dcafbe186bb9cb963c7feaa924e46c29b5069dbdb3b056",
-      "size": 192933
+      "sha256": "5d26333319b20b6282615dc9c332d6a6e4b6c632c3b4994ef687b4869f229087",
+      "size": 192894
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-69121e496591.png",
-      "sha256": "e91825b8d6f1fade2f51b55543034b99cf85cf88fff6c5f34197d9e80cb181dd",
-      "size": 191788
+      "sha256": "3ad822ed7c4e61ed3e989fc0decc9a1a68f7d9e13dc34c2814554176afbf3129",
+      "size": 191543
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-6a2dab98e766.png",
@@ -1341,8 +1341,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-741889c87528.png",
-      "sha256": "2c95c6f7753122c67d88d1ff4546bb98fe9dd7d26520697c82ef2a8907c4ca01",
-      "size": 190460
+      "sha256": "d32477696378c288640b7370b976086f4448b2ff5932e7b4928694e43c6c88df",
+      "size": 190400
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-7777c2a2e28a.png",
@@ -1351,8 +1351,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-7a96fa5c2613.png",
-      "sha256": "0883d4617d2726cae444735d1571db0e09f46de8011fe428e331825e51ec16a4",
-      "size": 192408
+      "sha256": "8745fd6208f1b43f910f20d8dd7abca433de4cce65eaffe04e8a7f794dbaeb24",
+      "size": 192418
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-7cbde09ac245.png",
@@ -1361,13 +1361,13 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-8c0945ba0b6c.png",
-      "sha256": "4de4c8c1aca959ef45607a2c4043a2f04f09801fb7dcd48f5d2c4f927733105e",
-      "size": 192701
+      "sha256": "073fe855bfe34224ede48f81bcbd06c621f143c69a0133d7107406c50f157dba",
+      "size": 191835
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-8d675016b30a.png",
-      "sha256": "9de4ae7110ebd0b7f4dc831d54b69d876109c827f5bbd3c158ea2adbed1fcfa7",
-      "size": 192083
+      "sha256": "0b6e9e8f82313873d8ff1738252cefe27ebae163e8dfc1ba2160da54d764badc",
+      "size": 191928
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-90a691a38ce7.png",
@@ -1381,8 +1381,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-9a747f5c8d41.png",
-      "sha256": "0d3c937b205135b5848a9b842bc82142f3ec368500b5b65d29983686b7a225a2",
-      "size": 191615
+      "sha256": "abb6219ea36cdb468a9910f4269c8fc01441a04e56303e7564258bc2255c6126",
+      "size": 191780
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-9b08b089249a.png",
@@ -1391,18 +1391,18 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-a494122c6a4b.png",
-      "sha256": "2c4a68f7c0d4779fefe68869e17ec1d6b6434112a07de7268cc32a24a5692909",
-      "size": 191323
+      "sha256": "924dbcb7d79a1e66187e9c5efa612043453238894df8548fe092c4f7237fde13",
+      "size": 191446
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-a4b634810ee8.png",
-      "sha256": "ae95afd50c079dc3f63a0126ab26b61b1ab91d7cbf38f1a7524aa0a1e4795e70",
-      "size": 191571
+      "sha256": "95f1c3a5cfc6b5d38150584ce79f55df34144bf986456c1270df353bb6646f8a",
+      "size": 191772
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-a557fdeaa135.png",
-      "sha256": "68e1954a80054d49bf75a0800874d19c2a08ad163a49621bd82470a346f23c1b",
-      "size": 189472
+      "sha256": "8d701a389dce9f143f2cb49856e4de8940da4b35fcd5a551f678bc42a58a45d9",
+      "size": 189423
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-aa44d6e75381.png",
@@ -1416,8 +1416,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ad2ce35dd501.png",
-      "sha256": "241c8ae952d5f69f3f210e8cb7d85d15c449a74e938e5ababad1fbdd6ed83fe6",
-      "size": 191626
+      "sha256": "cf8afb80fa3786ffcc6db42b92af12df60e908c70fbe55193fc8512007ecdf02",
+      "size": 191824
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ae4ab71232d5.png",
@@ -1431,8 +1431,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-bd607a63ba79.png",
-      "sha256": "0f85a9718faf0c1bb88bdc13d4c0c5c8822f592288846e1b5eb227aa2f5f75dc",
-      "size": 190233
+      "sha256": "9a2f92c64e48191bf5070f30f00cc0cdbff28f276e5791bb6b98ff29457dc558",
+      "size": 189834
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-bea19e071c59.png",
@@ -1441,13 +1441,13 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-c280bfadc208.png",
-      "sha256": "3ae91358bd3a5eb1711c92ca12c046f76f3b2db77f9bea903fb573846c2c438c",
-      "size": 192463
+      "sha256": "35962d61cb522787172a0134f1712fea8ae3c37012b60a340272c3945ffc4166",
+      "size": 192559
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-c4e575644b83.png",
-      "sha256": "62c8437d6afbe9da7ab89757a9608f399838012b1ede4a0a42551067d8b33a04",
-      "size": 189551
+      "sha256": "055b50fd4a0014e7da287373cb4fb974c24dbb31f23b215e6519aaf3fc4c61d8",
+      "size": 189711
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-c52f336d4ff1.png",
@@ -1461,28 +1461,28 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ca29d914f13a.png",
-      "sha256": "884dcd36588f824aac034aeaa454d4a505af7ada774106311d72e79164486fa8",
-      "size": 190350
+      "sha256": "975cac373c43a2620a2fb52e9b0901a0d18bcd6ceaa75275be2a43de8cd2ad04",
+      "size": 190068
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-cc286b8e50dd.png",
-      "sha256": "cbbbebd0478d4159526b32d1dedbd205b840d16bb019ae3ba079999ec1e87aff",
-      "size": 190466
+      "sha256": "92cc5bac5040355d83282593a60154a459cae3bd43548813f8b22d6f46f30392",
+      "size": 190306
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ccd637bf92c3.png",
-      "sha256": "1d0b310cbcd2a8c38de8be03753d0e6babf151bd24880e21479f5c1312add4a4",
-      "size": 191815
+      "sha256": "5e707fe39d4f14f690fd5cc578dfa84a7fccace66e4fa905fda430f16ed201aa",
+      "size": 191671
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-cde182b3c522.png",
-      "sha256": "2256e75c6b2784ffbc3efbf6ec5d2d29e52903c5ba2119837f510b61f0fdecb3",
-      "size": 190096
+      "sha256": "d0d0c3e7cf183d4cad030b65930346eb0f7cba18c41c4ef8cfb691d82a488e87",
+      "size": 189827
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-d6aac031740b.png",
-      "sha256": "3ef9a483a87813e3294bb2b62b30e152c743a290ea9f90c113299e94242a8802",
-      "size": 192563
+      "sha256": "e3f0ba4f60351095366df888b519cd03f77395fd5687638a3fe6f074cf01c80a",
+      "size": 192570
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-d722b35a9f02.png",
@@ -1491,8 +1491,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-dd7e7eab9343.png",
-      "sha256": "03b569e6d41eb67ec437de2e607e07cee06e6e91b0602ec1d93cbe0567f71c1c",
-      "size": 192033
+      "sha256": "c6f50a86d4e0091ff07e3b2363c9450c1e1c81dab5361b24eef45d0d24c75754",
+      "size": 192397
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ddce57d3a48e.png",
@@ -1501,28 +1501,28 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-de20cd2e9cf8.png",
-      "sha256": "d511eca81079c1463ca0a97a8f8217adec1cdf1f2ac186740ba56dd1b4fdd577",
-      "size": 191989
+      "sha256": "4d3e6e454e8a1958e73e2ad300a984e57fe3867791e01a16bad8763d40a9799a",
+      "size": 191810
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-de2ade080f36.png",
-      "sha256": "13d72a67578b53dce0a090b7deedb488bf6d6072a356de92c54502908cb31fec",
-      "size": 189936
+      "sha256": "c947f8482c8cd3c13c3c0b4e39264b6a08acbb49d09ce25425921faf36e2a598",
+      "size": 189988
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-df6a6dbb83d0.png",
-      "sha256": "abb051a7d93244c285a481bee7053207ee9334cda27cc6fac6cf310d5566d95f",
-      "size": 189902
+      "sha256": "b744de8db8c7d3d6ae5cfcb748b6a3fe90a82f8f304fd1856ffd223afd4cadc8",
+      "size": 190379
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-e0aa358a5382.png",
-      "sha256": "3ef689fcad24630b8ecfe4d6f8650f874f3447d48077842332a9f467daac5cf1",
-      "size": 190833
+      "sha256": "e23394725a665e9330ba49b3289976650ee01b4b4086acbbdd23649fb34dbe14",
+      "size": 190651
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-e5ed99b81551.png",
-      "sha256": "73db0a418b31b80686d21460e5a1af20289339b4c7eacb6c1b30f2445605ee53",
-      "size": 193041
+      "sha256": "98770b40398fcdf2bfe76ed81bc91cc56129a0d804123e8b58deb79805e280f1",
+      "size": 193073
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-e6445e2e0cd8.png",
@@ -1536,13 +1536,13 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-eb4d917d249c.png",
-      "sha256": "6344cc18a3d405cb3c6bde3696603707dd8a0f8213c0a82aa70371c51ea6e97b",
-      "size": 189858
+      "sha256": "53432e0cbc4a2b3aed7e13c0908208fcfc706e8dc147398074c1040d046f588c",
+      "size": 190599
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ebd4e79ae231.png",
-      "sha256": "f7e91c78c4f2f07738cbd46e3054654a3a474105cfc3807a29b347d219b31fcc",
-      "size": 190326
+      "sha256": "d652ff8f8a10f3b8a67746d326496b264bfb143ebaa26499ccfa6eca4b2562cc",
+      "size": 190451
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-ed1aa4a090e0.png",
@@ -1551,8 +1551,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-eee274437a62.png",
-      "sha256": "d5f986811f52b3078596aa8e89971b8a95f5581819cc5ba915cf218d5752ba80",
-      "size": 191126
+      "sha256": "5fd88495641de5f442e9c90383639f57a5d92cc5d058643435333ae9cdb2a98b",
+      "size": 190976
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-efa9fdc6e1e4.png",
@@ -1571,13 +1571,13 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-f66c94d9050d.png",
-      "sha256": "b2f5541d61d7d74bb861f6de02b4c10bf786238d579a9e67dd892a3211b0b65e",
-      "size": 192784
+      "sha256": "1ee735a6f3bab3ee06ae776e27ad51ddfe33a2f6a104e29352c9824e76c6def2",
+      "size": 192661
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-fa56fad119b5.png",
-      "sha256": "41fcb636728ba113224e7127e9043d48021d20c5860f5fe0885ba0c181f821f5",
-      "size": 191860
+      "sha256": "a28848748507dbc6f4ee1fe273ddc5e9451e2b7706f0fa9b30c896f4aae9b56c",
+      "size": 191483
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-fe140db0ded6.png",
@@ -1641,8 +1641,8 @@
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-v17-ee9d0da0aa08.png",
-      "sha256": "2ffca79f8f4570e6504f6f617aa586f3ebc5ef742203f077f15fecfcb5e297f1",
-      "size": 190822
+      "sha256": "4f994bec333b574d0dfd1bf2e7f935f47de35b18e69de75f4c342d808b2aff40",
+      "size": 190513
     },
     {
       "path": "assets/portraits/tang840/bespoke/char-v17-fc4850f23bad.png",
@@ -1656,13 +1656,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/bohai_male_01.png",
-      "sha256": "328d1007c5d540aeb243f704a2a10056b6fba92e830ba00c516b9a7d51ae0438",
-      "size": 194637
+      "sha256": "9df67ec7710fcc48c7e04f314f060b32c6743cacb9e6f4eebabca8020ffe3234",
+      "size": 194437
     },
     {
       "path": "assets/portraits/tang840/generic/bohai_male_02.png",
-      "sha256": "27379bbd0dc44fa9cfeaf6f8662f893f9c3599e0ead48bc35f33ba68f0bfb507",
-      "size": 194394
+      "sha256": "5bc46bb5b6c6b8fba8782b608d7096bccd5faedc43cb9abc2d73d6bca260a945",
+      "size": 194426
     },
     {
       "path": "assets/portraits/tang840/generic/cham_female_01.png",
@@ -1681,8 +1681,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/forest_female_02.png",
-      "sha256": "b12f7d69733ee86261bde29ef87bde3653eec6b8198048e0cc0dfffcad811b46",
-      "size": 191254
+      "sha256": "96514864a532f9d37748bce0fd647ebb174c49b29599481fc606686142649dd6",
+      "size": 191010
     },
     {
       "path": "assets/portraits/tang840/generic/forest_male_01.png",
@@ -1696,13 +1696,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/hainan_female_01.png",
-      "sha256": "6fbe179d27ab03f4092fcea1f2d296634249103e11b36fc311926d51e0b0342f",
-      "size": 191726
+      "sha256": "3831b7ecffa974e5027056195a3604a636d8d963ac111fdb18791366a868d5df",
+      "size": 192087
     },
     {
       "path": "assets/portraits/tang840/generic/hainan_male_01.png",
-      "sha256": "3aa86d32ac15b9555cea557e063b2ffa7e3bc152e88befdde86716aa3bfa1105",
-      "size": 190267
+      "sha256": "7da2e662f0c27e35ae24adbd64b966b17a1c4c757dbbd192fdd7675e1825a22d",
+      "size": 190075
     },
     {
       "path": "assets/portraits/tang840/generic/hexi_female_01.png",
@@ -1711,8 +1711,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/hexi_male_01.png",
-      "sha256": "a38bba162c04f8634e9275e55ea922d32aa89a1a0ca2bcdd6cf5873414aea153",
-      "size": 187551
+      "sha256": "d4b7a201eaf243428bdd3e409c74ce3e3fa18c3b2968fe68c01336889577bd3f",
+      "size": 187538
     },
     {
       "path": "assets/portraits/tang840/generic/india_female_01.png",
@@ -1721,8 +1721,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/india_male_01.png",
-      "sha256": "a80d6ffc5e9ca7f8c7aa80d2717bf3c50148bce1440176c408f4d83ebbd44fca",
-      "size": 189079
+      "sha256": "fff1e0183df62717fe4248a23bf7afd1933bc2d57bcf73890e41cfc5ec1894d2",
+      "size": 188777
     },
     {
       "path": "assets/portraits/tang840/generic/india_male_02.png",
@@ -1736,8 +1736,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/japan_male_01.png",
-      "sha256": "16a2f453cd4d8739ec7ac391c4049b2b0d7233be9899c9b6b8c48ad5e6055840",
-      "size": 190506
+      "sha256": "5c245e567be8c4e393cba15fdfb6b57ebaf928f5c9315f34002d310d7ad40b04",
+      "size": 190748
     },
     {
       "path": "assets/portraits/tang840/generic/kashmir_female_01.png",
@@ -1746,8 +1746,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/kashmir_male_01.png",
-      "sha256": "fc0dff9d605118f6381054fa3df04dafefd225e6b7c90352c677c254a0522e3e",
-      "size": 194688
+      "sha256": "7b46cab42c1ba3e09c66afb78fcc24ad298edc2035866a64da74bbbfef331e8c",
+      "size": 194756
     },
     {
       "path": "assets/portraits/tang840/generic/korea_female_01.png",
@@ -1761,23 +1761,23 @@
     },
     {
       "path": "assets/portraits/tang840/generic/korea_male_02.png",
-      "sha256": "4ae53962c7ebd8011d4d2d50c3799e0a5166f351541a8ffd07ff1f9bc6ce18b7",
-      "size": 193723
+      "sha256": "590a615db16458f6983c19333e5d6b1a66b02e278e14f6c52e112f928c93b721",
+      "size": 193595
     },
     {
       "path": "assets/portraits/tang840/generic/luzon_female_01.png",
-      "sha256": "0c635d7612a857e10c1c18e9fd28828182246bd321f4c953375faf5814283650",
-      "size": 191235
+      "sha256": "5a61ab6c1239e8eb9ec47ac740218bb31fcfd1596f74f0b1744dced1f42a69a4",
+      "size": 191196
     },
     {
       "path": "assets/portraits/tang840/generic/luzon_male_01.png",
-      "sha256": "67d8029de5b852abfc2a24616884526287d4bd50fb00935139276fe5d3efc2ae",
-      "size": 190807
+      "sha256": "5b0d0fec2a760800908559d7f5297453281879bf50a5098ba8b41bb46923eeb3",
+      "size": 190510
     },
     {
       "path": "assets/portraits/tang840/generic/mainland_sea_female_01.png",
-      "sha256": "912e50d97e54b15af87f79c51cb69592e5d9fb2695f32da4fc8b5f0c6c261daf",
-      "size": 195890
+      "sha256": "b1e032aec1159c6eb91cf9cfd3522262b53a801003f7f50596af36ab2f91e1a1",
+      "size": 196162
     },
     {
       "path": "assets/portraits/tang840/generic/mainland_sea_female_02.png",
@@ -1791,8 +1791,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/mainland_sea_male_02.png",
-      "sha256": "c5c381f2e25cabdb5c059b9e4cc196aa46384761ab882e02e9574b957a8e69c6",
-      "size": 195621
+      "sha256": "b9f7b44be9428e62d6f62e34a2a03fe6562680dac8ac6193998198a26e91036b",
+      "size": 195575
     },
     {
       "path": "assets/portraits/tang840/generic/malay_ports_female_01.png",
@@ -1806,13 +1806,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/nepal_female_01.png",
-      "sha256": "663cb469392b0e811f59d259ea5261f7279a99622af80eb041d8cea3f2689561",
-      "size": 188900
+      "sha256": "2b9cea2ce13ef1804d18ec375404da03ce7009c8f5281366bb0eb34bb602782d",
+      "size": 188831
     },
     {
       "path": "assets/portraits/tang840/generic/nepal_male_01.png",
-      "sha256": "dc6925b3568e4fa4df4fa4f88519dbde093357ce6b2b9690c7491f5d9e075ed0",
-      "size": 189773
+      "sha256": "3201a94ecb000b357705800eee767ad949949126f79a69b8dfd77234d1ab4363",
+      "size": 189483
     },
     {
       "path": "assets/portraits/tang840/generic/north_japan_female_01.png",
@@ -1821,8 +1821,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/north_japan_male_01.png",
-      "sha256": "aefc490391209f2535ae6888855d1d199593d62c4e125aea8e32441fecbc7707",
-      "size": 189603
+      "sha256": "d67d209108f3825393b3a8080ba5af87494e0ea3281f776942c6f52894af2d0e",
+      "size": 189650
     },
     {
       "path": "assets/portraits/tang840/generic/oasis_female_01.png",
@@ -1831,18 +1831,18 @@
     },
     {
       "path": "assets/portraits/tang840/generic/oasis_male_01.png",
-      "sha256": "4cccd0a35f57a140ca05f56bbb1a8c603f4f8e85c693c51e539b84647aac7a78",
-      "size": 193540
+      "sha256": "5af1f1a354825ad740357b02ceef836d51e56992e978397197f692a0c89be0f5",
+      "size": 193601
     },
     {
       "path": "assets/portraits/tang840/generic/pamir_female_01.png",
-      "sha256": "27b961d6cc14c0f409166d20dc6b33d56aa173686a7db28443d47a06b2012b86",
-      "size": 193428
+      "sha256": "dc096b9cf7cc717dfdb49ecceeefcebc11107e36e09ef7b36ba14d2e2e5cb2ba",
+      "size": 193394
     },
     {
       "path": "assets/portraits/tang840/generic/pamir_male_01.png",
-      "sha256": "072d9e5177065b7fe42f53ccc12c18ccc928bc153fb49bcc3d9b2e4e0f2a3b61",
-      "size": 193036
+      "sha256": "b583a5b96f0a06d02214c2a12b1d91a82a0328f8b07a9fbb8159a5eaff0d8f98",
+      "size": 193539
     },
     {
       "path": "assets/portraits/tang840/generic/pamir_male_02.png",
@@ -1851,18 +1851,18 @@
     },
     {
       "path": "assets/portraits/tang840/generic/southwest_female_01.png",
-      "sha256": "03902b7cd2cd91c99c711b1636b3ec8b1f26c1d33bac2b4733467cd4541d7bba",
-      "size": 194265
+      "sha256": "84371039aedf62de7a5c22d38e88e534415ea8fd30983b33a96dc5ad3f6b0d00",
+      "size": 194218
     },
     {
       "path": "assets/portraits/tang840/generic/southwest_female_02.png",
-      "sha256": "04f79547f07e008ac401e1d6486c25795b17684c921a73c201c8bc5a5c2188ac",
-      "size": 196176
+      "sha256": "7d8ea944e048f003a490edc1c5952068ddd86b7b1597d554453399d122f2ca7b",
+      "size": 196372
     },
     {
       "path": "assets/portraits/tang840/generic/southwest_male_01.png",
-      "sha256": "77bc3e5879ceae8c920ec09e00b87ba67222eec03c0432989a0dea1a15899b25",
-      "size": 197144
+      "sha256": "4cf5c6d7fa0946d6f8ed476a27664195c4fbd513acb5a42ca179e036177dd8b5",
+      "size": 197230
     },
     {
       "path": "assets/portraits/tang840/generic/southwest_male_02.png",
@@ -1881,8 +1881,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/steppe_male_01.png",
-      "sha256": "2cc260e73351a4b642f579e120305447e5d66ac8a405388a1b7141585070c062",
-      "size": 192542
+      "sha256": "a85597ec3cc21fb5ba937d8aeabee31ef8da361c4e3e0cbe1400348b8a94ce73",
+      "size": 192753
     },
     {
       "path": "assets/portraits/tang840/generic/steppe_male_02.png",
@@ -1891,18 +1891,18 @@
     },
     {
       "path": "assets/portraits/tang840/generic/taiwan_female_01.png",
-      "sha256": "344928c252de6123b1c59085f1ec1f7dc0ef83fb728b092d5e1d664fd2d522c8",
-      "size": 193405
+      "sha256": "3e4d64547fe2b1c3e1e1d060639924834e8fb7b8125645d6a43b98c75847fde3",
+      "size": 194211
     },
     {
       "path": "assets/portraits/tang840/generic/taiwan_female_02.png",
-      "sha256": "b5d365cd3c581c287afc412141439a20eb653fe32706560a0f3dd910194e46d3",
-      "size": 193927
+      "sha256": "afde62437e2762c17fe64acab8e7af8dac4414c4d4fb3aaacf2e85902b3b5e61",
+      "size": 193472
     },
     {
       "path": "assets/portraits/tang840/generic/taiwan_male_01.png",
-      "sha256": "5bc0409793e4c6cc66ae69d09e0687ce2317bd3af3b135e5ff9315f2e488f757",
-      "size": 193049
+      "sha256": "91c67613ca7d8331802fce13f96653357037cb52b5ab98f7d98605e18fd9244f",
+      "size": 192924
     },
     {
       "path": "assets/portraits/tang840/generic/tang_civil_old_01.png",
@@ -1916,13 +1916,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tang_civil_young_02.png",
-      "sha256": "2f2b6da36e1f9758817e6ef953c88878763b08d54bb7dd95a0562e27f4df60f9",
-      "size": 191901
+      "sha256": "35b47406109576965a077bc192d1a142c6a1b7833fbca7161026dd767cfb8d94",
+      "size": 192235
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_mature_01.png",
-      "sha256": "87b78de3b3595da7bfc9193c30eff2ff8a83f66a4bd8802fff620e2dae1ea5f0",
-      "size": 192413
+      "sha256": "16b86b1bcfeed445ffd9847498e0df83efb0fc50be13b5aba911cc4bcff11fb9",
+      "size": 192040
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_mature_02.png",
@@ -1936,8 +1936,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_young_02.png",
-      "sha256": "0a940683b1b9e8ba55cec9ed552b2aa74ecc64a070620cca723622d87612cf4d",
-      "size": 191906
+      "sha256": "dade023801bbbb80ed97ab431b40f7ccd296f941ed7e9073d936a17a7f07e12b",
+      "size": 191473
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_male_01.png",
@@ -1946,8 +1946,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_male_02.png",
-      "sha256": "8dd21a36a0304fcc27ca75a42c6cadc5fb8b573a1df6aca6368bda5f1932d93e",
-      "size": 193808
+      "sha256": "6f69e3410bd570b28b78b16ed531de6c95d9d7b5caeefb5f6f2a1a8e1cfb002d",
+      "size": 193605
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_mature_01.png",
@@ -1956,18 +1956,18 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_mature_02.png",
-      "sha256": "6fb1887c7f10abfea1a02fc7a935c5cefff7ec7a691a1931775c4c7ec5160e6e",
-      "size": 191477
+      "sha256": "31fd4d27511fa88a959c120aede60b1e27af73387435df7dd240ed85b8be22f7",
+      "size": 191229
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_young_01.png",
-      "sha256": "db5b7367dabda3a549860060b02bbdcf66751a5c0444dd8d6b737e4eec883429",
-      "size": 190084
+      "sha256": "739629e416d151b08c241665cc970fd1db7e93dd1a89ad05c003a6dd5394f0b8",
+      "size": 190017
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_young_02.png",
-      "sha256": "db17600748bc0a3cf6b78618a977cf4b8bb3f43d3cd97f5efcdfd385ca43e7b8",
-      "size": 190937
+      "sha256": "fb740c5d3d7bdf3a25acde7cbf5ecfabe6acc3c5b7a09b78dd377852ee750aee",
+      "size": 190767
     },
     {
       "path": "assets/portraits/tang840/generic/tibetan_female_01.png",
@@ -1976,13 +1976,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tibetan_male_01.png",
-      "sha256": "8f159bf7a63be49702e811aff2349ede1a9229dfe74842c79471e807a424503c",
-      "size": 190154
+      "sha256": "80a3a8a0a7ebb1f987ed74b75a0457d08a00067b654ead198fabd6dece4acaf7",
+      "size": 189741
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-court-woman-01.png",
-      "sha256": "491f468c9d3faa9b87963f7a43b7e4728a880b945f2c963cfec762fc804acbf4",
-      "size": 191331
+      "sha256": "03c40582b6a9027b04c02e0ced3a44b7521867a06ef1916ed6d045411824c598",
+      "size": 191517
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-court-woman-02.png",
@@ -1991,13 +1991,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-european-contact-01.png",
-      "sha256": "cc4c44e16e84ef06676173802d4155a601787ae9003d1c7357b5c8a42334a317",
-      "size": 188602
+      "sha256": "e1d07f476e5afbf3d2b1d694410d117fc7e314849b299fd33bd1d6d1c41afcc6",
+      "size": 188110
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-frontier-foreign-01.png",
-      "sha256": "33805bc9a13ecd1a24b18076469a97d71c08bad7317a21289ef864793e1f51bb",
-      "size": 190912
+      "sha256": "1d8cd2e07ab7dd6781dc5bb8e3dc6d293ffdb08100be152ceb4a54934683b0e0",
+      "size": 191322
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-japan-ainu-01.png",
@@ -2016,13 +2016,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-later-jin-manchu-mongol-01.png",
-      "sha256": "963d22e29297d3c4b0ce53c32073de2ba71dac7d472b4786c2797d46ac7cc778",
-      "size": 190840
+      "sha256": "cb20dc6c07e173395480feab29a03e4559b557b936734efa68dac3e4c925cbd3",
+      "size": 190531
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-later-jin-manchu-mongol-02.png",
-      "sha256": "4051f51d124fde5e673ba66527d2ef5c66607adcdca3b58fefeaa3eeb4e568c9",
-      "size": 190293
+      "sha256": "3c63497f9dbf6967c780be30c1b132739f7b5f8bd2f7b7356c1b00ef2b0d4db1",
+      "size": 190086
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-maritime-zheng-01.png",
@@ -2031,8 +2031,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-maritime-zheng-02.png",
-      "sha256": "e6cb24516b6b8330a97e1cc50bc2bc427b3682f8063c963f819acaf6c849b0f5",
-      "size": 190636
+      "sha256": "06f6bf141ab7217a59f44e1a3ac9afeb8658e69dc35a1b0f86caca114adb0d79",
+      "size": 191082
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-civil-official-01.png",
@@ -2041,8 +2041,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-civil-official-02.png",
-      "sha256": "0210a88192c207fce558cb93d9b431e78da3d3464416610cb54d29e32e6fc7de",
-      "size": 193558
+      "sha256": "eb192a87836a54a5b9c6f0f2189c0f17e02d126635978bcbf8b60167199de58e",
+      "size": 193136
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-eunuch-01.png",
@@ -2066,8 +2066,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-scholar-official-01.png",
-      "sha256": "2c24b6649548b93ba5cdb68a104763ad20dbd8aaa006d1b12a7c2094eca9314b",
-      "size": 191421
+      "sha256": "a776d6986fa554c8a63435fec0e5fbf6886d3fefaf23a330d303fee087e8009f",
+      "size": 191433
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-scholar-official-02.png",
@@ -2076,8 +2076,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-yandang-official-01.png",
-      "sha256": "d02aca87e4c9cd8586eb32cbcc64acd7052cf014a0f220c0c22d62e372bcd6eb",
-      "size": 191854
+      "sha256": "c7c85ef5aaf59e38562c979d69df8b95a51d6379446967e5bc3d3e2ea182198d",
+      "size": 191201
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-yandang-official-02.png",
@@ -2091,8 +2091,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-rebel-tusi-bandit-02.png",
-      "sha256": "a1e70d30c384b908aae35144d66d055168f970e05423f36ebaef7503c24c086f",
-      "size": 192196
+      "sha256": "abbda68aa8ed64d9d6ca111aad269641cbb0fe0adce80d24dfe55d428f8276d4",
+      "size": 192515
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-steppe-khan-noble-01.png",
@@ -2101,13 +2101,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-steppe-khan-noble-02.png",
-      "sha256": "3e5be97ea5de3c499d60fa28ca9b4031dd5cf1de0da35255099c12224a1aa25d",
-      "size": 187890
+      "sha256": "773bc57a17e97113026f5d6d46cdb41666fcc913f727e480429171f58d4fe590",
+      "size": 187850
     },
     {
       "path": "assets/portraits/tianqi7/generic/ming-civil-ai.png",
-      "sha256": "664a72b10cb1a81e323b1d7a3cf7b3cba1d224cda39afff4461140b59f42c29a",
-      "size": 192991
+      "sha256": "c64488528b9cb2a032f6c3edbbe0582fa79bdbac8f7068ec9ebfed97dce5c479",
+      "size": 192996
     },
     {
       "path": "assets/portraits/tianqi7/generic/ming-emperor-ai.png",
@@ -2116,8 +2116,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/ming-empress-ai.png",
-      "sha256": "72711e44778a1262d124f8cd14c668f4b1f1f70cbd6cf0ac4881dca74fd7e977",
-      "size": 191975
+      "sha256": "52128718d2e39ed986993e0b954744b6cf7973b5c8edae453868babdbfe1ba15",
+      "size": 192248
     },
     {
       "path": "assets/portraits/tianqi7/generic/ming-eunuch-ai.png",
@@ -2141,8 +2141,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/user-generic-02.png",
-      "sha256": "d2f6e372685ec056bc527b028353213342e0a6997d30e13a15e890807f025f6a",
-      "size": 193062
+      "sha256": "acc0ad5b712b2df5e3423d48fcccd6da4e2b2a259f17e8ee483725a5f968e81f",
+      "size": 193128
     },
     {
       "path": "assets/portraits/tianqi7/generic/user-generic-03.png",
@@ -2161,18 +2161,18 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/user-generic-06.png",
-      "sha256": "23d7b7053ab2c3cc60b5d41091963129a2ce1c79d31c083cad899fdc827221a3",
-      "size": 193663
+      "sha256": "50bf9011f7c87deaa3a7079f5a26c744389ac84518d55a16992bfe833adab9e9",
+      "size": 194126
     },
     {
       "path": "assets/portraits/tianqi7/generic/user-generic-07.png",
-      "sha256": "b3e32057ebb6f494dcd5f9a20b110379824074c3a2a1aeb7facaaa5fbb74dc39",
-      "size": 193113
+      "sha256": "385b7a26c217136e9ed079d5ef76941eeaebe0d202d077d2205852d3cb51f601",
+      "size": 192980
     },
     {
       "path": "assets/portraits/tianqi7/generic/user-generic-08.png",
-      "sha256": "5d4e9cb66292f37171353a9073ee0ebcd4e4a5ab36e9b711389e2e755c0a943f",
-      "size": 191982
+      "sha256": "3c0b81404bc65907982ecaeb3b2a7741823a0963d0b7bba2f3ad9848e834be40",
+      "size": 192360
     },
     {
       "path": "assets/portraits/tianqi7/generic/user-generic-09.png",
@@ -2196,13 +2196,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/尹同皋.png",
-      "sha256": "60c18860d44dcbd4e5485dafe705bf1add5b2a404846b5821919c1a584a12eaf",
-      "size": 181685
+      "sha256": "accef790ec533b26ee5e9842a54358e636d53a1675d4ed327e86e5e7b52adb9c",
+      "size": 181893
     },
     {
       "path": "assets/portraits/tianqi7/仁祖李倧.png",
-      "sha256": "74e4cecdc6ccfc1ac5310d73719817c723330debed2a51b57b6650da469ac9f3",
-      "size": 186406
+      "sha256": "4de7fd2a95ebbdd0deda4e228f722c28d6ab576db641d2f310c5f7fd04f9c379",
+      "size": 186334
     },
     {
       "path": "assets/portraits/tianqi7/代善.png",
@@ -2211,8 +2211,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/佟养性.png",
-      "sha256": "56d71135706cf5015051ad7dfd9ed0c6ebf8f190052008c3ad4a55064b04a8e1",
-      "size": 193880
+      "sha256": "e48860d7992ceb73bb0033429af8fbd42f52901b2ca30ec4fbab4dad0f391f52",
+      "size": 194004
     },
     {
       "path": "assets/portraits/tianqi7/侯世禄.png",
@@ -2221,8 +2221,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/冯铨.png",
-      "sha256": "730cd0a0ffd723129509899fe3173200706379fa0b9911790de40c4d901501ee",
-      "size": 192445
+      "sha256": "58d47fb9e51f0b4f26861006ce12272e88dcdb25e1037e380d31b1cf31cc7925",
+      "size": 192324
     },
     {
       "path": "assets/portraits/tianqi7/刘诏.png",
@@ -2231,13 +2231,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/刘鸿训.png",
-      "sha256": "6fa5f46d4b48878c2f3e6ca291ffa813b155c63dc97940a3c19774220d39baf1",
-      "size": 194358
+      "sha256": "899063c658040e60bffeafd4d0b0d75681aa8e19c8fea49bd5b45315efaa6e44",
+      "size": 193741
     },
     {
       "path": "assets/portraits/tianqi7/单明诩.png",
-      "sha256": "227b9c498d66e1a42da0cb7892d14c04beac694fee928e1efd1b05c4b59c571f",
-      "size": 183755
+      "sha256": "83a43010585eb46b1089d88a22571be49dd3afa8677165b6cbbe2c90d7a38b27",
+      "size": 184024
     },
     {
       "path": "assets/portraits/tianqi7/卢象升.png",
@@ -2246,8 +2246,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/吴三桂.png",
-      "sha256": "db275f76da77ecd2d1f9bd3e4aff019b454bad15b2e5d93577d9cb018f35158b",
-      "size": 183215
+      "sha256": "8438c988e291b279be6bd4cf139eaf6cb3c8d07daf8cd12d3c49d40868a7c03a",
+      "size": 183033
     },
     {
       "path": "assets/portraits/tianqi7/周应秋.png",
@@ -2256,13 +2256,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/周延儒.png",
-      "sha256": "717ba7d7cac867c4a7e5a14e31358dc1157c4d280405118d92afce9a8aab7397",
-      "size": 190021
+      "sha256": "fdd8414f61eeb84da5b2227f6b5869bdfd20b93f4ea0c017f6b74a1b667aff95",
+      "size": 190016
     },
     {
       "path": "assets/portraits/tianqi7/周皇后.png",
-      "sha256": "dba61cc89853ddbf69b89a16c6b8f198edc61c83f36d5292d4019e267d8d9449",
-      "size": 183872
+      "sha256": "368c8fdc8163d2e5580cc16110cede3b9f26888f5fcea960a25944717bfc896c",
+      "size": 183606
     },
     {
       "path": "assets/portraits/tianqi7/哲哲.png",
@@ -2271,13 +2271,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/囊囊太后.png",
-      "sha256": "feba0f12a021acf0ea6c2ec4155953321e8948a82ee4fbc3d837a992ce971f25",
-      "size": 187115
+      "sha256": "89ec0df88f2fe6441fe2415077dc9e3374bc88402d0f8129a60e6a03ed756d02",
+      "size": 187135
     },
     {
       "path": "assets/portraits/tianqi7/多尔衮.png",
-      "sha256": "aac69f9c9710d6e39e80bddcbda401b19e0db69e3e1741ad8e285c3f119fcd08",
-      "size": 195093
+      "sha256": "deaa21da45cb58e8048f25296173685e6a4d1824533f7ac8a600b617f522d6c9",
+      "size": 195174
     },
     {
       "path": "assets/portraits/tianqi7/多铎.png",
@@ -2311,13 +2311,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/崇祯.png",
-      "sha256": "77a78813b3848f834563c8afff7709a3f5d4ffd65752c5582d38b4799ab123a1",
-      "size": 186797
+      "sha256": "d5bbc235d67f05b370b9801035256d01448010cea7f4d2aaff91c2093af30ca9",
+      "size": 186718
     },
     {
       "path": "assets/portraits/tianqi7/崔呈秀.png",
-      "sha256": "717a3909bd15ad6e2be6e9dcaab4da5bd871b13257a40eb6cb06ab8131a829a1",
-      "size": 179625
+      "sha256": "8977eb48bd940a5e9e0dff9bc851e5d3f2c8f2973ba391dd1c21e3e6b58e4cf7",
+      "size": 179768
     },
     {
       "path": "assets/portraits/tianqi7/布木布泰.png",
@@ -2331,13 +2331,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/张懿安.png",
-      "sha256": "4b90a7290e02b2f682fd8071a0786be301253bc6780b129a6ba5c651b38e3a3f",
-      "size": 196131
+      "sha256": "94981306b3dbe6d63cc58d6faddeef3afa2efae618a4cbb68ac9c613141e7084",
+      "size": 196020
     },
     {
       "path": "assets/portraits/tianqi7/张献忠.png",
-      "sha256": "03314f27a7ad22d970c862d9565fe280bb7621eebbdd97e14b4eae86ebcd9a65",
-      "size": 195357
+      "sha256": "bb27e2311701621a254aec3870b01522d696f9e02246d8bed491f84bfa5a8508",
+      "size": 195536
     },
     {
       "path": "assets/portraits/tianqi7/张瑞图.png",
@@ -2351,28 +2351,28 @@
     },
     {
       "path": "assets/portraits/tianqi7/徐光启.png",
-      "sha256": "ee5fbf7b27a105c840ac5f94f840a8ffd4f2049e47f187c3b65c4f4fc99d771f",
-      "size": 196662
+      "sha256": "9be29da772a508038e1e0c1e90bb7d60e7f2cb2fdce5df4bf4e8bb4611cf360c",
+      "size": 196402
     },
     {
       "path": "assets/portraits/tianqi7/成基命.png",
-      "sha256": "823eabb2055451e43efeecf31dfbd44500b067f39a78bc388d44c7936c643f90",
-      "size": 190014
+      "sha256": "4cd3e3af36f925f3675b8993dbaf75f2a41e8703a486a6a41234ea8c1d8cc825",
+      "size": 190023
     },
     {
       "path": "assets/portraits/tianqi7/施凤来.png",
-      "sha256": "6a730acc7a335a1581e168f2cd89e8de6d9505e9d11be1e2965ff3f06573b867",
-      "size": 193078
+      "sha256": "ca7226f53978773aefc1f520ffe984969cff8046813e770daa928e412a875305",
+      "size": 193352
     },
     {
       "path": "assets/portraits/tianqi7/春日局.png",
-      "sha256": "6cf0caa6be19e59e0a766352fbe54269fc7547e54f4e2a8e0ac86d040efe15e5",
-      "size": 182908
+      "sha256": "e215120a365e248e279ef7cf063236409e9a33ededadcbc2d91c1078c92bc9c1",
+      "size": 182512
     },
     {
       "path": "assets/portraits/tianqi7/曹变蛟.png",
-      "sha256": "f4acf7554f89fcab79cf9a9a8221bce97ea827b66aeb44eae909f5605cc7cf87",
-      "size": 185060
+      "sha256": "58a34cce613ff898fe836fde5e10b622f3925f2a3d2ef918dac74abdb89919e6",
+      "size": 185452
     },
     {
       "path": "assets/portraits/tianqi7/曹文诏.png",
@@ -2396,13 +2396,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/李养正.png",
-      "sha256": "2644085e5f79b73f97ceeed8a775a7e68c0e2b30ffdaf172bae74aa6e9fc382e",
-      "size": 189250
+      "sha256": "d359a284c065a2d649df360a5538a8f2c996b7cff914f1da034c5e5798b89ac5",
+      "size": 189310
     },
     {
       "path": "assets/portraits/tianqi7/李国普.png",
-      "sha256": "0ea58cdb3994d0790348fd767b8e4f4f26df14ab586907d4c51251603e4ca46c",
-      "size": 184767
+      "sha256": "3212d23b297778b63a5c47d8bf3bc605110598c0a228f04f6f3bddae1bf71f97",
+      "size": 184526
     },
     {
       "path": "assets/portraits/tianqi7/李待问.png",
@@ -2421,8 +2421,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/李永贞.png",
-      "sha256": "1e4f2407de3fcad4670e6c8d8caa33a258e34e06372d8a276880289b8933f57c",
-      "size": 188991
+      "sha256": "a788dc9beddf7c3e62e06126a023886dd55487915613a2b3d55dcf7126db43c3",
+      "size": 188959
     },
     {
       "path": "assets/portraits/tianqi7/李精白.png",
@@ -2431,18 +2431,18 @@
     },
     {
       "path": "assets/portraits/tianqi7/李自成.png",
-      "sha256": "ecb1d6a1c78666e7ba35de90b586213932899b752015a3fedc9ec328d135d3c5",
-      "size": 185157
+      "sha256": "913bc7b568e54970a69963c697bc99c8d51702ac83c1f845e26f729bab5a935c",
+      "size": 185083
     },
     {
       "path": "assets/portraits/tianqi7/李选侍.png",
-      "sha256": "105f827195ebf96233c19d992fee48abb0ee8c447794fa2e397ef0519f174b75",
-      "size": 190751
+      "sha256": "0f8c8796933dccc6ce9f701704738936489f55f229ba12e2e35c40ddee81c264",
+      "size": 190817
     },
     {
       "path": "assets/portraits/tianqi7/李逢节.png",
-      "sha256": "6bd780d1ecb2f6bf75acda72d7a4a32156f99339bbfff6b53d057fd7f731ce4a",
-      "size": 188646
+      "sha256": "fb6c2129c25f4a4e987000a46f9bc06f629bd02bdceee739d7b5a0a6d832ecd8",
+      "size": 188913
     },
     {
       "path": "assets/portraits/tianqi7/杜文焕.png",
@@ -2451,23 +2451,23 @@
     },
     {
       "path": "assets/portraits/tianqi7/来宗道.png",
-      "sha256": "e23f63078b525a0dc62212d928a92145de389331acf082ad074b6d4dcb5333a4",
-      "size": 189166
+      "sha256": "67fe4076ecdb4a7695ea770d6ed05cb82a51d3717b553f9ec1060232a5f7c4ab",
+      "size": 188910
     },
     {
       "path": "assets/portraits/tianqi7/杨所修.png",
-      "sha256": "17b2513d699db5a2d15072e4b7ae12bf52270f3d3967f1f19b93fc7df85d3d3e",
-      "size": 194844
+      "sha256": "2c6f53b06f13c6339350f2f3097fa48b3d26e24bb399d9d7239aaa2b11e6a993",
+      "size": 194565
     },
     {
       "path": "assets/portraits/tianqi7/杨邦宪.png",
-      "sha256": "008272745fa42d88fd0f6d895a37c96fd7d8b4e8c2afe48f972baef11a250f04",
-      "size": 194078
+      "sha256": "8daf6c07e9938dfc7dc50113db0e6280a0838e84ae362c2a543b6ecb5f47f743",
+      "size": 193868
     },
     {
       "path": "assets/portraits/tianqi7/杨鹤.png",
-      "sha256": "6e195ccbf95582d34d6f8ac4bbf47977a750a1c11371cd4062b7794a912c5498",
-      "size": 192752
+      "sha256": "0b325971e0f2e4b1c50868b8cadc58814d8242bef30434dbd1c0fa7d0bb3c509",
+      "size": 192731
     },
     {
       "path": "assets/portraits/tianqi7/林丹汗.png",
@@ -2506,8 +2506,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/济尔哈朗.png",
-      "sha256": "8dd224db4d54fdf14549fdb0434711aceefa27b3a9a7c0de9bb3b93231444796",
-      "size": 197402
+      "sha256": "671371dc2f6cd2c02bd3a43169dcb30abe437fb9837b7a342ee2079f8022e840",
+      "size": 197295
     },
     {
       "path": "assets/portraits/tianqi7/海兰珠.png",
@@ -2516,8 +2516,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/涂文辅.png",
-      "sha256": "50b36ccb6f6e9dd8bc488ee1aec8cc9f7f327dc4a4c5b970d9ccc3fe8f53ffd2",
-      "size": 193598
+      "sha256": "7c39ec8f216a35eb3697f3906405496a1dc82bb4f260127bef649e898c47b01a",
+      "size": 193809
     },
     {
       "path": "assets/portraits/tianqi7/渠家祯.png",
@@ -2541,13 +2541,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/牟志夔.png",
-      "sha256": "bec810c149d92daf7649e124523e75beac383ba0e58b1ce928a2a3ed7237ce80",
-      "size": 189034
+      "sha256": "388cbe5bcd4c19f47b488fac2ad8e711b04f1eeb793cbff6748cf060dedacaac",
+      "size": 188909
     },
     {
       "path": "assets/portraits/tianqi7/王体乾.png",
-      "sha256": "709833fdd5896a8d1949532766f38b55ea21e85122482066b5c21b7f2086b7ea",
-      "size": 189441
+      "sha256": "24b1cd2b40ecef39f4ddcf94ad3611f7daebee6c409bcfbeeb672bdbac8dbcbe",
+      "size": 189360
     },
     {
       "path": "assets/portraits/tianqi7/王嘉胤.png",
@@ -2556,8 +2556,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/王在晋.png",
-      "sha256": "67f8c021879737511ed0f83346c75e011c4530f9a94b983c5d6f5ea6c41bf3bd",
-      "size": 180901
+      "sha256": "413a2aeda6b48d3a8609ebce7bd3b6b759c6ef40b2cad7d304b8d3e90600c86a",
+      "size": 180646
     },
     {
       "path": "assets/portraits/tianqi7/王尊德.png",
@@ -2566,23 +2566,23 @@
     },
     {
       "path": "assets/portraits/tianqi7/田尔耕.png",
-      "sha256": "20ce4504dcff7244c9ab531f846014e0518f950c6bb51d7d44f6f843ed33978c",
-      "size": 189202
+      "sha256": "bbc5d2deaa5495d53df5aa9489dcb6992efd5be441158ef6d9b8f31dfe0ff49b",
+      "size": 188950
     },
     {
       "path": "assets/portraits/tianqi7/田川松.png",
-      "sha256": "d1887198ce2ea559304a1129057fe325131ca4416ef1fdb27ef4ba47e3db9751",
-      "size": 185908
+      "sha256": "9ae8a0e0cf6bfeaddaf9d075e8f2ed9afed119dd0f6f041f3752aeb10b342153",
+      "size": 185965
     },
     {
       "path": "assets/portraits/tianqi7/田贵妃.png",
-      "sha256": "36261d7f0176e53651c35527d5e126b56d6325edceabe92a5422360d644cbcf7",
-      "size": 183942
+      "sha256": "56e589f009f21937077847aac9dd2fee8fc8d2c438128126cb97721889671f9a",
+      "size": 184235
     },
     {
       "path": "assets/portraits/tianqi7/皇太极.png",
-      "sha256": "ddc69c679333b3523beb2a6da59df8c55168e7eb94360e6fa4e6aa0002cab44b",
-      "size": 186197
+      "sha256": "9aa6f85f7c4db426df072675de8bb2bb0a00baf8ab38adfc987dc26f63fefaf7",
+      "size": 186191
     },
     {
       "path": "assets/portraits/tianqi7/祖大寿.png",
@@ -2591,13 +2591,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/秦良玉.png",
-      "sha256": "9efee131bc1d881f0cd2957a191efed9faee27f3995b2fa57086e5466d10ed49",
-      "size": 188274
+      "sha256": "ce82d38825989fe7aa16a18c62d62f19f16d2d87d4777e88287df21dbe96c18b",
+      "size": 187930
     },
     {
       "path": "assets/portraits/tianqi7/胡廷宴.png",
-      "sha256": "4d7f724747b15bc0af6922162fb166f82fc990341c4a3a4d275ea1fcb9754402",
-      "size": 187560
+      "sha256": "30c8af61557e2c91309318c7868ec2f1da2b5b8510d82adafb1954b51a501b70",
+      "size": 187617
     },
     {
       "path": "assets/portraits/tianqi7/苏泰太后.png",
@@ -2606,8 +2606,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/范文程.png",
-      "sha256": "86d5a35e0a8b4420fe9417d4ba66562153508aa6cdf223277b371f76196be075",
-      "size": 192413
+      "sha256": "7d980bc73d91f66c2f8fbf33efcfec8bed6dba3f20c70587e66185149d03fb36",
+      "size": 191984
     },
     {
       "path": "assets/portraits/tianqi7/莽古尔泰.png",
@@ -2631,13 +2631,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/袁贵妃.png",
-      "sha256": "bb9fc864fea1a6c62e06c02c7d72d6a40f93ba1ca8cae07482e4bf48e3a4cde4",
-      "size": 186544
+      "sha256": "2877070b0a9029631729c757fd86c4aa63355110aaf28d524ff176577c5ade49",
+      "size": 186349
     },
     {
       "path": "assets/portraits/tianqi7/许显纯.png",
-      "sha256": "f84e4e0e2adf0e87457439f8de2a95a614632c3f9bd6d782322131ec343a1d0c",
-      "size": 187812
+      "sha256": "4e8f900a7aeddb5f6a41362ab6d3c8aca1d7424730f83e6356d1ca23c5cb16ec",
+      "size": 187246
     },
     {
       "path": "assets/portraits/tianqi7/谢存仁.png",
@@ -2661,8 +2661,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/郭允厚.png",
-      "sha256": "ca8234029e5ef88bae7bc03fa9af0de2012347b00bcaecb66ace876e8895cbcb",
-      "size": 194084
+      "sha256": "bcd9dc2ccbc159efa269599e5f5772bbaf120c23eccb7f428cbe270f00f11e9c",
+      "size": 194221
     },
     {
       "path": "assets/portraits/tianqi7/郭增光.png",
@@ -2676,13 +2676,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/阎鸣泰.png",
-      "sha256": "8372e7194e41e5129e09d5882beb5c59ae92ce5c0db7bb959907ba8b03eb33cb",
-      "size": 190278
+      "sha256": "c4793abe9e287effb977ddee359ede1ef21590aae138d35671cadc5f37be4280",
+      "size": 190212
     },
     {
       "path": "assets/portraits/tianqi7/阿敏.png",
-      "sha256": "51fc91d3aa2947a605ca46c74974047150f9c295836b62e3adc1c4c86ab68e49",
-      "size": 193711
+      "sha256": "7854ce139b2b65a70e361ee11227f179895a9b9ea496e42d2484d0cea650b2a5",
+      "size": 193497
     },
     {
       "path": "assets/portraits/tianqi7/阿济格.png",
@@ -2691,8 +2691,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/陈新甲.png",
-      "sha256": "5f5e47de6595f09340a11522704a40394ce7c1c2aef23cd50a8176f98a09da75",
-      "size": 195272
+      "sha256": "2767b84f14f1980492583edaeb6df11f698a5c0a1e36c76909d02f0288aeab20",
+      "size": 195356
     },
     {
       "path": "assets/portraits/tianqi7/韩爌.png",
@@ -2701,8 +2701,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/高迎祥.png",
-      "sha256": "83522b223a6a6faed26bb1a92bb464942ee905646541e7511343802049364a20",
-      "size": 188401
+      "sha256": "c5c2d8cc71007920886867e23781ad04a8f5e9ed73ba8e9a1368a2b09882e7d5",
+      "size": 188221
     },
     {
       "path": "assets/portraits/tianqi7/魏忠贤.png",
@@ -2726,8 +2726,8 @@
     },
     {
       "path": "assets/ui/home/home-menu-imperial-study-v1.png",
-      "sha256": "cae3946c3e76f67c9a5bfff8c74539266c8daddeccdfd03118c2ea0e0408d0d9",
-      "size": 317173
+      "sha256": "bcc123fae58d5ce6e9c8f9bd6b0454431502bcff59bf78b4fa22dc1bc1e89655",
+      "size": 317362
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-4k.webp",
@@ -2761,18 +2761,18 @@
     },
     {
       "path": "assets/ui/workshop/cover-general.webp",
-      "sha256": "1cfd87fbd201099ebd65846fe7c944325dc57b07ce0d822f191d056c0e1ba9d0",
-      "size": 13218
+      "sha256": "c5447a905ef47420aef8ae368eaeeaeb0376e915f9ba74968192f9d12f776936",
+      "size": 13220
     },
     {
       "path": "assets/ui/workshop/cover-jiangnan.webp",
-      "sha256": "09a8cb4519adf3bd486bbaa14d7e2474e3d1277f9c9d20b0f69f330e1a215f28",
-      "size": 13868
+      "sha256": "bd1868c78e53ac947974ccc0d9869ac77e9c3809c4e56e4d95b0b9497fe8dd20",
+      "size": 13870
     },
     {
       "path": "assets/ui/workshop/cover-yanmen.webp",
-      "sha256": "acd679272e6bb4cb8082ba5801f038234bb86e7ec22fbb96bb53f7262f37901a",
-      "size": 13364
+      "sha256": "ceee880f400bdb44e0b74d9ab5a4f65dd617a426045c6a16be6d9e7a3b70da38",
+      "size": 13362
     },
     {
       "path": "assets/ui/workshop/hero-jianyan.webp",
@@ -3136,8 +3136,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "c358ad1373db11ee8ba3f450097ec8484565cc0bab6cba4c0f2cbcb455dff3b4",
-      "size": 96707
+      "sha256": "cafd28db11bccb614cf77536ecc6a7a46a15e1d564ba02f3a62cbc6363bf74ef",
+      "size": 96698
     },
     {
       "path": "INDEX.md",
@@ -3976,8 +3976,8 @@
     },
     {
       "path": "styles.css",
-      "sha256": "1a0f69f2acc7cec8d27845ac4c27650f54981e1f04f17085e487717d40749bd8",
-      "size": 679017
+      "sha256": "2629e8e9d46448e479bcdaf515fd160c5a16b8e2a510048504df030010f978ca",
+      "size": 678786
     },
     {
       "path": "tm-agent-flags.js",
@@ -5071,8 +5071,8 @@
     },
     {
       "path": "tm-home-ui.js",
-      "sha256": "d1b4e1a42b2214012b8d4a74b10eff6e34be5819d0d6cf2aab3ed83bceeb59b3",
-      "size": 20366
+      "sha256": "e112526c2ffe69208e653e416b40e6b6fbff37236f042c64ce1a8df66b3e3b18",
+      "size": 21375
     },
     {
       "path": "tm-hongyan-edict-ui.js",
@@ -6221,8 +6221,8 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "025cd004ef1afe630291bbf0666fd5f1c4e4e30e853f1996a71ee45e028a34c9",
-      "size": 161329
+      "sha256": "d2e1e85607978b013059464edc0ceeb006ec38a67905d7319cdf14f44fa39fe5",
+      "size": 161320
     },
     {
       "path": "tm-start-selector.js",

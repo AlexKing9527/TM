@@ -65,13 +65,13 @@
   };
 })();
 </script>
-<!-- 新前端（整体重做·开发中）：带 ?ui=new 或 localStorage tm_ui=new 时启用，内核照旧载入、老界面隐去；
-     整体切换前默认关，玩家无感。见 docs/newui-foundation-20261005/plan.md
+<!-- 新前端（整体重做·开发中）：2026-12-10 彻底禁用——本机缺 dem.png 等美术资产，进入必卡死。
+     任何来源（按钮/URL/会话恢复）的 ?ui=new / localStorage.tm_ui=new 一律忽略，恒定走经典界面。
      导入映射（three）开了才动态插入：页内不能写 type="importmap" 的 script，原生预备清单只认普通脚本 -->
 <script>
 (function () {
   var on = false;
-  try { on = /[?&]ui=new(&|$)/.test(location.search) || localStorage.getItem('tm_ui') === 'new'; } catch (_e) { on = false; }
+  // 硬禁用：不读取 location.search / localStorage，避免误入新界面卡死。
   if (!on) return;
   window.TM_NEW_UI = true;
   var im = document.createElement('script');

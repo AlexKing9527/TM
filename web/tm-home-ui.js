@@ -1,6 +1,11 @@
 (function (root) {
   'use strict';
 
+  // 2026-12-10：本机无美术源件，三案 4k 图是带水印占位图且未绘制按钮（皮肤会把按钮透明化→按钮不可见）。
+  // 强制回退原始主页：按钮/存档/版本一律用 styles.css + index.html 的原生实现（稳定、不会崩），
+  // 键盘快捷键与方向键导航照常绑定。需要恢复三案皮肤时改回 false 并重建真实美术资产。
+  var FORCE_CLASSIC = true;
+
   var STORAGE_KEY = 'tm.homeUI';
   var DEFAULT_THEME = 'desk';
   var LOAD_TIMEOUT_MS = 12000;
@@ -128,6 +133,7 @@
   }
 
   function refreshRecent(theme) {
+    if (FORCE_CLASSIC) return; // 皮肤禁用：保留原始主页内联脚本渲染的存档列表，勿用皮肤按钮覆盖
     var host = document.getElementById('home-recent');
     var conf = THEMES[theme];
     if (!host || !conf) return;
@@ -160,6 +166,7 @@
   }
 
   function ensureVersion() {
+    if (FORCE_CLASSIC) return; // 皮肤禁用：原始主页有自己的版本显示，勿塞皮肤角标
     var main = document.querySelector('.home-main');
     if (!main) return;
     var badge = main.querySelector('.tm-home-version');
@@ -234,6 +241,7 @@
   }
 
   function applyLayout(theme) {
+    if (FORCE_CLASSIC) return; // 皮肤禁用：不写透明热区坐标变量，原始主页用自身布局
     if (!root.document || !document.body || !validTheme(theme)) return;
     var conf = THEMES[theme];
     for (var i = 0; i < PRIMARY_IDS.length; i++) {
@@ -247,6 +255,7 @@
   }
 
   function commitTheme(theme, persist, announce, renderLayout) {
+    if (FORCE_CLASSIC) return; // 皮肤整体禁用：绝不写入 data-tm-home-ui，保持原始主页
     activeTheme = theme;
     pendingTheme = '';
     document.documentElement.setAttribute('data-tm-home-ui', theme);
@@ -264,6 +273,7 @@
   }
 
   function loadTheme(theme, persist, announce) {
+    if (FORCE_CLASSIC) return; // 皮肤整体禁用：不探测、不提交、不加载，保持原始主页
     theme = validTheme(theme) ? theme : DEFAULT_THEME;
     if (loadWatchdog && typeof root.clearTimeout === 'function') root.clearTimeout(loadWatchdog);
     loadWatchdog = 0;
@@ -476,7 +486,7 @@
   };
 
   var bootstrapTheme = readPreference();
-  if (root.document && document.documentElement && document.readyState === 'loading' && !document.body) {
+  if (!FORCE_CLASSIC && root.document && document.documentElement && document.readyState === 'loading' && !document.body) {
     document.documentElement.setAttribute('data-tm-home-ui', bootstrapTheme);
     document.documentElement.setAttribute('data-tm-home-ui-loading', '1');
   }
