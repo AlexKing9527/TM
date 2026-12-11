@@ -81,6 +81,14 @@ web/vendor/models/Xenova/
 *.woff
 *.woff2
 
+# ── 正式界面必需素材放行（2026-12-11·仓主要求入库）──
+# 只放行运行时真正引用的 web/preview/img/（25 张 PNG·约 10.6 MB）：行动卡 / 人物图志 /
+# 朝会场景 / 六类立绘 / 顶栏部件；同目录 2 个 .js 与 1 个 .svg 本就在库内。
+# web/generated_images/（855 MB 生成中间件）仍保持忽略，由仓主手动打包。
+# 注意：git 的 ! 反选只对排在它之后的规则生效，故这两条必须压在上面 *.png/*.webp 之后，指错位置即失效。
+!web/preview/img/*.png
+!web/preview/img/**/*.png
+
 # ── 备份文件（.bak 家族·本地保留不入库）──
 *.bak
 *.bak-*
