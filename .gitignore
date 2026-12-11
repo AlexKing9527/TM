@@ -60,6 +60,7 @@ web/bundled-scenarios/*.json
 # ── 大媒体 / 生成资源 / 独立工程（基线聚焦代码·媒体与 godot 另管）──
 宣传片/
 web/godot/
+web/generated_images/
 web/_screenshots/
 web/test-results/
 web/vendor/models/Xenova/
@@ -79,12 +80,6 @@ web/vendor/models/Xenova/
 *.otf
 *.woff
 *.woff2
-
-# ── generated_images 解开屏蔽（2026-12-11·仓主要求纳入版本控制）──
-# 只删上面的目录行不够：本块 *.png / *.webp 是全局扩展名排除，仍会吃掉目录内全部文件。
-# git 的 ! 反选只对「排在它之后」的规则生效，故这两条必须压在所有扩展名规则之后，缺一不可。
-!web/generated_images/
-!web/generated_images/**
 
 # ── 备份文件（.bak 家族·本地保留不入库）──
 *.bak
