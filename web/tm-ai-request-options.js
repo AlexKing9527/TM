@@ -25,7 +25,12 @@
     var on = cfg.thinking, mode = protocol(Object.assign({}, cfg, { model: body.model || cfg.model }), wire);
     var model = String(body.model || cfg.model || '').toLowerCase().replace(/^.*\//, '');
     var out = Object.assign({}, body);
-    if (mode === 'unknown') throw configError('无法从模型 ID 判断思考协议，请按服务商文档选择协议');
+    // 未识别模型（如腾讯混元/TokenHub 的 hy4-*、hunyuan-* 等 OpenAI 兼容中转）：
+    // 不注入任何思考参数，保留服务商默认，避免误判协议导致全部 AI 调用失败。
+    if (mode === 'unknown') {
+      if (wire === 'openai') return body;
+      throw configError('无法从模型 ID 判断思考协议，请按服务商文档选择协议');
+    }
     if (wire !== 'openai' && mode !== wire) throw configError('所选思考协议与当前原生 API 不一致');
     if (mode === 'deepseek') {
       out.thinking = { type: on ? 'enabled' : 'disabled' };

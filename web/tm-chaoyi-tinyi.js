@@ -904,14 +904,15 @@ function _ty2_offerDebatePhase() {
     + '</div>' + _ty2_globalFooter();
 }
 
-async function _ty2_playerInterjectEarly() {
-  var q = prompt('陛下欲先言何事？（直接输入发言内容）');
-  if (!q || !q.trim()) return;
-  addCYBubble('皇帝', q.trim(), false);
-  _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', q.trim(), { round: CY._ty2.roundNum, playerInterject: true });
-  // 让百官回应皇帝发言——触发一轮
-  await _ty2_playerTriggeredResponse(q.trim());
-  _ty2_offerDebatePhase();
+function _ty2_playerInterjectEarly() {
+  tmAskText('陛下欲先言何事？', '直接输入发言内容……', async function (q) {
+    if (!q || !q.trim()) return;
+    addCYBubble('皇帝', q.trim(), false);
+    _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', q.trim(), { round: CY._ty2.roundNum, playerInterject: true });
+    // 让百官回应皇帝发言——触发一轮
+    await _ty2_playerTriggeredResponse(q.trim());
+    _ty2_offerDebatePhase();
+  });
 }
 
 async function _ty2_playerTriggeredResponse(playerText) {
@@ -1083,13 +1084,14 @@ function _ty2_enterDecide() {
   footer.innerHTML = html + _ty2_globalFooter();
 }
 
-async function _ty2_playerInterjectMidDecide() {
-  var q = prompt('陛下欲言何事？');
-  if (!q || !q.trim()) return;
-  addCYBubble('皇帝', q.trim(), false);
-  _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', q.trim(), { round: CY._ty2.roundNum, playerInterject: true });
-  await _ty2_playerTriggeredResponse(q.trim());
-  _ty2_enterDecide();
+function _ty2_playerInterjectMidDecide() {
+  tmAskText('陛下欲言何事？', '直接输入发言内容……', async function (q) {
+    if (!q || !q.trim()) return;
+    addCYBubble('皇帝', q.trim(), false);
+    _cy_jishiAdd('tinyi', CY._ty2.topic, '皇帝', q.trim(), { round: CY._ty2.roundNum, playerInterject: true });
+    await _ty2_playerTriggeredResponse(q.trim());
+    _ty2_enterDecide();
+  });
 }
 
 // 票权：人头为体·党势名望为衡（阶层党派⇄廷议关联·2026-07-03）——
@@ -1470,3 +1472,37 @@ function _ty2_globalFooter() {
     + _cy_suggestBtnHtml('廷议')
     + '</div>';
 }
+
+// ── tmAskText：Electron 无原生 prompt() 的自包含输入弹窗兜底（2026-12-11）──
+// 宿主=document.body（不依赖 cy-stage），复用 cy-input-modal 视觉类；回车确定/Esc 取消。
+function tmAskText(title, placeholder, onOk) {
+  var old = document.getElementById('tm-ask-text-modal');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var wrap = document.createElement('div');
+  wrap.id = 'tm-ask-text-modal';
+  wrap.className = 'cy-input-modal';
+  wrap.style.position = 'fixed';
+  wrap.style.zIndex = '9999';
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(15,13,10,.78);display:flex;align-items:center;justify-content:center;z-index:9999;';
+  wrap.innerHTML = '<div class="cy-input-modal-card" style="width:min(440px,86vw);background:var(--bg-elev,#1a1510);border:1px solid var(--gold-400,#b8965a);border-radius:6px;padding:18px 20px;font-family:var(--font-serif,serif);box-shadow:0 12px 40px rgba(0,0,0,.6);">'
+    + '<h3 style="margin:0 0 8px;font-size:15px;color:var(--gold-300,#d9b877);letter-spacing:.08em;">' + String(title || '') + '</h3>'
+    + '<div class="hint" style="font-size:11px;color:var(--ink-500,#a89a80);margin-bottom:10px;">输入后将由陛下发言 · 留空或 Esc 取消</div>'
+    + '<textarea id="tm-ask-text-input" placeholder="' + String(placeholder || '') + '" rows="4" style="width:100%;box-sizing:border-box;background:var(--bg-paper,#241c12);border:1px solid var(--border-subtle,#5a4a30);border-radius:4px;padding:8px 10px;color:var(--ink-700,#e8d9b8);font-family:inherit;font-size:13px;margin-bottom:12px;resize:vertical;min-height:78px;"></textarea>'
+    + '<div class="row" style="display:flex;justify-content:flex-end;gap:8px;">'
+    + '<button id="tm-ask-text-cancel" style="padding:6px 16px;border:1px solid #5a4a30;border-radius:4px;background:#2a2116;color:#cbb994;cursor:pointer;">取消</button>'
+    + '<button id="tm-ask-text-ok" style="padding:6px 16px;border:1px solid #b8965a;border-radius:4px;background:#7a5c28;color:#fff2d6;cursor:pointer;">确定</button>'
+    + '</div></div>';
+  (document.body || document.documentElement).appendChild(wrap);
+  var inp = document.getElementById('tm-ask-text-input');
+  var close = function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); };
+  setTimeout(function () { try { inp.focus(); } catch (_e) {} }, 50);
+  document.getElementById('tm-ask-text-cancel').onclick = close;
+  document.getElementById('tm-ask-text-ok').onclick = function () {
+    var v = inp.value; close(); if (onOk) onOk(v);
+  };
+  inp.onkeydown = function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); var v = inp.value; close(); if (onOk) onOk(v); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+  };
+}
+if (typeof window !== 'undefined') window.tmAskText = tmAskText;
