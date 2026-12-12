@@ -512,11 +512,17 @@ async function _callAIMessagesStreamDirect(messages, maxTok, opts) {
     var buffer = '';
     var full = '';
     var streamUsage = null;
+    // SSE body 空闲超时：header 到达后若长时间无 chunk 且未 [DONE]，避免 reader.read() 永久挂起（2026-12-12）
+    var _sseIdleMs = 90000, _sseIdleTimer = null, _sseIdleReject = null;
+    var _sseIdle = new Promise(function(_r, rej){ _sseIdleReject = rej; }); _sseIdle.catch(function(){});
+    function _sseArmIdle(){ clearTimeout(_sseIdleTimer); _sseIdleTimer = setTimeout(function(){ var e = new Error('流式响应中途无数据（空闲超时）'); e.name='TimeoutError'; e.code='AI_SSE_IDLE'; _sseIdleReject(e); ctrl.abort(e); }, _sseIdleMs); }
+    _sseArmIdle();
     var recoveryComplete = false, recoveryInvalid = false;
     while (true) {
-      var _r = await Promise.race([reader.read(), streamDeadline]);
+      var _r = await Promise.race([reader.read(), streamDeadline, _sseIdle]);
       if (opts._streamGuard) opts._streamGuard();
       if (_r.done) break;
+      _sseArmIdle();
       buffer += decoder.decode(_r.value, { stream: true });
       var lines = buffer.split('\n');
       buffer = lines.pop() || '';
@@ -553,6 +559,7 @@ async function _callAIMessagesStreamDirect(messages, maxTok, opts) {
     if (opts.onDone) opts.onDone(full);
     return full;
   } finally {
+    clearTimeout(_sseIdleTimer);
     responseWait.dispose();
     clearTimeout(timer);
     if (reader) { try { var cancelReader = reader.cancel(); if (cancelReader && cancelReader.catch) cancelReader.catch(function() {}); reader.releaseLock(); } catch (_) {} }

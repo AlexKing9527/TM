@@ -516,12 +516,12 @@
     var text = [
       p && p.name, p && p.gender, p && p.role, p && p.office, p && p.title, p && p.group, p && p.faction
     ].map(function(x){ return tmfRenwuText(x, ''); }).join(' ');
-    if (/皇帝|天子|帝|朱由校|朱由检/.test(text)) return asset('portraits/ming-emperor-ai.png');
-    if (/后|妃|嫔|夫人|女|客氏/.test(text)) return asset('portraits/ming-empress-ai.png');
-    if (/宦|阉|太监|司礼|魏忠贤|内臣/.test(text)) return asset('portraits/ming-eunuch-ai.png');
-    if (/将|军|帅|总兵|督师|辽东|边|镇|毛文龙|袁崇焕/.test(text)) return asset('portraits/ming-general-ai.png');
-    if (/儒|士|书院|讲官|翰林|学/.test(text)) return asset('portraits/ming-scholar-ai.png');
-    return asset('portraits/ming-civil-ai.png');
+    if (/皇帝|天子|帝|朱由校|朱由检/.test(text)) return 'assets/portraits/tianqi7/generic/ming-emperor-ai.png';
+    if (/后|妃|嫔|夫人|女|客氏/.test(text)) return 'assets/portraits/tianqi7/generic/ming-empress-ai.png';
+    if (/宦|阉|太监|司礼|魏忠贤|内臣/.test(text)) return 'assets/portraits/tianqi7/generic/ming-eunuch-ai.png';
+    if (/将|军|帅|总兵|督师|辽东|边|镇|毛文龙|袁崇焕/.test(text)) return 'assets/portraits/tianqi7/generic/ming-general-ai.png';
+    if (/儒|士|书院|讲官|翰林|学/.test(text)) return 'assets/portraits/tianqi7/generic/ming-scholar-ai.png';
+    return 'assets/portraits/tianqi7/generic/ming-civil-ai.png';
   }
 
   function tmfRenwuTone(p){

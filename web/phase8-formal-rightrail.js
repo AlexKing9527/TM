@@ -279,7 +279,7 @@
       if (/^(https?:|data:|\/|preview\/|assets\/)/.test(img)) {}
       else if (img.indexOf('img/') === 0) img = 'preview/' + img;
       else if (img.indexOf('portraits/') === 0) img = 'preview/img/' + img;
-      return '<span class="tmrp-avatar portrait"><img src="' + attr(img) + '" alt=""></span>';
+      return '<span class="tmrp-avatar portrait">' + esc(String((p && p.name) || '?').slice(0, 1) || '?') + '<img src="' + attr(img) + '" alt="" onerror="this.remove()"></span>';
     }
     return '<span class="tmrp-avatar">' + esc(String((p && p.name) || '?').slice(0, 1) || '?') + '</span>';
   }

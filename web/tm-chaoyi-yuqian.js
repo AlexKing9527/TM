@@ -373,9 +373,10 @@ function _yq2_pickAdvisor() {
 }
 
 function _yq2_askAdvisor(name) {
-  var q = prompt('陛下欲问 ' + name + ' 何事？');
-  if (!q || !q.trim()) return;
-  _yq2_doAskAdvisor(name, q.trim());
+  tmAskText('陛下欲问 ' + name + ' 何事？', '直接输入问话内容……', function (q) {
+    if (!q || !q.trim()) return;
+    _yq2_doAskAdvisor(name, q.trim());
+  });
 }
 
 async function _yq2_doAskAdvisor(name, question) {
@@ -473,12 +474,14 @@ function _yq2_enterDecide() {
     + '</div>' + _yq2_globalFooter();
 }
 
-function _yq2_decide(mode) {
+function _yq2_decide(mode, _presetCustom) {
   var actualDir = mode;
-  var customText = '';
-  if (mode === 'custom') {
-    customText = prompt('陛下定夺（自述）：');
-    if (!customText) return;
+  var customText = _presetCustom || '';
+  if (mode === 'custom' && !customText) {
+    tmAskText('陛下定夺（自述）', '口述您的决断……', function (v) {
+      if (v && v.trim()) _yq2_decide('custom', v.trim());
+    });
+    return;
   }
   var line = mode === 'approve' ? '准此事' : mode === 'reject' ? '此事勿议' : mode === 'defer' ? '再议' : customText;
   _yq2_emp('朕决：' + line);

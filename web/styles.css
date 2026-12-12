@@ -5621,6 +5621,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;o
 .tm-cl-why::before{content:"";}
 .tm-cl-foot{padding:var(--space-3) var(--space-5);border-top:1px solid var(--color-border-subtle);display:flex;justify-content:flex-end;gap:var(--space-2);background:rgba(107,93,79,0.02);}
 
+/* 邸报正文·半透明黑底兜底（本机缺美术底纹时压住地图背景·保证文字可读） */
+/* 邸报半透明黑底·盖住地图背景保证文字可读（改到真实元素 #tm-phase8-event-notice·两种形态都收）
+   特异性 html body + id + 2class 高于 phase8-formal-bridge-styles.js 注入的 body+id+class，同为 !important 时后者胜 */
+html body.tm-phase8-formal #tm-phase8-event-notice.tmv3-feed,
+html body.tm-phase8-formal #tm-phase8-event-notice.tm-event-notice{background:linear-gradient(180deg,rgba(12,9,6,.92),rgba(12,9,6,.84))!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;}
+.tm-cl-body,.tm-cl-foot{background-color:rgba(12,9,6,0.42)!important;}
+/* 问对立绘三套目录都没有时的首字兜底（塞进头像框内） */
+.wd-portrait-ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:28px;min-height:28px;font-family:"STKaiti","KaiTi",serif;color:rgba(240,213,151,0.82);}
 /* 启动页邸报按钮 */
 .lt-dibao-btn{position:relative;}
 .lt-dibao-btn .tm-cl-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--vermillion-400);border-radius:50%;box-shadow:0 0 4px rgba(192,64,48,0.6);animation:badge-pulse 1.8s ease-in-out infinite;}
@@ -6279,3 +6287,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;o
 /* 问天浅主题可读性重定标（2026-07-22 当日撤）：随素宣主题块整体拆除而失效——
    根因是全局 token 翻浅（问天/问对/朝会全洗白），只救 #wt-chat 一处治标不治本，
    已改为拆除 light/paper 主题块 + 根元素 setAttribute 守卫（见 Layer 2 注）。 */
+
+/* 右侧问对头像：图片叠在首字上，失败 remove 后露首字兜底 */
+html body.tm-phase8-formal .tmrp-avatar.portrait{position:relative!important;}
+html body.tm-phase8-formal .tmrp-avatar.portrait>img{position:absolute!important;left:0!important;top:0!important;z-index:1!important;}
