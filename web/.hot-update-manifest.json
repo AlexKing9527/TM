@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-11T06:52:50.066Z",
+  "generatedAt": "2026-12-12T16:45:50.000Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -3130,14 +3130,9 @@
       "size": 407619
     },
     {
-      "path": "icon.png",
-      "sha256": "8dc2e56e23e2b0e5f9ea9040937c410dd9d676ad5730230f728c36eae1c22d09",
-      "size": 84926
-    },
-    {
       "path": "index.html",
-      "sha256": "5b25e41e194c8879cecc18187356f55b76032083d2da1fc783c39a004fb44ead",
-      "size": 105454
+      "sha256": "decbbe84fd38374550d42b8ccf7fac726ca7379f26d43fe7f89f5e3838ee2dfa",
+      "size": 98198
     },
     {
       "path": "INDEX.md",
@@ -3725,54 +3720,9 @@
       "size": 39358
     },
     {
-      "path": "preview/img/chaoyi-changchao-scene-v1.png",
-      "sha256": "b857363d94270dc120b3f03305dc7df4163757e32049b9c5442c65e0494cc836",
-      "size": 822250
-    },
-    {
-      "path": "preview/img/chaoyi-tingyi-scene-v1.png",
-      "sha256": "16295e913ea252c3ddda94a05b943dcd5f63086f95b1f5233450965701151893",
-      "size": 790842
-    },
-    {
-      "path": "preview/img/chaoyi-yuqian-scene-v1.png",
-      "sha256": "413096e26b119f18cb0fa6fa290c097a34fd9079c0e4b2aaad60cfe9523d614f",
-      "size": 812045
-    },
-    {
       "path": "preview/img/east-asia-basemap-data.js",
       "sha256": "ee797484e61126f24304dff3f690dc648d8ad8f250389681be0e1cad7820f7bf",
       "size": 173485
-    },
-    {
-      "path": "preview/img/portraits/ming-civil-ai.png",
-      "sha256": "0469633c7f47cb34718bdd32376255c366e7b143e206636f66e8b0bbd991ff4f",
-      "size": 272000
-    },
-    {
-      "path": "preview/img/portraits/ming-emperor-ai.png",
-      "sha256": "ef9f2ab99c8e014b6c4f9e3b2d1c1b3468588c5b7832b632532c7eae5d34a267",
-      "size": 281565
-    },
-    {
-      "path": "preview/img/portraits/ming-empress-ai.png",
-      "sha256": "796946eaca368bbdd52950d6f073bdddadd3f98e9731f772b26bd17c7821f30b",
-      "size": 289915
-    },
-    {
-      "path": "preview/img/portraits/ming-eunuch-ai.png",
-      "sha256": "337b3a5dc83c3c814ddd379dc84701a6da520f5f73891df09529cd558cde0977",
-      "size": 281428
-    },
-    {
-      "path": "preview/img/portraits/ming-general-ai.png",
-      "sha256": "84aa5c929302de82478e112b23b56b78ff87d01340615c69a00ec00200abcfcb",
-      "size": 306281
-    },
-    {
-      "path": "preview/img/portraits/ming-scholar-ai.png",
-      "sha256": "69ed241758f61d3e596ca6891b2307ecb4f463299265a1b6fa96816ba501cbb3",
-      "size": 276271
     },
     {
       "path": "preview/img/renwu-tuzhi-card-ui.png",
@@ -3911,8 +3861,8 @@
     },
     {
       "path": "startup-script-phases.json",
-      "sha256": "da51292e42888670e06f749d7b18fbceeffbbb29e19d42584210dca6f1a904ba",
-      "size": 401226
+      "sha256": "d4914b2caa19b3e0e306c0bb6bca95f4dace479f31b8f56dfc72a4a787af5ba1",
+      "size": 401328
     },
     {
       "path": "styles.css",
@@ -3976,8 +3926,8 @@
     },
     {
       "path": "tm-ai-infra-retry.js",
-      "sha256": "b3d3d4be6c52ee0e6cd7f0dc1d5fb1c51a4ce47637c7f40ff3e06e872d199403",
-      "size": 43818
+      "sha256": "73e00498b67fdb517230ad8e25cb9cdd64f763cdd9212190c10f7c3929f465a7",
+      "size": 44478
     },
     {
       "path": "tm-ai-infra.js",
@@ -6620,21 +6570,6 @@
       "size": 4360
     },
     {
-      "path": "ui/assets/fonts/_fallback/simfang.woff2",
-      "sha256": "c339c63d5cc878e268137becb66bddaa48d3894165de67cdf07f5f3502148967",
-      "size": 4491860
-    },
-    {
-      "path": "ui/assets/fonts/_fallback/simhei.woff2",
-      "sha256": "8d0006da51be97a7a69120bd4c0de2d3f5b1ea21984784bed4d4027977599250",
-      "size": 3898720
-    },
-    {
-      "path": "ui/assets/fonts/_fallback/simkai.woff2",
-      "sha256": "198fe6ae67c749ff499ccc96b591cd05898979b9cbc0d41603500a3482f94a07",
-      "size": 5058720
-    },
-    {
       "path": "ui/assets/fonts/LICENSES.md",
       "sha256": "307203d05b2e186f19c9c1df87770cfc5739d6cbea467658d7de039f3efc59ee",
       "size": 896
@@ -6650,114 +6585,9 @@
       "size": 15766
     },
     {
-      "path": "ui/assets/map/dem.png",
-      "sha256": "2d1b5166652162e2893429a5cdd85dcb60c2bd27fe781b3b756ffdcd066367d1",
-      "size": 15768841
-    },
-    {
       "path": "ui/assets/map/NOTICE.md",
       "sha256": "d941aad421341fc54de26f7bdb08fba485f878dc4c7e9f78da63fd81e3024209",
       "size": 569
-    },
-    {
-      "path": "ui/assets/study/tex/brocade.jpg",
-      "sha256": "932cc3d79533a0f0948391a7ee2bad8503d84a91d27619a04170b261ff3cc0ee",
-      "size": 524794
-    },
-    {
-      "path": "ui/assets/study/tex/caihua.jpg",
-      "sha256": "49639d2328fb21a0bdff009a9906f375511221598af44a210372c08afd1e88b4",
-      "size": 640885
-    },
-    {
-      "path": "ui/assets/study/tex/carpet.jpg",
-      "sha256": "6f0e7899ce257dc9ea71437fda802c3d6995cc64e127f0a5b54bdbddbef4eda5",
-      "size": 1281918
-    },
-    {
-      "path": "ui/assets/study/tex/carved-clouds.jpg",
-      "sha256": "2b6e75dfc79d6036ce75da99e91fd8c12ac0434eedb92ad6624ede5ed9a0cbeb",
-      "size": 329285
-    },
-    {
-      "path": "ui/assets/study/tex/ceiling.jpg",
-      "sha256": "57df03eeba08ddabf983de4bf20dc5c45adbe63e7d9a644b5cef003b0d32fef1",
-      "size": 528710
-    },
-    {
-      "path": "ui/assets/study/tex/cinnabar.jpg",
-      "sha256": "349da9a9c706512c8dcca50faaf42418a4793974919e36f1dabbe7b7fbe087f7",
-      "size": 122864
-    },
-    {
-      "path": "ui/assets/study/tex/clouds.jpg",
-      "sha256": "75d3b44366ccf2e19f76c878a9d8f72aeea002ac77493ef852004117c8f7669b",
-      "size": 294377
-    },
-    {
-      "path": "ui/assets/study/tex/door-skirt.jpg",
-      "sha256": "88a224b6b7b88ece0d9e3026418c9481a4623f1b7a7e3d8acac5f891909821ce",
-      "size": 441732
-    },
-    {
-      "path": "ui/assets/study/tex/fan-face.jpg",
-      "sha256": "fe1ff60ded50b33a2dcc95e86222527f559aa0ba9deb84672e3e4a83fa0c27dd",
-      "size": 306055
-    },
-    {
-      "path": "ui/assets/study/tex/floor-tiles.jpg",
-      "sha256": "13660984abdf6283ca41b2a7a9e804113d356c5657ef19f50c4150ce2ea816fc",
-      "size": 625569
-    },
-    {
-      "path": "ui/assets/study/tex/huanghuali.jpg",
-      "sha256": "b2747dc3bd736c9d29f3f6a5729d2c20b4527bbd4ae774836487b6302e852632",
-      "size": 309454
-    },
-    {
-      "path": "ui/assets/study/tex/lantern-painting.jpg",
-      "sha256": "0dc6317ae9a864f1bdf14fae2f6ee217183e8273c5336da4e3de13466d34b995",
-      "size": 551503
-    },
-    {
-      "path": "ui/assets/study/tex/plaque-frame.jpg",
-      "sha256": "7504f57631afd0dfb6152e5989b0bdf33c02fef203e5b720460a6c28ae8bbe31",
-      "size": 204011
-    },
-    {
-      "path": "ui/assets/study/tex/porcelain-wrap.jpg",
-      "sha256": "44a15f983d72a8fb07755091f20cd0b9f54c7e8a725bbb8dc4364fdda13e4660",
-      "size": 540650
-    },
-    {
-      "path": "ui/assets/study/tex/screen-qianli.jpg",
-      "sha256": "bc060a5f1e6741d7bf03e535184617c90f69efb3d4a6f525c09da240a186d1a6",
-      "size": 998395
-    },
-    {
-      "path": "ui/assets/study/tex/silk.jpg",
-      "sha256": "070651e96f6136b469abafbe30ac31178d4dd1f5f140147f86a48913e737e926",
-      "size": 215013
-    },
-    {
-      "path": "ui/assets/study/tex/throne-back.jpg",
-      "sha256": "2b2650803d8949ea91b23b299edf1e1bdab248de7ed26ddc06fb1fa3174a0f90",
-      "size": 830211
-    },
-    {
-      "path": "ui/assets/study/tex/wallpaper.jpg",
-      "sha256": "52ed6fc768ecb6db63539d303f001653ebd59973586101052be33b3607fc239a",
-      "size": 236601
-    },
-    {
-      "path": "ui/assets/study/tex/window-court.jpg",
-      "sha256": "02457308d112f39c471cb8ee33d7c7c8fe74455eb768a9626d24b8f4c11d63dc",
-      "size": 651666
-    },
-    {
-      "path": "ui/assets/study/tex/zitan.jpg",
-      "sha256": "81d0cac8fdeccd4d227901161c25b575bb42fbcfb175ed8d9daf01a51e89c7db",
-      "size": 207167
     },
     {
       "path": "ui/boot.js",
@@ -7478,36 +7308,6 @@
       "path": "vendor/models/README.md",
       "sha256": "35e056530e70defe27e597cf8b28ae7696e2fca7a8e5e49504af881a93b6e6b1",
       "size": 2743
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/config.json",
-      "sha256": "d4193ead3a810fd694fa8a31d7fc72fbaebc0668b603e398734bf2f6538ff42f",
-      "size": 716
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/onnx/model_quantized.onnx",
-      "sha256": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc",
-      "size": 24010842
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/special_tokens_map.json",
-      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
-      "size": 125
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/tokenizer_config.json",
-      "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a",
-      "size": 367
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/tokenizer.json",
-      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
-      "size": 439125
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/vocab.txt",
-      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
-      "size": 109540
     },
     {
       "path": "vendor/opencc/README.md",
