@@ -504,8 +504,46 @@
     return tmfRenwuText(p && p.status, '存世');
   }
 
+  // 当前剧本关键词：用于给「只传名字、无 portrait」的角色选同朝代 fallback（宋/唐/明）
+  function tmfPortraitEra() {
+    var sid = '';
+    try {
+      var b = window.TMPhase8FormalBridge || {};
+      if (typeof b._activeScenarioId === 'function') sid = String(b._activeScenarioId() || '');
+    } catch(_) {}
+    if (!sid) {
+      var gm = window.GM || {};
+      sid = String(gm.sid || gm.scenarioId || '');
+    }
+    var sc = null;
+    try { sc = (typeof window.getActiveScenario === 'function') ? window.getActiveScenario() : null; } catch(_) {}
+    var name = (sc && (sc.name || sc.era || sc.dynasty)) || '';
+    var blob = sid + ' ' + name;
+    if (/jianyan|shaosong|1127|宋/.test(blob)) return 'song';
+    if (/tang840|840|晚唐|唐/.test(blob)) return 'tang';
+    if (/tianqi|1627|明/.test(blob)) return 'ming';
+    return 'ming'; // 原有兜底沿用天启图集
+  }
+
+  // 按名字在当前剧本角色表里查真实 portrait：消息/史记常只传 {name} 或纯字符串
+  function tmfPortraitByName(name) {
+    if (!name) return '';
+    var gm = window.GM || {};
+    var chars = (gm.chars && Array.isArray(gm.chars)) ? gm.chars : [];
+    for (var i = 0; i < chars.length; i++) {
+      var c = chars[i];
+      if (!c) continue;
+      if (c.name === name || c.displayName === name) {
+        return tmfRenwuField(c, ['portrait','avatar','image','img','cardPortrait'], '');
+      }
+    }
+    return '';
+  }
+
   function tmfRenwuPortrait(p){
     var src = tmfRenwuField(p, ['portrait','avatar','image','img','photo','fullBody','halfBody','characterImage','illustration','standingArt','cardPortrait'], '');
+    if (!src && typeof p === 'string') src = tmfPortraitByName(p);
+    if (!src && p && p.name) src = tmfPortraitByName(p.name);
     if (src) {
       src = String(src);
       if (/^(https?:|data:|\/|preview\/|assets\/)/.test(src)) return src;
@@ -513,15 +551,40 @@
       if (src.indexOf('portraits/') === 0) return 'preview/img/' + src;
       return src;
     }
+    var nm = (typeof p === 'string') ? p : (p && p.name);
     var text = [
-      p && p.name, p && p.gender, p && p.role, p && p.office, p && p.title, p && p.group, p && p.faction
+      nm, p && p.gender, p && p.role, p && p.office, p && p.title, p && p.group, p && p.faction
     ].map(function(x){ return tmfRenwuText(x, ''); }).join(' ');
-    if (/皇帝|天子|帝|朱由校|朱由检/.test(text)) return 'assets/portraits/tianqi7/generic/ming-emperor-ai.png';
-    if (/后|妃|嫔|夫人|女|客氏/.test(text)) return 'assets/portraits/tianqi7/generic/ming-empress-ai.png';
-    if (/宦|阉|太监|司礼|魏忠贤|内臣/.test(text)) return 'assets/portraits/tianqi7/generic/ming-eunuch-ai.png';
-    if (/将|军|帅|总兵|督师|辽东|边|镇|毛文龙|袁崇焕/.test(text)) return 'assets/portraits/tianqi7/generic/ming-general-ai.png';
-    if (/儒|士|书院|讲官|翰林|学/.test(text)) return 'assets/portraits/tianqi7/generic/ming-scholar-ai.png';
-    return 'assets/portraits/tianqi7/generic/ming-civil-ai.png';
+    var era = tmfPortraitEra();
+    var base;
+    if (era === 'song') base = 'assets/portraits/shaosong/generic/';
+    else if (era === 'tang') base = 'assets/portraits/tang840/generic/';
+    else base = 'assets/portraits/tianqi7/generic/';
+    if (era === 'song') {
+      if (/皇帝|天子|高宗|赵构|赵桓/.test(text)) return 'assets/portraits/shaosong/赵构.png';
+      if (/后|妃|嫔|夫人|女/.test(text)) return base + 'generic_song_female_elite.png';
+      if (/宦|阉|太监|内臣/.test(text)) return base + 'generic_song_eunuch_attendant.png';
+      if (/僧|法师|喇嘛|释/.test(text)) return base + 'generic_tibetan_monk_priest.png';
+      if (/西夏|党项|吐蕃|契丹|女真|金|蒙古|番|夷/.test(text)) return base + 'generic_xixia_official.png';
+      if (/将|军|帅|统领|军官|边|镇/.test(text)) return base + 'generic_song_field_officer.png';
+      if (/儒|士|书院|讲官|翰林|学/.test(text)) return base + 'generic_song_scholar.png';
+      return base + 'generic_song_civil_official.png';
+    }
+    if (era === 'tang') {
+      if (/皇帝|天子|帝|李瀍|李怡/.test(text)) return 'assets/portraits/tang840/bespoke/char-6dc868d558aa.png';
+      if (/后|妃|嫔|夫人|女/.test(text)) return base + 'tang_common_female_mature_01.png';
+      if (/宦|阉|太监|中尉|内臣/.test(text)) return base + 'tang_civil_old_01.png';
+      if (/日本|倭|高丽|新罗|渤海|占婆|环王|天竺|西域|吐蕃|番|夷/.test(text)) return base + 'japan_male_01.png';
+      if (/将|军|帅|节度|兵|边|镇/.test(text)) return base + 'tang_military_mature_01.png';
+      if (/儒|士|书院|翰林|学/.test(text)) return base + 'tang_civil_young_01.png';
+      return base + 'tang_civil_old_01.png';
+    }
+    if (/皇帝|天子|帝|朱由校|朱由检/.test(text)) return base + 'ming-emperor-ai.png';
+    if (/后|妃|嫔|夫人|女|客氏/.test(text)) return base + 'ming-empress-ai.png';
+    if (/宦|阉|太监|司礼|魏忠贤|内臣/.test(text)) return base + 'ming-eunuch-ai.png';
+    if (/将|军|帅|总兵|督师|辽东|边|镇|毛文龙|袁崇焕/.test(text)) return base + 'ming-general-ai.png';
+    if (/儒|士|书院|讲官|翰林|学/.test(text)) return base + 'ming-scholar-ai.png';
+    return base + 'ming-civil-ai.png';
   }
 
   function tmfRenwuTone(p){

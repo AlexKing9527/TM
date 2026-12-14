@@ -316,8 +316,10 @@
 
   function renderActionTrayHtml(){
     return actionTraySpecs().map(function(x){
+      // onerror：素材缺失/解码失败时隐藏 <img>（连带 Chromium 破图图标），并给按钮打 tm-img-missing
+      // 让样式层接管纯 CSS 漆底 —— 不再出现「透明背景 + 小白块」。
       return '<button type="button" id="' + esc(x[0]) + '" class="zb-btn zb-img-btn" data-tmf-action="' + esc(x[1]) + '" title="' + esc(x[6]) + '" aria-label="' + esc(x[3]) + '">' +
-        '<img class="zb-img" src="' + esc(asset(x[2])) + '" alt="">' +
+        '<img class="zb-img" src="' + esc(asset(x[2])) + '" alt="" onerror="this.style.display=\'none\';if(this.parentNode){this.parentNode.classList.add(\'tm-img-missing\')}">' +
         '<span class="zb-action-copy"><span class="zb-action-kicker">' + esc(x[4]) + '</span><span class="zb-action-title">' + esc(x[3]) + '</span><span class="zb-action-sub">' + esc(x[5]) + '</span></span>' +
         '</button>';
     }).join('');
