@@ -282,6 +282,14 @@
   }
 
   function edictPortraitFor(s){
+    // 统一分池优先（preview 目录在 web/preview/ 下，故相对路径加 ../）；模块未加载则沿用明朝示例图
+    try {
+      const PP = window.TMPortraitPools;
+      if (PP && typeof PP.pick === 'function' && (s && (s.from || s.source))) {
+        const got = PP.pick(String(s.from || s.source));
+        if (got) return /^(https?:|data:|\/)/.test(got) ? got : (got.indexOf('img/') === 0 ? got : '../' + got);
+      }
+    } catch (_) {}
     const key = `${s.from || ''}${s.source || ''}`;
     if(/袁崇焕|卢象升|辽|军|边/.test(key)) return 'img/portraits/ming-general-ai.png';
     if(/魏忠贤|司礼监|内廷|厂卫|阉/.test(key)) return 'img/portraits/ming-eunuch-ai.png';

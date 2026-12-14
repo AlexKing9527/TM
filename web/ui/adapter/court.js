@@ -324,8 +324,10 @@ export function person(name) {
   let rank = '';
   try { rank = typeof w._cyGetRank === 'function' ? w._cyGetRank(c) || '' : ''; } catch (_e) { rank = ''; }
   const workshop = w.TM && w.TM.WorkshopAssets && w.TM.WorkshopAssets.portraitFor;
+  let pooled = ''; /* 统一分池优先·性别锁定；缺失则回落原链 */
+  try { const PP = w.TMPortraitPools; if (PP && typeof PP.pick === 'function') pooled = PP.pick(c) || ''; } catch (_e) {}
   return { name, title: clean(c.officialTitle || c.title || ''), party: /^(无|无党|中立)?$/.test(String(c.party || '')) ? '' : String(c.party), rank: typeof rank === 'string' ? rank : '',
-    portrait: c.portrait || (workshop ? workshop(name) || '' : ''), loyalty: Number.isFinite(Number(c.loyalty)) ? Math.round(Number(c.loyalty)) : null, known: true };
+    portrait: pooled || c.portrait || (workshop ? workshop(name) || '' : ''), loyalty: Number.isFinite(Number(c.loyalty)) ? Math.round(Number(c.loyalty)) : null, known: true };
 }
 
 // ---------- 快照 ----------

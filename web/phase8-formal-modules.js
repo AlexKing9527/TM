@@ -541,7 +541,14 @@
   }
 
   function tmfRenwuPortrait(p){
-    var src = tmfRenwuField(p, ['portrait','avatar','image','img','photo','fullBody','halfBody','characterImage','illustration','standingArt','cardPortrait'], '');
+    // 统一分池优先：按人物类型去对应池取图，并对显式 portrait 做性别校验。
+    // 分池模块缺失/报错时完全回落到原有取图链，不影响旧构建。
+    var src = '';
+    try {
+      var PP = window.TMPortraitPools;
+      if (PP && typeof PP.pick === 'function') src = PP.pick(p, { era: tmfPortraitEra() }) || '';
+    } catch(_) { src = ''; }
+    if (!src) src = tmfRenwuField(p, ['portrait','avatar','image','img','photo','fullBody','halfBody','characterImage','illustration','standingArt','cardPortrait'], '');
     if (!src && typeof p === 'string') src = tmfPortraitByName(p);
     if (!src && p && p.name) src = tmfPortraitByName(p.name);
     if (src) {

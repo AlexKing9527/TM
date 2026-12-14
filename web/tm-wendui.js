@@ -17,6 +17,15 @@
 // 与 TM.WorkshopAssets.portraitFor 并列（工坊 IDB 包优先由调用方先试）。
 var _WD_PORTRAIT_SETS = ['shaosong', 'tang840', 'tianqi7'];
 function _wdPortraitSrc(ch, name) {
+  // 统一分池：按类型取图 + 性别锁定，显式 portrait 不合规也会被纠正。
+  // 模块不可用时保持原行为（显式优先 → 工坊包 → 同名静态图）。
+  try {
+    var PP = window.TMPortraitPools;
+    if (PP && typeof PP.pick === 'function') {
+      var pooled = PP.pick(ch || name);
+      if (pooled) return pooled;
+    }
+  } catch (_) {}
   var explicit = ch && ch.portrait;
   if (explicit) return explicit;
   var nm = name || (ch && ch.name) || '';
@@ -31,6 +40,15 @@ function _wdPortraitSrc(ch, name) {
 // img 失败时：先切下一个剧本目录；三套都没有则显示首字。名字从 data-nm 读，避免引号嵌套。
 function _wdPortraitErr(img) {
   var name = img.getAttribute('data-nm') || '';
+  // 优先在类型池内换一张：旧实现会跳到 tang840/tianqi7 同名图，
+  // 那可能属于别的朝代甚至别的性别（例如妃子拿到男文官）。
+  try {
+    var PP = window.TMPortraitPools;
+    if (PP && typeof PP.alternate === 'function' && name && !img.getAttribute('data-pool-alt')) {
+      var alt = PP.alternate(name, img.getAttribute('src'));
+      if (alt) { img.setAttribute('data-pool-alt', '1'); img.src = alt; return; }
+    }
+  } catch (_) {}
   var sets = _WD_PORTRAIT_SETS;
   var cur = img.getAttribute('data-pset');
   var i = cur == null ? 0 : (parseInt(cur, 10) + 1);

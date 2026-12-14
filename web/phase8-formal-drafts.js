@@ -1768,6 +1768,16 @@
 
   function edictPortraitForFormal(s){
     var direct = normalizeFormalImageSrc(s && (s.portrait || s.avatar || s.image || s.img || s.photo || s.characterImage));
+    // 统一分池：先按发文人名字去对应人物池取图。这里过去只认明朝六张图，
+    // 导致绍宋的妃子/皇子/文臣一律拿到「明朝男文官」立绘——正是「妃子是男的」的根因。
+    var who = s && (s.from || s.source || s.title);
+    try {
+      var PP = window.TMPortraitPools;
+      if (PP && typeof PP.pick === 'function' && who) {
+        var byName = PP.pick(String(who));
+        if (byName) return normalizeFormalImageSrc(byName) || byName;
+      }
+    } catch(_) {}
     if (direct) return direct;
     var person = findFormalEdictPerson(s && s.from);
     if (person && typeof tmfRenwuPortrait === 'function') {
@@ -1777,6 +1787,14 @@
       } catch(_) {}
     }
     var text = [s && s.source, s && s.title, (s && s.tags || []).join(' ')].join(' ');
+    // 无具体人物时，按奏疏内容判类型，仍从当前剧本的类型池取图
+    try {
+      var PP2 = window.TMPortraitPools;
+      if (PP2 && typeof PP2.pick === 'function') {
+        var poolSrc = PP2.pick({ name: String(who || '奏疏'), role: text, gender: '男' });
+        if (poolSrc) return normalizeFormalImageSrc(poolSrc) || poolSrc;
+      }
+    } catch(_) {}
     if (/军|兵|边|镇|将/.test(text)) return asset('portraits/ming-general-ai.png');
     if (/内廷|司礼|东厂|宦/.test(text)) return asset('portraits/ming-eunuch-ai.png');
     if (/讲|学|礼|儒|史/.test(text)) return asset('portraits/ming-scholar-ai.png');

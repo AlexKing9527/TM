@@ -97,7 +97,10 @@ export function person(name) {
   const consortHouse = p.spouseRank === 'empress' || p.faction === '后宫' || p.isPlayer;
   const children = (p.children || []).filter((x) => x && x !== '—');
   return {
-    name: p.name, zi: str(p.zi), isPlayer: !!p.isPlayer, alive: p.alive !== false, portrait: str(p.portrait) || (w.TM && w.TM.WorkshopAssets && w.TM.WorkshopAssets.portraitFor ? str(w.TM.WorkshopAssets.portraitFor(p.name)) : ''),
+    name: p.name, zi: str(p.zi), isPlayer: !!p.isPlayer, alive: p.alive !== false, portrait: (() => { /* 统一分池优先·性别锁定；缺失则回落原链 */
+      try { const PP = w.TMPortraitPools; if (PP && typeof PP.pick === 'function') { const got = PP.pick(p); if (got) return str(got); } } catch (_e) {}
+      return str(p.portrait) || (w.TM && w.TM.WorkshopAssets && w.TM.WorkshopAssets.portraitFor ? str(w.TM.WorkshopAssets.portraitFor(p.name)) : '');
+    })(),
     age: r0(p.age), gender: str(p.gender), office, rank: str(p.rank), faction: str(p.faction), party: str(p.party), partyRank: str(p.partyRank),
     honorary: Array.isArray(c.honoraryTitles) ? [...new Set(c.honoraryTitles.filter((t) => typeof t === 'string' && t.trim()))] : [],
     location: str(p.location), travelTo: p._travelTo ? str(p._travelTo.toLocation || p._travelTo) : '', banner: banner(p),
