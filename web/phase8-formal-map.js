@@ -1798,14 +1798,17 @@
       if (world.getAttribute('transform') !== worldTransform) world.setAttribute('transform', worldTransform);
     }
     if (svg && svg.dataset.zoomRendering !== (directVector ? 'vector' : 'compositor')) svg.dataset.zoomRendering = directVector ? 'vector' : 'compositor';
-    var zoomReadout = document.querySelector('[data-map-zoom-value]');
+    if (!_mapZoomReadout || !_mapZoomReadout.isConnected) _mapZoomReadout = document.querySelector('[data-map-zoom-value]');
+    var zoomReadout = _mapZoomReadout;
     if (zoomReadout) { var zoomText = (v.scale < 10 ? v.scale.toFixed(1) : v.scale.toFixed(0)) + '×'; if (zoomReadout.textContent !== zoomText) zoomReadout.textContent = zoomText; if (zoomReadout.title !== '当前缩放 / 上限 128×') zoomReadout.title = '当前缩放 / 上限 128×'; }
     // Labels remain SVG vectors in the unscaled viewport, never enlarged compositor pixels.
     var labelWorld = document.getElementById('tmf-label-world');
     var labelTransform = 'translate(' + v.tx.toFixed(2) + ' ' + v.ty.toFixed(2) + ') scale(' + v.scale.toFixed(4) + ')';
     if (labelWorld && labelWorld !== world && labelWorld.getAttribute('transform') !== labelTransform) labelWorld.setAttribute('transform', labelTransform);
     if (stage && stage.classList.contains('zoomed') !== (v.scale > 1.35)) stage.classList.toggle('zoomed', v.scale > 1.35);
-    scheduleLabelLayout();      // P1·缩放/平移结束后防抖重算标签防重叠+LOD
+    // 拖拽中推迟标签排版：慢速拖动(帧间隔 >90ms)会让防抖真的在拖动过程中触发，
+    // 那是全量碰撞+逐标签 DOM 写；抬手时 pointerup 会再 apply 一次并补排。
+    if (!state.drag) scheduleLabelLayout();      // P1·缩放/平移结束后防抖重算标签防重叠+LOD
   }
 
   function mapViewportMetrics(stage, map){
@@ -1816,12 +1819,16 @@
 
   // 拖拽性能（治拖拽卡顿）：把 applyMapTransform（含 DOM 写 + _syncScaleLevelFromZoom）rAF 节流·
   // 一帧多次 pointermove 合并为一次 transform 应用·避免每次指针事件都 setAttribute+跨阈值检查。
-  var _mapTransformRaf = 0, _mapMotionTimer = 0;
+  var _mapTransformRaf = 0, _mapMotionTimer = 0, _mapZoomReadout = null;
   function scheduleMapTransform(){
     var stage = mapStage();
     if (stage) {
       stage.classList.add('tmf-map-moving'); clearTimeout(_mapMotionTimer);
-      _mapMotionTimer = setTimeout(function settleMotion(){ if (state.drag) { _mapMotionTimer = setTimeout(settleMotion, 180); return; } stage.classList.remove('tmf-map-moving'); stage.__phase8ViewportRect = null; }, 180);
+      // vector-effect:none 只在 >4.2 的直接矢量路径上有意义——那里每帧改 SVG transform，
+      // non-scaling-stroke 会逼浏览器逐 path 重算描边。≤4.2 走合成器 transform，描边只在起始
+      // CTM 光栅化一次，此刻切 vector-effect 换不来任何好处，只白搭一次全图重排(绍宋 566 地块×3 层)。
+      if (((state.mapView && state.mapView.scale) || 1) > 4.2) stage.classList.add('tmf-map-moving-vector'); else stage.classList.remove('tmf-map-moving-vector');
+      _mapMotionTimer = setTimeout(function settleMotion(){ if (state.drag) { _mapMotionTimer = setTimeout(settleMotion, 180); return; } stage.classList.remove('tmf-map-moving'); stage.classList.remove('tmf-map-moving-vector'); stage.__phase8ViewportRect = null; }, 180);
     }
     if (_mapTransformRaf) return;
     _mapTransformRaf = (window.requestAnimationFrame || function(cb){ return setTimeout(cb, 16); })(function(){
