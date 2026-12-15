@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-15T11:57:48.834Z",
+  "generatedAt": "2026-12-15T12:10:01.317Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -551,8 +551,8 @@
     },
     {
       "path": "assets/portraits/shaosong/潘贤妃.png",
-      "sha256": "dfd1f3b8bc55b40d5ccdc05406d71d53874b86e39aeb158e873d4e43c7290b53",
-      "size": 3110828
+      "sha256": "00ef9456803009b0d7f9e4e7a3b637369744541a23a7572c30cdb37060cd4eb6",
+      "size": 3009162
     },
     {
       "path": "assets/portraits/shaosong/庞荣.png",
@@ -2876,8 +2876,8 @@
     },
     {
       "path": "battle/index.html",
-      "sha256": "95b4c9f4be06d7ea9f362e79dde90298dd034fcc2852b4c723cef96d8d34cd5f",
-      "size": 386349
+      "sha256": "b39a9a61226dcd58a69f345f935648342ecda24f7b9bd0b64245e0a0739e17f9",
+      "size": 386391
     },
     {
       "path": "battle/render-resolution.js",
@@ -3161,8 +3161,8 @@
     },
     {
       "path": "editor.html",
-      "sha256": "a46f29641bd84a6d3b0c0373e2d7d92154b33522469ff7409387ead29b2c7889",
-      "size": 183086
+      "sha256": "69f6519974d0bd7ab2312aeba379f44b6176f569c4297b8e4a3f7fb9e7b11dee",
+      "size": 183182
     },
     {
       "path": "editor.js",
@@ -3171,8 +3171,8 @@
     },
     {
       "path": "feature-manifest.js",
-      "sha256": "00dfa41d2dd7468d2903fe7bc9a6c78979cb739fe77c375b7a050d11fe9f01dd",
-      "size": 2471
+      "sha256": "78790cd8bc826c2afddefaf01ea68c9cfa26fb7c0290cfa2edcae04953891978",
+      "size": 2498
     },
     {
       "path": "generated/tm-ai-change-applier.bundle.js",
@@ -3181,8 +3181,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "83a0a13ce58b54810b9114f242a0d78c9803e4e72242711b9e1f8bb0b65550d0",
-      "size": 102948
+      "sha256": "c78139798616223e3a1d2cb12db34b9c5b7219ebf7a05dc776ca88e2dfdbe247",
+      "size": 104523
     },
     {
       "path": "INDEX.md",
@@ -3616,8 +3616,8 @@
     },
     {
       "path": "map-editor.html",
-      "sha256": "369e723a9de92427112f4af4450cd421598bb323f6dc57874d2d55eb8ac4d936",
-      "size": 113767
+      "sha256": "fa4cc205c317f3232cd28498e2fcf1aa31bfe91cb091fda0567d1ed205086443",
+      "size": 113818
     },
     {
       "path": "map-integration.js",
@@ -3901,8 +3901,8 @@
     },
     {
       "path": "preview/scenario-editor-reset-preview.html",
-      "sha256": "b51970f0f683b2b43b6dc191569446509a42d805da671d7ed1d7453056f71976",
-      "size": 34004
+      "sha256": "dd958a3aabef30df2ec8341b8f1b322f9f14095c1020c6cb1d9534e20a2ff5c5",
+      "size": 34118
     },
     {
       "path": "preview/scenario-editor-reset-style.css",
@@ -4961,8 +4961,8 @@
     },
     {
       "path": "tm-feature-loader.js",
-      "sha256": "222ca39bd6390a19100feea05228770f8f740a28b4d18a9198842010cd2130df",
-      "size": 22626
+      "sha256": "7ec4e98ab963bc03e7e90106de525d95e41760bf5a8007d5e8197068478db57a",
+      "size": 22629
     },
     {
       "path": "tm-feedback-loops.js",

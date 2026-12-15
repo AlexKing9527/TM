@@ -9,7 +9,7 @@
     version: 1,
     features: {
       reliefGovernance: {
-        scripts: ['tm-relief-governance.js?v=tm1353', 'tm-relief-governance-ui.js?v=tm1353'],
+        scripts: ['tm-relief-governance.js?v=tm1353fix', 'tm-relief-governance-ui.js?v=tm1353fix'],
         dependsOn: [],
         platform: 'any',
         loadPolicy: 'manual-inspection-only',
@@ -17,7 +17,7 @@
         provides: ['TM.ReliefGovernance', 'TM.ReliefGovernanceUI']
       },
       browserTestHarness: {
-        scripts: ['tm-test-harness.js?v=tm1353'],
+        scripts: ['tm-test-harness.js?v=tm1353fix'],
         dependsOn: [],
         platform: 'any',
         loadPolicy: 'query-only',
@@ -26,8 +26,8 @@
       },
       desktopUpdate: {
         scripts: [
-          'tm-update-card.js?v=tm1353',
-          'tm-desktop-update.js?v=tm1353'
+          'tm-update-card.js?v=tm1353fix',
+          'tm-desktop-update.js?v=tm1353fix'
         ],
         dependsOn: [],
         platform: 'desktop',
@@ -38,7 +38,7 @@
         dispose: function () { return root.TMDesktopUpdate.dispose(); }
       },
       onlineUpdate: {
-        scripts: ['tm-online-update.js?v=tm1353'],
+        scripts: ['tm-online-update.js?v=tm1353fix'],
         dependsOn: [],
         platform: 'web',
         loadPolicy: 'idle-after-load',
@@ -49,9 +49,9 @@
       },
       formalMapLabels: {
         scripts: [
-          'tm-map-label-geo.js?v=tm1353',
-          'tm-map-realm-layout.js?v=tm1353',
-          'tm-map-label-collide.js?v=tm1353'
+          'tm-map-label-geo.js?v=tm1353fix',
+          'tm-map-realm-layout.js?v=tm1353fix',
+          'tm-map-label-collide.js?v=tm1353fix'
         ],
         dependsOn: [],
         platform: 'any',
