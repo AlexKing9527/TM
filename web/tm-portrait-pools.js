@@ -87,7 +87,9 @@
     if (!ch) return 'm';
     if (ch.gender === '女' || ch.gender === 'female' || ch.gender === 'f') return 'f';
     if (ch.gender === '男' || ch.gender === 'male' || ch.gender === 'm') return 'm';
-    var blob = txt(ch.role) + ' ' + txt(ch.office) + ' ' + txt(ch.title) + ' ' + txt(ch.name);
+    var blob = txt(ch.role) + ' ' + txt(ch.office) + ' ' + txt(ch.title) + ' ' + txt(ch.name) + ' ' + txt(ch.relation) + ' ' + txt(ch.note);
+    // relation=妾/妻/后/母/女 等家属条目在 familyMembers 里没有 gender/portrait，必须据此判女
+    if (/^(妾|妻|后|皇后|妃|嫔|婕妤|贵人|才人|夫人|女|母|媳|女眷)$/.test(txt(ch.relation))) return 'f';
     if (/妃|皇后|太后|太妃|嫔|婕妤|贵人|才人|夫人|公主|帝姬|哈敦|女巫|女将|女酋|老妇|婆|氏(?:\(|（|$)/.test(blob)) return 'f';
     if (txt(ch.portrait) && (FEMALE_FILES[pathBase(txt(ch.portrait))] || FILENAME_FEMALE.test(txt(ch.portrait)))) return 'f';
     return 'm';
@@ -224,6 +226,22 @@
     return null;
   }
 
+  // 按名字回查「带真实画像的同名角色」。剧本里同一人常有两条记录：顶层角色带 portrait/gender，
+  // familyMembers 里的家属条目只有 relation 没有画像。右面板 getPeople() 按名字去重后可能留下
+  // 家属版本 → 妃子就被当成无名角色乱取池图。这里找到带 portrait 的版本优先用其专属真图。
+  function portraitForName(name) {
+    if (!name) return '';
+    var chars = currentChars();
+    var best = '';
+    for (var i = 0; i < chars.length; i++) {
+      var c = chars[i];
+      if (!c || (c.name !== name && c.displayName !== name)) continue;
+      var p = txt(c.portrait || c.avatar || c.image || c.img || c.cardPortrait);
+      if (p) { best = p; if (genderOf(c) === 'f') break; }
+    }
+    return best;
+  }
+
   /**
    * 取画像。ch 可以是角色对象，也可以是纯名字字符串。
    * 返回相对 web 根目录的路径；取不到返回 ''（调用方保留原兜底）。
@@ -236,6 +254,16 @@
     var g = genderOf(ch);
     var name = txt(ch.name || ch.displayName);
     var explicit = txt(ch.portrait || ch.avatar || ch.image || ch.img || ch.cardPortrait);
+    // 家属条目(relation:妾/妻等)没有画像：按名字回查带 portrait 的同名角色，拿专属真图。
+    // 同时用那个角色的 gender 覆盖误判——避免妃子因缺字段被当成男性池。
+    if (!explicit && name) {
+      var byName = findChar(name);
+      var realPortrait = portraitForName(name);
+      if (realPortrait) {
+        explicit = realPortrait;
+        if (byName && byName.portrait === realPortrait && genderOf(byName) === 'f') g = 'f';
+      }
+    }
 
     // 显式画像先过性别校验：跨性别/明确反性的画像一律丢弃
     if (explicit) {
