@@ -1798,8 +1798,8 @@
       if (world.getAttribute('transform') !== worldTransform) world.setAttribute('transform', worldTransform);
     }
     if (svg && svg.dataset.zoomRendering !== (directVector ? 'vector' : 'compositor')) svg.dataset.zoomRendering = directVector ? 'vector' : 'compositor';
-    if (!_mapZoomReadout || !_mapZoomReadout.isConnected) _mapZoomReadout = document.querySelector('[data-map-zoom-value]');
-    var zoomReadout = _mapZoomReadout;
+    if (!state._zoomReadout || !state._zoomReadout.isConnected) state._zoomReadout = document.querySelector('[data-map-zoom-value]');
+    var zoomReadout = state._zoomReadout;
     if (zoomReadout) { var zoomText = (v.scale < 10 ? v.scale.toFixed(1) : v.scale.toFixed(0)) + '×'; if (zoomReadout.textContent !== zoomText) zoomReadout.textContent = zoomText; if (zoomReadout.title !== '当前缩放 / 上限 128×') zoomReadout.title = '当前缩放 / 上限 128×'; }
     // Labels remain SVG vectors in the unscaled viewport, never enlarged compositor pixels.
     var labelWorld = document.getElementById('tmf-label-world');
@@ -1819,7 +1819,7 @@
 
   // 拖拽性能（治拖拽卡顿）：把 applyMapTransform（含 DOM 写 + _syncScaleLevelFromZoom）rAF 节流·
   // 一帧多次 pointermove 合并为一次 transform 应用·避免每次指针事件都 setAttribute+跨阈值检查。
-  var _mapTransformRaf = 0, _mapMotionTimer = 0, _mapZoomReadout = null;
+  var _mapTransformRaf = 0, _mapMotionTimer = 0;
   function scheduleMapTransform(){
     var stage = mapStage();
     if (stage) {
