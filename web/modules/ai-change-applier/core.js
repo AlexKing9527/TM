@@ -3,14 +3,16 @@ import { _aiPolicyText, _aiPolicyAmount, _aiPolicyRegion, _aiPolicyRatioLabel, _
 /// <reference path="../../types.d.ts" />
 // Behavior-preserving core migrated from the former origin classic script.
 import { createFiscalPosting } from './fiscal-posting.js';
+import { splitFactionLeader } from './faction-roster.js';
 import { createTravelRoute } from './travel-route.js';
 export function createCore(deps) {
   if (!deps || !deps.global) throw new Error('[AIChangeApplier] core dependencies missing');
   var global = deps.global;
   var _FiscalPosting = createFiscalPosting(global);
-  var _advanceTravelAlongRoute = createTravelRoute(global, function(G, ch) {
+  var _travelRoute = createTravelRoute(global, function(G, ch) {
     _syncCharacterLocationMirrors(G, ch, { location: ch.location, regionId: ch.regionId, mapRegionId: ch.mapRegionId }, []);
-  }).advance;
+  });
+  var _advanceTravelAlongRoute = _travelRoute.advance;
   var _modules = { validators: null, reconcile: null };
 
   'use strict';
@@ -659,7 +661,7 @@ export function createCore(deps) {
     ch.concurrentTitle = '';
     // 免职须斩在途赴任链：否则 _arriveCharNow 到期无条件 onAppointment·被免者「抵达即复职」翻案(2026-07-04 审查定罪)
     if (!(ch._localTravelRef && ch._localTravelRef.planId)) {
-      delete ch._travelAssignPost; delete ch._travelTo; delete ch._travelRemainingDays;
+      delete ch._travelAssignPost; delete ch._travelSeatedPost; delete ch._travelTo; delete ch._travelRemainingDays;
     }
     // 记去职标记·供推演 prompt「受限人员现状名册」识别罢官者·令 AI 勿再称旧衔/勿令其理事
     // (下狱/流放另有 _imprisoned/_exiled·此标记主要覆盖纯罢官免职;再任命后 officialTitle 非空即不再判罢官)
@@ -987,7 +989,24 @@ export function createCore(deps) {
   function _collectValidatorFailures(G, baseline){ return _modules.reconcile._collectValidatorFailures.apply(this, arguments); }
   function _runConsistencyValidator(applied, aiOutput, name, fn){ return _modules.reconcile._runConsistencyValidator.apply(this, arguments); }
 
-  function _applyAITurnChangesUnsafe(aiOutput) {
+  // 保留旧回写更新字段的语义；裁判只交一个经验证的进度数，不创建项目也不转状态。
+  function _recordProjectFields(G, existing, pu) {
+    Object.keys(pu).forEach(function(k){
+      if (/^_/.test(k)) return;
+      existing[k] = pu[k];
+    });
+    existing._lastUpdated = G.turn || 0;
+  }
+  function advanceExistingProject(project, progress) {
+    var G=global.GM;
+    if (!G||!Array.isArray(G.activeProjects)||!project||G.activeProjects.indexOf(project)<0||
+        project.status!=='active'||!Number.isInteger(progress)||!Number.isInteger(project.progress)||
+        progress<=project.progress||progress>=100||project._lastUpdated===G.turn) return false;
+    _recordProjectFields(G,project,{progress:progress});
+    return true;
+  }
+
+  function _applyAITurnChangesUnsafe(aiOutput, submittedBattle) {
     var G = global.GM;
     if (!G) return { ok: false };
     if (!aiOutput || typeof aiOutput !== 'object') return { ok: false };
@@ -1044,21 +1063,29 @@ export function createCore(deps) {
       } catch (e) { applied.failed.push({ taxReform: tr, reason: (e && e.message) || 'exception' }); }
     });
 
+    // 这里先改军、后结战果；在扣兵前把同批战果交给军队写口核对，不提前结算。
+    var militaryOpts = { failed: applied.failed, applied: applied, lossBattles: [aiOutput.battleResult || submittedBattle] };
+    function battleCheckedPaths(field) {
+      var rows = aiOutput[field];
+      return _Army && _Army.prepareBattlePaths ? _Army.prepareBattlePaths(G, rows, field, militaryOpts) : rows;
+    }
+
     // 1. 数据变化（强类型 path dispatcher 位于 PathUtils 分片）
     if (typeof _applyDeclaredPathChanges === 'function') {
-      applied.changes += _applyDeclaredPathChanges(G, aiOutput.changes, G._turnReport, applied.failed);
+      applied.changes += _applyDeclaredPathChanges(G, battleCheckedPaths('changes'), G._turnReport, applied.failed, militaryOpts);
     } else if (Array.isArray(aiOutput.changes) && aiOutput.changes.length) {
       applied.failed.push({ field: 'changes', reason: 'path dispatcher unavailable' });
     }
 
     // 1.5 改换门庭（推演驱动·叛降/归附/反正/俘获/拥立）：显式列表 [{character,newFaction,reason,type}]。
     //     兼容多种字段名；解析失败入 failed 可见。narrative 动词检测在叙事扫描段补漏（见下）。
+    //     裁判的写口（person 改投，批开关 _refereeAllegiance）不过来源闸：那一笔有它办的那件，写前先看、结案核管着；过回合的回写照旧过闸
     _eachAIRow(aiOutput, 'allegiance_changes', aiOutput.allegiance_changes || aiOutput.allegianceChanges || aiOutput.defections, applied, function(a) {
       if (!a || typeof a !== 'object') return;
       var charRef = a.character || a.char || a.name || a.who || a.subject;
       var newFac = a.newFaction || a.toFaction || a.to_faction || a.faction || a.to || a.newAllegiance;
       if (!charRef || !newFac) return;
-      var _wgAl = _modules.validators; var r = (_wgAl && _wgAl._gateAllegianceSource && _wgAl._gateAllegianceSource(G, aiOutput, charRef, newFac, a.reason || a.cause || '', applied)) ? { ok: false, reason: 'no-source-faction(write-gate)' } : applyAllegianceChange(G, charRef, newFac, { reason: a.reason || a.cause || '', type: a.type || a.kind || a.mode || '' });   // 刀C·返工issue5·改换门庭判源
+      var _wgAl = _modules.validators; var r = (aiOutput._refereeAllegiance !== true && _wgAl && _wgAl._gateAllegianceSource && _wgAl._gateAllegianceSource(G, aiOutput, charRef, newFac, a.reason || a.cause || '', applied)) ? { ok: false, reason: 'no-source-faction(write-gate)' } : applyAllegianceChange(G, charRef, newFac, { reason: a.reason || a.cause || '', type: a.type || a.kind || a.mode || '' });   // 刀C·返工issue5·改换门庭判源
       if (r.ok) { applied.changes++; }
       else applied.failed.push({ field: 'allegiance_changes', text: charRef + ' → ' + newFac, reason: r.reason });
     });
@@ -1288,10 +1315,14 @@ export function createCore(deps) {
     // 旧逻辑只展示这些字段，不会在 GM.armies 缺项时创建新军，导致军队 UI 看不到新部队。
     var militaryChangeCount = 0;
     if (Array.isArray(aiOutput.military_changes)) {
-      militaryChangeCount += _applyAIArmyChangeList(aiOutput.military_changes, 'military_changes', { failed: applied.failed });
+      militaryChangeCount += _applyAIArmyChangeList(aiOutput.military_changes, 'military_changes', militaryOpts);
     }
     if (Array.isArray(aiOutput.army_changes)) {
-      militaryChangeCount += _applyAIArmyChangeList(aiOutput.army_changes, 'army_changes', { failed: applied.failed });
+      // 下令的人（推演两分·推2b-3 亲自下令）：裁判的写口 army（tm-referee-write-army.js）这一批设 _armyActor {actorId, factionId}，
+      //   并进 militaryOpts 带给改军那本；军令承接那本（tm-command-authority.js 的 prepare）认掌兵的人独掌、亲自下令的照办，不立候复的令。主写回不设
+      var armyActor = aiOutput._armyActor && typeof aiOutput._armyActor === 'object' ? aiOutput._armyActor : null;
+      militaryChangeCount += _applyAIArmyChangeList(aiOutput.army_changes, 'army_changes',
+        armyActor ? Object.assign({}, militaryOpts, { actorId: armyActor.actorId, factionId: armyActor.factionId }) : militaryOpts);
     }
     if (militaryChangeCount > 0) applied.semantic.military_changes = militaryChangeCount;
     // 7.6. 采买：银→军备(治理·应急外购·尤火器外购/茶马市马·渠道由AI核定·玩家国库扣银)
@@ -1398,6 +1429,7 @@ export function createCore(deps) {
         ch._travelStartTurn = G.turn || 0;
         ch._travelRemainingDays = days;
         ch._travelReason = cu.travelTo.reason || '';
+        delete ch._travelSeatedPost;
         ch._travelAssignPost = cu.travelTo.assignPost || '';
         _syncCharacterLocationMirrors(G, ch, _travelMirrorFields(ch), []);
         charUpdCount++;
@@ -1462,6 +1494,7 @@ export function createCore(deps) {
         ch._travelStartTurn = G.turn || 0;
         ch._travelRemainingDays = days;
         ch._travelReason = (oa.reason || '') + '·赴任';
+        delete ch._travelSeatedPost;
         ch._travelAssignPost = (oa.dept ? oa.dept + '/' : '') + (oa.post || '');
         ch._travelAssignConcurrent = !!isConcurrentOffice;
         _syncCharacterLocationMirrors(G, ch, _travelMirrorFields(ch), []);
@@ -1619,79 +1652,8 @@ export function createCore(deps) {
     // schema: [{ target:'guoku|neitang|province:X', kind:'income|expense', resource?:'money|grain|cloth', category, name, amount, reason, recurring:bool, stopAfterTurn }]
     var fiscalCount = 0;
     var _transferPairSeen = {};
-    // ★ 转账对语义闸(2026-07-16·落库契约硬化刀②·居平内帑案的另一形态)：
-    //   居平案原形=同批次「A库 expense + B库 income、金额相等、事由同源」一对——把单边节流/增支旨意
-    //   错记成两库转账·凭空多出一侧假账(内帑掏空 + 国库虚增)。既有「裁减语义守卫」(下方 1696)只拦
-    //   含"裁减/节省…用度"关键字的单条·既有「金额相称闸」(下方 1769)只拦单条超量·两者都漏这种
-    //   "两条各自结构合法、成对才露馅"的转账对形态。此闸纯确定性配对(不掷骰不调 AI)·四条件全中才算：
-    //   ①一 income 一 expense ②跨两个库(guoku/neitang/province) ③金额近等(≤1%) ④事由文本同源。
-    //   处置=保守留痕：fiscal schema 无原生 transfer 语义(只 income/expense)·不折算·两笔照落但打
-    //   嫌疑标记(entry._transferPairSuspect)+ turnReport 携标 + 事件簿⚠·让 playtest 看得见·不静默
-    //   吞账(真转账不误杀)也不误伤(两笔无关同额收支·事由不同源→不判)。
-    (function _flagFiscalTransferPairs(){
-      var list = aiOutput.fiscal_adjustments;
-      if (!Array.isArray(list) || list.length < 2) return;
-      // ★别名表镜像·改须与 tm-ai-change-applier-reconcile.js:_faNormTargetForGate/_faNormKindForGate 及下方
-      //   fiscal_adjustments 容差归一段同步(三处逐字一致)。
-      function _normTarget(t){
-        var s = String(t == null ? '' : t).trim();
-        if (/^(太仓|太仓库|国库|户部库|外库|公帑|公库|guoku|taicang|taicangku)$/i.test(s)) return 'guoku';
-        if (/^(内帑|内库|内承运库|私帑|帝室库|御库|neitang|neicang)$/i.test(s)) return 'neitang';
-        if (/^(province|省|布政使司)\s*[:：]/i.test(s)) return 'province:' + s.replace(/^(province|省|布政使司)\s*[:：]\s*/i, '');
-        if (s === 'guoku' || s === 'neitang' || /^province:/.test(s)) return s;
-        return '';
-      }
-      function _normKind(k){
-        var s = String(k == null ? '' : k).trim();
-        if (/^(income|收入|进项|增收|入项)$/i.test(s)) return 'income';
-        if (/^(expense|expenditure|支出|开支|耗费|拨支|出项)$/i.test(s)) return 'expense';
-        return (s === 'income' || s === 'expense') ? s : '';
-      }
-      function _norm(fa){
-        if (!fa) return null;
-        var act = String(fa.action || fa.op || 'add').toLowerCase();
-        if (act === 'modify' || act === 'set') act = 'update';
-        if (act === 'delete' || act === 'disable' || act === 'cancel') act = 'stop';
-        if (act !== 'add' && act !== 'update' && act !== 'stop' && act !== 'remove') act = 'add';
-        if (act !== 'add') return null;                                   // 只在新增(add)之间配对
-        var res = (fa.resource === 'grain' || fa.resource === 'cloth') ? fa.resource : 'money';
-        if (res !== 'money') return null;                                 // 仅银两转账对(粮布不判·宁漏勿误)
-        var tgt = _normTarget(fa.target); if (!tgt) return null;
-        var kind = _normKind(fa.kind); if (!kind) return null;
-        var amt = Math.abs(parseFloat(fa.amount) || 0); if (!(amt > 0)) return null;
-        return { fa: fa, target: tgt, kind: kind, amount: amt, label: String((fa.name||'') + ' ' + (fa.category||'') + ' ' + (fa.reason||'')) };
-      }
-      function _clean(s){ return String(s || '').replace(/[\s　]+/g, '').replace(/[，。、；：·「」『』()（）\-—_./]/g, ''); }
-      function _sameSource(a, b){   // 确定性同源：短串被长串包含(≥2字) 或 字符二元组 Jaccard ≥ 0.5
-        var x = _clean(a), y = _clean(b);
-        if (x.length < 2 || y.length < 2) return false;
-        if (x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
-        function _bg(s){ var m = {}; for (var i = 0; i < s.length - 1; i++) m[s.substr(i, 2)] = 1; return m; }
-        var bx = _bg(x), by = _bg(y), inter = 0, uni = {};
-        Object.keys(bx).forEach(function(k){ uni[k] = 1; if (by[k]) inter++; });
-        Object.keys(by).forEach(function(k){ uni[k] = 1; });
-        var u = Object.keys(uni).length;
-        return u > 0 && (inter / u) >= 0.5;
-      }
-      var norms = list.map(_norm), paired = {};
-      for (var i = 0; i < norms.length; i++) {
-        var A = norms[i]; if (!A || paired[i]) continue;
-        for (var j = i + 1; j < norms.length; j++) {
-          var B = norms[j]; if (!B || paired[j]) continue;
-          if (A.kind === B.kind) continue;                               // ①须一进一出
-          if (A.target === B.target) continue;                           // ②须跨两库
-          var hi = Math.max(A.amount, B.amount), lo = Math.min(A.amount, B.amount);
-          if ((hi - lo) > Math.max(1, lo * 0.01)) continue;              // ③金额近等(≤1%)
-          if (!_sameSource(A.label, B.label)) continue;                  // ④事由同源
-          var pid = 'tpair_' + (G.turn || 0) + '_' + i + '_' + j;
-          A.fa._transferPairSuspect = true; A.fa._transferPairId = pid; A.fa._transferPairWith = B.target + '/' + B.kind;
-          B.fa._transferPairSuspect = true; B.fa._transferPairId = pid; B.fa._transferPairWith = A.target + '/' + A.kind;
-          paired[i] = true; paired[j] = true;
-          break;
-        }
-      }
-    })();
-    _eachAIRow(aiOutput, 'fiscal_adjustments', aiOutput.fiscal_adjustments, applied, function(fa, fiscalIndex) {
+    var _internalTransfers = _FiscalPosting.planAdjustments(G, aiOutput.fiscal_adjustments);
+    function _postFiscalRow(fa, fiscalIndex, internal) {
       if (!fa) return;
       // 与同批央地调拨是同一笔钱（_normalizeFiscalAltShape 认出的），按调拨落，这里不再扣一次
       if (fa._dupOfTransfer) {
@@ -1700,7 +1662,7 @@ export function createCore(deps) {
       }
       // ★ fiscal 容差归一(2026-06-02·bug A)：AI 常用中文/自然名指账户与收支·若不归一则 target 解析为 null·
       //   此条 fiscal 静默漏账(财政死账真凶之一)。映射常见别名到 guoku/neitang/province: 与 income/expense。
-      //   ★别名表镜像·改须与 _normTarget(上方 _flagFiscalTransferPairs 内)及 tm-ai-change-applier-reconcile.js:
+      //   ★别名表镜像·改须与 _normTarget(fiscal-posting.js:planAdjustments 内)及 tm-ai-change-applier-reconcile.js:
       //   _faNormTargetForGate/_faNormKindForGate(preflight 白名单)同步(三处逐字一致)。
       if (fa.target != null) {
         var _ft = String(fa.target).trim();
@@ -1860,7 +1822,7 @@ export function createCore(deps) {
           return;
         }
         // Domain side effects share the fiscal operation receipt: replay must not charge corruption twice.
-        amount = _applyTaxAuthorityGate(G, fa, amount);
+        if (!internal) amount = _applyTaxAuthorityGate(G, fa, amount); // 两库互拨不再征收一次税
         entry.amount = amount;
         target[containerKey].push(entry);
         fiscalCount++;
@@ -1943,7 +1905,38 @@ export function createCore(deps) {
           }
         }
       }
+    }
+    var _transferFault = null;
+    _eachAIRow(aiOutput, 'fiscal_adjustments', aiOutput.fiscal_adjustments, applied, function(fa, fiscalIndex) {
+      if (_transferFault) return;
+      var plan = _internalTransfers[fiscalIndex];
+      if (!plan) return _postFiscalRow(fa, fiscalIndex, false);
+      if (plan.skip) return;
+      if (plan.dedup) {
+        applied.semantic.fiscal_adjustments_deduped = (applied.semantic.fiscal_adjustments_deduped || 0) + 1;
+        G._turnReport.push({ type:'fiscal_adj_dedup', target:fa.target, kind:fa.kind, name:fa.name, requested:fa.amount, reason:'本回合已有相同的国库或内帑实付凭据', turn:G.turn }); // arch-ok 财政写口的回执
+        return;
+      }
+      var check = plan.pair ? _FiscalPosting.checkTransfer(G, plan.pair) : plan;
+      if (check.replay) {
+        applied.semantic.fiscal_adjustments_replayed = (applied.semantic.fiscal_adjustments_replayed || 0) + 2;
+        return;
+      }
+      if (check.rejected) {
+        applied.failed.push({ field:'fiscal_adjustments', index:fiscalIndex, item:fa, code:'internal-transfer-rejected', reason:check.rejected });
+        G._turnReport.push({type:'fiscal_adj_rejected', executionStatus:'rejected_internal_transfer', target:fa.target, kind:fa.kind, amount:0, requested:fa.amount, name:fa.name, reason:check.rejected, turn:G.turn}); // arch-ok 财政写口的拒绝回执
+        return;
+      }
+      try {
+        plan.pair.forEach(function(r) {
+          var before = _readFiscalStock(G[r.target], r.resource);
+          _postFiscalRow(r.fa, r.index, true);
+          var delta = _readFiscalStock(G[r.target], r.resource) - before;
+          if (Math.abs(delta - (r.kind === 'expense' ? -r.amount : r.amount)) > 1e-7) throw Error('两库互拨的实付金额与申请不符');
+        });
+      } catch (error) { _transferFault = error || Error('两库互拨记账失败'); }
     });
+    if (_transferFault) throw _transferFault; // 已进入实付窗口的异常必须走外层原子恢复，不可只留下其中一腿。
     if (fiscalCount > 0) applied.semantic.fiscal_adjustments = fiscalCount;
     // Fund environment policies from the actual posted balance, after this batch's income and expenses.
     var environmentActionCount = _applyAIStructuredPolicyActions(aiOutput, applied, ['environment_actions']);
@@ -1956,27 +1949,12 @@ export function createCore(deps) {
       var fac = _findEntity(G, 'faction', fu.name);
       if (!fac) { applied.failed.push({faction_update: fu, reason: 'faction not found'}); return; }
       if (fu.updates && typeof _isPlainObject === 'function' && _isPlainObject(fu.updates)) {
-        var cleanUpdates = _safeOwnCopy(fu.updates);
-        var leaderCandidates = [];
-        function takeLeader(obj, key) {
-          if (obj && Object.prototype.hasOwnProperty.call(obj, key)) leaderCandidates.push(String(obj[key] == null ? '' : obj[key]).trim());
-          if (obj) delete obj[key];
+        if (_PathUtils.managedFactionWrite('facs.0', fu.updates, 'semantic')) {
+          applied.failed.push({ faction_update: fu.name, reason: '势力身份与外交事实须走专用命令' });
+          return;
         }
-        takeLeader(cleanUpdates, 'leader'); takeLeader(cleanUpdates, 'ruler'); takeLeader(cleanUpdates, 'newLeader'); takeLeader(cleanUpdates, 'leaderName'); takeLeader(cleanUpdates, 'leader_name');
-        if (Object.prototype.hasOwnProperty.call(cleanUpdates, 'leadership')) {
-          var leadershipUpdate = cleanUpdates.leadership; delete cleanUpdates.leadership;
-          if (typeof _isPlainObject === 'function' && _isPlainObject(leadershipUpdate)) {
-            leadershipUpdate = _safeOwnCopy(leadershipUpdate); takeLeader(leadershipUpdate, 'ruler'); takeLeader(leadershipUpdate, 'leader'); takeLeader(leadershipUpdate, 'newLeader');
-            if (Object.keys(leadershipUpdate).length) cleanUpdates.leadership = leadershipUpdate;
-          } else applied.failed.push({ faction_update: fu.name, updateKey: 'leadership', reason: 'leadership must be a plain object' });
-        }
-        if (Object.prototype.hasOwnProperty.call(cleanUpdates, 'leaderInfo')) {
-          var leaderInfoUpdate = cleanUpdates.leaderInfo; delete cleanUpdates.leaderInfo;
-          if (typeof _isPlainObject === 'function' && _isPlainObject(leaderInfoUpdate)) {
-            leaderInfoUpdate = _safeOwnCopy(leaderInfoUpdate); takeLeader(leaderInfoUpdate, 'name');
-            if (Object.keys(leaderInfoUpdate).length) cleanUpdates.leaderInfo = leaderInfoUpdate;
-          } else applied.failed.push({ faction_update: fu.name, updateKey: 'leaderInfo', reason: 'leaderInfo must be a plain object' });
-        }
+        var split = splitFactionLeader(fu, applied.failed, _safeOwnCopy, _isPlainObject);
+        var cleanUpdates = split.fields, leaderCandidates = split.leaders;
         if (leaderCandidates.length) {
           var uniqueLeaders = leaderCandidates.filter(function(v, i, arr) { return arr.indexOf(v) === i; });
           if (uniqueLeaders.length > 1) {
@@ -1999,6 +1977,9 @@ export function createCore(deps) {
     if (facCount > 0) applied.semantic.faction_updates = facCount;
     var factionFieldFallbackCount = _applyNarrativeFactionFieldFallback(G, aiOutput);
     if (factionFieldFallbackCount > 0) applied.semantic.faction_field_fallback = factionFieldFallbackCount;
+
+    // ── 11b. 势力几样、人物心性：只在设了各自落账开关的批里落（裁判的写口；哪几样、开关叫什么、怎么落见 reconcile.js 的 FLAGGED）──
+    _applyFlagged(aiOutput, applied, _eachAIRow);
 
     // ── 12. party_updates ──
     var partyCount = 0;
@@ -2054,11 +2035,7 @@ export function createCore(deps) {
           if (typeof global.addEB === 'function') global.addEB('工程', existing.name + '·进度倒退被拒（旧 ' + existing.progress + '%→新 ' + pu.progress + '%·缺 progressReason）');
           delete pu.progress; // 保留旧 progress·其他字段照写
         }
-        Object.keys(pu).forEach(function(k){
-          if (/^_/.test(k)) return;
-          existing[k] = pu[k];
-        });
-        existing._lastUpdated = G.turn || 0;
+        _recordProjectFields(G,existing,pu);
       } else {
         G.activeProjects.push(Object.assign({
           id: 'proj_' + (G.turn||0) + '_' + Math.random().toString(36).slice(2,6),
@@ -2075,7 +2052,7 @@ export function createCore(deps) {
     // ── 16. anyPathChanges：兜底·AI 可用任意路径改任意字段（除禁区） ──
     // schema: [{ path, op:'set|push|delta|merge|delete', value, reason }]
     var anyPathCount = 0;
-    _eachAIRow(aiOutput, 'anyPathChanges', aiOutput.anyPathChanges, applied, function(apc) {
+    _eachAIRow(aiOutput, 'anyPathChanges', battleCheckedPaths('anyPathChanges'), applied, function(apc) {
       if (!apc || !apc.path) return;
       if (_isPathBlocked(apc.path)) {
         applied.failed.push({ anyPath: apc.path, reason: 'blocked' });
@@ -2085,7 +2062,7 @@ export function createCore(deps) {
       var anyOp = apc.op == null || apc.op === '' ? 'set' : String(apc.op).toLowerCase();
       if (anyOp === 'push') {
         if (!Object.prototype.hasOwnProperty.call(apc, 'value')) result = { ok:false, reason:'push requires value' };
-        else result = _applyPathPush(G, apc.path, apc.value);
+        else result = _applyPathPush(G, apc.path, apc.value, apc, militaryOpts);
       } else if (anyOp === 'delta') {
         var anyDelta = Object.prototype.hasOwnProperty.call(apc, 'delta') ? apc.delta : apc.value;
         if (typeof anyDelta !== 'number' || !isFinite(anyDelta)) result = { ok:false, reason:'delta must be a finite number' };
@@ -2257,6 +2234,7 @@ export function createCore(deps) {
   function preflightAIWriteBack(aiOutput, opts){ return _modules.reconcile.preflightAIWriteBack.apply(this, arguments); }
   function _normalizeFiscalAltShape(aiOutput){ return _modules.reconcile._normalizeFiscalAltShape.apply(this, arguments); }
   function _applyBattleResult(G, aiOutput, applied){ return _modules.reconcile._applyBattleResult.apply(this, arguments); }
+  function _applyFlagged(aiOutput, applied, eachRow){ return _modules.reconcile._applyFlagged.apply(this, arguments); }
   function _applyFiscalDeficitPenalties(G){ return _modules.reconcile._applyFiscalDeficitPenalties.apply(this, arguments); }
   function _hasInstantArrivalRule(G){ return _modules.reconcile._hasInstantArrivalRule.apply(this, arguments); }
   //>>ACA-SPLIT22-SHIMS-END
@@ -2832,8 +2810,10 @@ export function createCore(deps) {
       catch(_bindE) { (window.TM && TM.errors && TM.errors.captureSilent) && TM.errors.captureSilent(_bindE, 'travelTick] arrival binding'); }
       _syncCharacterLocationMirrors(G, ch, { location: landing, regionId: ch.regionId, mapRegionId: ch.mapRegionId }, []);
 
-      // 自动就任·仅当 _travelAssignPost 存在
-      if (assignPost) {
+      // 官制点任出发时已入座，到任不能再辞旧、挤掉兼任或让被替换者复职。
+      var seatedTrip = _travelRoute.seatedTrip(G, ch, assignPost);
+      if (seatedTrip === 'vacated') assignPost = '';
+      if (assignPost && !seatedTrip) {
         var dept = '', post = assignPost;
         if (assignPost.indexOf('/') >= 0) {
           var parts = assignPost.split('/');
@@ -2888,29 +2868,7 @@ export function createCore(deps) {
       }
 
       // 清理走位字段
-      delete ch._travelTo;
-      delete ch._travelFrom;
-      delete ch._travelStartTurn;
-      delete ch._travelRemainingDays;
-      delete ch._travelArrival;
-      delete ch._travelReason;
-      delete ch._travelAssignPost;
-      delete ch._travelAssignConcurrent;
-      delete ch._travelElapsedDays;
-      delete ch._travelExpectedDays;
-      delete ch._travelLeg;
-      _syncCharacterLocationMirrors(G, ch, { location: landing }, [
-        '_travelTo',
-        '_travelFrom',
-        '_travelStartTurn',
-        '_travelRemainingDays',
-        '_travelArrival',
-        '_travelReason',
-        '_travelAssignPost',
-        '_travelAssignConcurrent',
-        '_travelElapsedDays',
-        '_travelExpectedDays'
-      ]);
+      _syncCharacterLocationMirrors(G, ch, { location: landing }, _travelRoute.clear(ch));
 
       // 写入本回合报告（供史记读取）
       if (!Array.isArray(G._turnReport)) G._turnReport = [];
@@ -2921,6 +2879,7 @@ export function createCore(deps) {
   // ═══════════════════════════════════════════════════════════════════
 
   var facade = {
+    advanceExistingProject: advanceExistingProject,
     applyAITurnChanges: applyAITurnChanges,
     applyAIArmyChange: applyAIArmyChange,
     onAppointment: onAppointment,

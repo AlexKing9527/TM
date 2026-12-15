@@ -443,12 +443,15 @@ inst._imprisonedTurn = GM.turn||0;
   }
 
   // ── AP-1（自 origin writeBack sc1 写回主体逐字节迁出·if(p1) 由 dispatcher 保留·此处 recompute p1）──
-  ns.stages._applyCore_reconcile = async function(ctx) {
+  ns.stages._applyCore_reconcile = async function(ctx, officePlan) {
+    var checkMain = TM.Endturn.Validity && TM.Endturn.Validity.assertMainOwner;
     var p1 = ctx.results.sc1 || null;
     if (global.TM && TM.AIResultContract) TM.AIResultContract.normalizeOutput(p1);
         // 主写回逐条落账：坏条目单条剔掉记账，其余照常落地，不再一条坏就整批撤回。
         var _strictPreflight = await _validateAndRepairMainWriteback(p1, { source:'endturn-full-p1', id:'sc1', deadlineAt:ctx.meta&&ctx.meta.sc1RecoveryDeadline, signal:ctx.signal || ctx.meta && ctx.meta.signal, perItem:true });
+        if (checkMain) checkMain(ctx);
         p1 = _strictPreflight.output;
+        if (officePlan) officePlan.protect(p1, _stageSemanticFailure);
         ctx.results.sc1 = p1;
         // char_updates 的 alive/dead 先在原始 p1 上规范化：后续既有 applyCharacterDeaths(p1)
         // 负责唯一死亡 sink；同时把敏感键从共享 char_update 对象移除，防通用 merge 裸写。
@@ -569,6 +572,7 @@ inst._imprisonedTurn = GM.turn||0;
               var _niyiList = _niyiPend.map(function(m, i){ return (i + 1) + '. 【' + (m.type || '奏疏') + (m.subtype ? '·' + m.subtype : '') + '】' + (m.from || '臣工') + '：' + String(m.title || '').slice(0, 40) + '　—　' + String(m.text || m.content || '').slice(0, 90); }).join('\n');
               var _niyiPrompt = '【辅臣拟议】\n你扮演当朝中枢辅臣（佐理机务的首席文臣·按本朝制度而定·勿用后世专名如内阁/票拟）。下列奏疏已呈御前·请为每封拟一句简短处理建议（依议/驳之/缓议/会官详议/下有司核议/留中再观）·并略陈一句理由。\n要带你自己的立场与分寸（循资守成或锐意任事·护党或秉公·畏事或敢任）·按辅臣本色·不必全然中正。\n密折/警报系直达御前不付外廷者·以「近臣」口吻拟·余以「辅臣」口吻。\n\n奏疏清单：\n' + _niyiList + '\n\n只输出 JSON 数组·每项 {"i":序号,"niyi":"拟议正文(建议+一句理由·40字内)"}·勿输出其他文字。';
               var _niyiRaw = await callAI(_niyiPrompt, 900, undefined, 'secondary', { priority: 'low', timeoutMs: 45000, maxRetries: 1 });
+              if (checkMain) checkMain(ctx);
               if (_niyiRaw) {
                 var _niyiArr = null;
                 try { var _np = (typeof robustParseJSON === 'function') ? robustParseJSON(String(_niyiRaw)) : JSON.parse(String(_niyiRaw)); if (Array.isArray(_np)) _niyiArr = _np; } catch(_nje) {}
@@ -579,6 +583,7 @@ inst._imprisonedTurn = GM.turn||0;
             }
           }
         } catch (_niyiErr) { /* 辅臣拟议失败不影响主流程 */ }
+        if (checkMain) checkMain(ctx);
 
         // 奏疏代拟正文·AI 生成(照辅臣拟议范式·decoupled secondary·失败不影响主流程·保确定性中文兜底·2026-06-13)
         //   有司具题的程式化奏疏(民情积压等·_needsAiBody)以上奏大臣口吻代拟正经正文·AI失败/空/夹英文则保 _pressureReasonCN 中文兜底
@@ -590,6 +595,7 @@ inst._imprisonedTurn = GM.turn||0;
               var _zsList = _zsDraft.map(function(m, i){ var c = m._minxinPressureCandidate || {}; return (i + 1) + '. 上奏者【' + (m.from || '有司') + '】·' + (c.regionName || '') + '·' + (c.className || '') + '民心实情' + Math.round(c['true'] || 0) + (c.perceived != null ? '，朝堂观感' + Math.round(c.perceived) : '') + '·缘由：' + String(m.text || m.content || '').replace(/\s+/g, ' ').slice(0, 70); }).join(_NL10);
               var _zsPrompt = '【奏疏代拟】' + _NL10 + '下列地方民情积压已由有司具题待呈御前。请以各自上奏者(大臣)的口吻·按本朝制度(勿用内阁/票拟等后世专名)·为每封代拟一道正经奏疏正文：陈情(实情与缘由)→略陈成因隐患→提出处置建议(安抚/赈济/蠲免/查劾/付廷议等)·150-240字·纯中文文言奏疏体·不夹英文字段名。' + _NL10 + _NL10 + '奏疏清单：' + _NL10 + _zsList + _NL10 + _NL10 + '只输出 JSON 数组·每项 {"i":序号,"body":"奏疏正文"}·勿输出其他文字。';
               var _zsRaw = await callAI(_zsPrompt, 2400, undefined, 'secondary', { priority: 'low', timeoutMs: 50000, maxRetries: 1 });
+              if (checkMain) checkMain(ctx);
               if (_zsRaw) {
                 var _zsArr = null;
                 try { var _zp = (typeof robustParseJSON === 'function') ? robustParseJSON(String(_zsRaw)) : JSON.parse(String(_zsRaw)); if (Array.isArray(_zp)) _zsArr = _zp; } catch (_zje) {}
@@ -600,6 +606,7 @@ inst._imprisonedTurn = GM.turn||0;
             }
           }
         } catch (_zsErr) { /* 奏疏代拟失败不影响主流程·保确定性中文兜底 */ }
+        if (checkMain) checkMain(ctx);
 
         // 空体奏疏兜底:sc1主推演等吐了空 content 的奏疏(图2「暂无正文」根治)→给确定性中文兜底体·绝不显「暂无正文」(2026-06-13)
         try {
@@ -637,7 +644,7 @@ inst._imprisonedTurn = GM.turn||0;
               'military_changes: ' + JSON.stringify((_rec.structuredSnapshot.military_changes||[]).slice(0,5)) + '\n\n' +
               '这些是关键词扫描线索，不是已证实错误。先查完整上下文：人物出行、机构职权、旧事、计划、传闻和否定句不表示本回合新增事件；不得仅凭词语补造战争、外交、婚姻或法令。无法确认真实发生时调用 record_no_changes。\n' +
               '请检查 narrative 中提到但未在结构化数据里体现的状态变化·只补遗漏的·不要重复已写过的。\n' +
-              '使用提供的 5 个工具之一记录补录·若完全无需补录请调用 record_no_changes。\n' +
+              '使用提供的工具记录补录·若完全无需补录请调用 record_no_changes。\n' +
               '注意：每个工具可调用多次·按领域分别调用（人事/任命/财政/军事各自独立）。';
 
             // 【落地核对·structured↔state 残差修复·搭车·2026-06】把主应用「已尝试应用但未落地」的结构化变化(applied.failed·多因目标名对不上)喂进**同一次**自审·让 LLM 解析正确目标后用上面**同一组工具**重记·随 _patch 经下方 L653 重应用·**零新增调用/零新工具**。只挑"目标对不上"类(排除 blocked 等故意拦截·不喂回去)·重应用若仍失败由 _applyRes2 的 surface 兜住(不静默)。
@@ -661,6 +668,7 @@ inst._imprisonedTurn = GM.turn||0;
               _toolResp = { text: _raw||'', toolCalls: [] };
             }
 
+            if (checkMain) checkMain(ctx);
             // 把 toolCalls 聚合为 patch 字段
             var _patch = { personnel_changes: [], office_assignments: [], fiscal_adjustments: [], military_changes: [], sentiment_changes: [], population_changes: [], war_events: [], revolt_events: [], disaster_events: [], diplomacy_events: [], keju_events: [], party_events: [], edict_events: [], court_ceremony_events: [], construction_events: [], omen_events: [], marriage_birth_events: [], conspiracy_events: [], currency_events: [], religion_events: [] };
             (_toolResp.toolCalls || []).forEach(function(tc) {
@@ -691,7 +699,11 @@ inst._imprisonedTurn = GM.turn||0;
                 });
               } else if (tc.name === 'record_war_events' && Array.isArray(tc.input.events)) {
                 tc.input.events.forEach(function(w) {
-                  if (w && w.action) _patch.war_events.push({ action: w.action, enemy: w.enemy||'', region: w.region||'', outcome: w.outcome||'', casualties: Number(w.casualties)||0, reason: w.reason||'' });
+                  if (w && w.action) _patch.war_events.push({
+                    action: w.action, warId: w.warId, attacker: w.attacker, defender: w.defender, casusBelli: w.casusBelli,
+                    enemy: w.enemy || '', region: w.region || '', outcome: w.outcome || '',
+                    casualties: Number.isFinite(Number(w.casualties)) ? Math.max(0, Number(w.casualties)) : 0, reason: w.reason || ''
+                  });
                 });
               } else if (tc.name === 'record_revolt_events' && Array.isArray(tc.input.events)) {
                 tc.input.events.forEach(function(r) {
@@ -776,37 +788,16 @@ inst._imprisonedTurn = GM.turn||0;
                 if (!GM.turnChanges.variables) GM.turnChanges.variables = [];
                 GM.turnChanges.variables.push({ path: 'admin.' + p.region + '.mouths', label: p.region + (p.kind==='flee'?'·逃亡':'·伤亡'), delta: -amt, reason: p.reason || '一致性补录' });
               });
-              // 战争补录
-              _patch.war_events.forEach(function(w) {
-                if (!Array.isArray(GM.activeWars)) GM.activeWars = [];
-                if (w.action === 'start') {
-                  GM.activeWars.push({
-                    name: (w.enemy||'?') + '之役',
-                    enemy: w.enemy || '',
-                    region: w.region || '',
-                    startedTurn: GM.turn || 0,
-                    status: 'ongoing',
-                    battles: [],
-                    _autoFromReconcile: true
-                  });
-                } else if (w.action === 'end') {
-                  // 取最早一场未结束的战争·标 ended
-                  var openWar = GM.activeWars.find(function(x){return x && (x.status==='ongoing' || !x.endedTurn);});
-                  if (openWar) {
-                    openWar.status = (w.outcome === 'peace' || w.outcome === 'surrender') ? 'peace' : 'ended';
-                    openWar.endedTurn = GM.turn || 0;
-                    openWar.outcome = w.outcome || 'stalemate';
-                  }
-                } else if (w.action === 'battle') {
-                  var ongoingWar = GM.activeWars.find(function(x){return x && x.status==='ongoing';});
-                  if (ongoingWar) {
-                    if (!Array.isArray(ongoingWar.battles)) ongoingWar.battles = [];
-                    ongoingWar.battles.push({ turn: GM.turn||0, region: w.region||'', outcome: w.outcome||'stalemate', casualties: w.casualties||0, reason: w.reason||'' });
-                  }
-                }
+              // 二审不再直写无双方的“战争”，也不取列表第一场。未落地项另报、不计补录成功。
+              _patch.war_events = _patch.war_events.filter(function(w) {
+                var countBefore = Array.isArray(GM.activeWars) ? GM.activeWars.length : 0;
+                var result = global.TM.FactionWarEvents.reconcile(w);
+                var ref = w.warId || (w.attacker && w.defender ? w.attacker + '→' + w.defender : w.enemy || w.action);
+                if (result !== true) return _stageSemanticFailure('war_events', ref, result);
                 if (!GM.turnChanges) GM.turnChanges = {};
                 if (!GM.turnChanges.variables) GM.turnChanges.variables = [];
-                GM.turnChanges.variables.push({ path: 'activeWars', label: '战事·' + (w.enemy||w.action), delta: w.action==='start'?1:(w.action==='end'?-1:0), reason: w.reason || '一致性补录' });
+                GM.turnChanges.variables.push({ path:'activeWars', label:'战事·' + ref, delta:GM.activeWars.length - countBefore, reason:w.reason || '一致性补录' });
+                return true;
               });
               // 民变补录
               _patch.revolt_events.forEach(function(r) {
@@ -1044,8 +1035,10 @@ inst._imprisonedTurn = GM.turn||0;
               (window.TM && TM.errors && TM.errors.capture) ? TM.errors.capture(_apE, 'reconcile sentiment/population:') : console.warn('[Reconcile] sentiment/population apply failed:', _apE);
             }
 
+            if (officePlan) officePlan.protect(_patch, _stageSemanticFailure);
             var _patched = _patch.personnel_changes.length + _patch.office_assignments.length + _patch.fiscal_adjustments.length + _patch.military_changes.length + _patch.sentiment_changes.length + _patch.population_changes.length + _patch.war_events.length + _patch.revolt_events.length + _patch.disaster_events.length + _patch.diplomacy_events.length + _patch.keju_events.length + _patch.party_events.length + _patch.edict_events.length + _patch.court_ceremony_events.length + _patch.construction_events.length + _patch.omen_events.length + _patch.marriage_birth_events.length + _patch.conspiracy_events.length + _patch.currency_events.length + _patch.religion_events.length;
-            if ((_patch.personnel_changes.length + _patch.office_assignments.length + _patch.fiscal_adjustments.length + _patch.military_changes.length) > 0 && typeof applyAITurnChanges === 'function') {
+            var _hasCorePatch = (_patch.personnel_changes.length + _patch.office_assignments.length + _patch.fiscal_adjustments.length + _patch.military_changes.length) > 0;
+            if (_hasCorePatch && typeof applyAITurnChanges === 'function') {
               var _applyRes2 = applyAITurnChanges({
                 _commitMode: 'per-item',
                 personnel_changes: _patch.personnel_changes,
@@ -1067,6 +1060,8 @@ inst._imprisonedTurn = GM.turn||0;
                 }).join(' | ');
                 throw new Error('AI 二审补录未能原子提交(' + _failed2.length + ' 条' + (_sum2 ? '·' + _sum2 : '') + (_sample2 ? '·样本: ' + _sample2 : '') + ')');
               }
+            }
+            if (_hasCorePatch || _patch.war_events.length) {
               if (!GM._reconcilePatchLog) GM._reconcilePatchLog = [];
               GM._reconcilePatchLog.push({ turn: GM.turn||0, patch: _patch, mode: _toolResp.fallback ? 'fallback' : 'tool_use', timestamp: Date.now() });
               if (GM._reconcilePatchLog.length > 10) GM._reconcilePatchLog = GM._reconcilePatchLog.slice(-10);
@@ -1078,6 +1073,7 @@ inst._imprisonedTurn = GM.turn||0;
               console.log('[Reconcile] AI 二审完成·无需补录·模式=' + (_toolResp.fallback?'fallback':'tool_use'));
             }
           } catch(_recE) {
+            if (checkMain) checkMain(ctx);
             (window.TM && TM.errors && TM.errors.capture) ? TM.errors.capture(_recE, 'endturn] reconcile AI:') : console.warn('[endturn] reconcile AI failed:', _recE);
           }
         }

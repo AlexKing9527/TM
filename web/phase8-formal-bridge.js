@@ -1722,7 +1722,8 @@
         severity: x.severity || x.urgency || x.level || '待处置',
         proposer: x.proposer || x.from || x.raisedBy || x.source || '内阁',
         dept: x.dept || x.department || x.category || '御前',
-        text: x.description || x.desc || x.text || x.summary || x.narrative || '',
+        text: (x.description && window.TM && TM.MemoryIssueGovernance && TM.MemoryIssueGovernance.describe
+          ? TM.MemoryIssueGovernance.describe(gm, x) : x.description) || x.desc || x.text || x.summary || x.narrative || '',
         narrative: x.narrative || '',
         detail: x.detail || x.impact || x.note || x.result || '',
         affectedRegion: x.affectedRegion || x.region || x.place || '',
@@ -1887,16 +1888,19 @@
 
   function getLetters(){
     var gm = window.GM || {};
+    var route = typeof window._ltPlayerRoute === 'function' && window._ltPlayerRoute(gm);
     return firstArray(gm.letters, gm.hongyan, gm.mail, gm.messages, gm.inbox).map(function(x, i){
-      var text = x.content || x.text || x.body || x.desc || x.summary || '';
+      var dir = route && route(x);
+      if (route && !dir) return null;
+      var text = dir === 'in' && !route.readable(x) ? '信使在途，尚未送抵' : x.content || x.text || x.body || x.desc || x.summary || '';
       return {
         id: x.id || ('letter-' + i),
         title: x.title || x.topic || x.subject || x.subjectLine || ('书信 ' + (i + 1)),
-        from: x.from || x.sender || x.author || '来信者',
-        to: x.to || x.recipient || '御前',
+        from: dir === 'out' ? '玩家' : x.from || x.sender || x.author || '来信者',
+        to: dir === 'in' ? '玩家' : x.to || x.recipient || '御前',
         text: text,
         content: text,
-        reply: x.reply || '',
+        reply: route && (dir !== 'out' || x.status !== 'returned') ? '' : x.reply || '',
         status: x.status || '未阅',
         sentTurn: x.sentTurn || x.turn || x.createdTurn || 1,
         deliveryTurn: x.deliveryTurn || null,
@@ -1910,7 +1914,7 @@
         starred: !!(x._starred || x.star),
         raw: x
       };
-    });
+    }).filter(Boolean);
   }
 
   function getParties(){

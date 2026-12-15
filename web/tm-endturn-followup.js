@@ -24,6 +24,67 @@
 
   var ns = global.TM.Endturn.AI.followup;
 
+  // 同场同方的伤亡归战果：数字不同是冲突，不是另一笔可供均摊的余额。
+  // 只处理有战果号且能对应参战方的补报，不猜测无号或无关势力的来源。
+  function reportedFactionLoss(fa, G) {
+    var ms = global.MilitarySystems;
+    if (!(fa.battleId || fa.sourceBattleId) || !ms || !ms.findSettledBattle || !ms.battleFactionName) return false;
+    function faction(ref) { return ms.battleFactionName(ref, G); }
+    var sides = [fa.faction, fa.factionId, fa.factionName, fa.owner].filter(Boolean).map(faction);
+    var ids = [fa.battleId, fa.sourceBattleId].filter(Boolean).map(function(v) { return String(v).trim(); });
+    return ids.some(function(id) {
+      if (!id) return false;
+      var result = ms.findSettledBattle({battleId:id}, G) || (G.battleHistory || []).find(function(r) {
+        return r && Number(r.turn || 0) === Number(G.turn || 0) && String(r.battleId || '').trim() === id;
+      });
+      var rows = result && result.affectedArmies || [];
+      if (!result) {
+        var pending = (G._pendingAbstractBattles || []).find(function(b) { return b && String(b.battleId || b.id || '').trim() === id; });
+        if (!pending || !ms.battleParticipants) return false;
+        rows = ms.battleParticipants(pending, G).map(function(p) { return {faction:p.army.faction, loss:ms.pendingBattleLoss ? ms.pendingBattleLoss(pending, p, G) : p.entry.loss}; });
+      }
+      var matched = rows.filter(function(r) { return r && sides.indexOf(faction(r.faction || r.owner)) >= 0; });
+      if (!matched.length && !(result && [result.winner, result.loser].some(function(f) { return f && sides.indexOf(faction(f)) >= 0; }))) return false;
+      var conflict = ids.some(function(v) { return v !== id; }) || sides.some(function(v) { return v !== sides[0]; });
+      var total = matched.length ? matched.reduce(function(sum, r) { return r.loss == null ? NaN : sum + Number(r.loss); }, 0) : NaN;
+      if (!conflict && total === Number(fa.casualties)) return true;
+      var apply = global.TM.Endturn.AI.apply;
+      var note = conflict ? '战果号或势力标识冲突' : (result ? '已结战果' : '待裁战报') + (isFinite(total) ? '为' + total + '人' : '数字未明');
+      if (apply && apply.recordUnappliedChange) apply.recordUnappliedChange({
+        kind:'faction_battle_loss', ref:fa.faction, battleId:id, pending:!result,
+        reportedCasualties:Number(fa.casualties), battleCasualties:isFinite(total) ? total : null,
+        reason:fa.faction + '补报伤亡' + fa.casualties + '人，' + note + '，未另扣，待核'
+      }, 'sc18.faction_military_actions');
+      return true;
+    });
+  }
+
+  // SC25 与 SC25c 只提建议。模型自评再高，也不是玩家颁布的长期约束。
+  function queueImperialCandidates(gm, candidates, turn) {
+    if (!Array.isArray(candidates) || !candidates.length) return 0;
+    if (!Array.isArray(gm._imperialCandidates)) gm._imperialCandidates = [];
+    function score(value) {
+      var n = parseFloat(value);
+      return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0.5;
+    }
+    var count = 0;
+    candidates.forEach(function(c) {
+      var content = c && typeof c.content === 'string' ? c.content.trim().slice(0, 80) : '';
+      if (!content || score(c.importance) < 0.3) return;
+      var condition = typeof c.condition === 'string' ? c.condition.trim().slice(0, 40) : '';
+      if (gm._imperialCandidates.some(function(old) {
+        return old && old.content === content && String(old.condition || '') === condition;
+      })) return;
+      gm._imperialCandidates.push({content:content, condition:condition, priority:Math.max(1, Math.min(10, Math.trunc(Number(c.priority)) || 5)),
+        importance:score(c.importance), confidence:score(c.confidence), proposedTurn:turn, status:'pending'});
+      count++;
+    });
+    if (gm._imperialCandidates.length > 30) gm._imperialCandidates = gm._imperialCandidates.slice(-30);
+    return count;
+  }
+  ns._queueImperialCandidates = queueImperialCandidates;
+
+
   // sc27 叙事审查的改句与增补：原句照录、在正文里恰好出现一次，才就地替换或接在其后（11-07）。
   // 旧做法把「重写的段落」「补充的细节」整段接在正文末尾，原段与重写段并存，读来重复；照录不准的一律丢弃。
   // protect：玩家诏令原文。改句碰到诏令原句的不改（铁律：诏令的字面执行描述不得改写），与史实核对同一护栏。
@@ -1073,7 +1134,13 @@
             tp18 += '\n';
           });
         });
-        if (p1 && p1.army_changes && p1.army_changes.length > 0) tp18 += '\u672C\u56DE\u5408\u519B\u4E8B\u53D8\u52A8\uFF1A' + p1.army_changes.map(function(a){return a.name+' \u5175'+a.soldiers_delta;}).join('\uFF1B') + '\n';
+        // 只把实际改过的兵数交给补报，不把待裁、未落地或重复申请说成已扣。
+        var _armyRows18 = (GM._turnReport || []).filter(function(r) {
+          return r && r.source === 'endturn.army_changes' && r.field === 'soldiers' && r.turn === (GM.turn || 0);
+        });
+        if (_armyRows18.length) tp18 += '本回合已改兵数（勿重复）：' + _armyRows18.map(function(r) {
+          return r.armyName + ' 兵' + r.delta + (r.effectId ? ' effectId:' + r.effectId : '');
+        }).join('；') + '\n';
         // 主推演报的仗在写回时已结算（上面的兵数是结算后的）：列出来，免得这里把同一仗再报一遍
         try {
           var _settled18 = (GM.battleHistory || []).filter(function(r){ return r && Number(r.turn || 0) === Number(GM.turn || 0); }).slice(-8);
@@ -1095,14 +1162,14 @@
           }
         } catch(_phase5SysE) {}
 
-        // P-D4J 波2·本回合诏令新建之军 → 交此处 AI 核定实际兵额与招募开销（确定性层只落"军已入册"，规模/花费由你定）
+        // 奉诏新建之军只补实募增量。旧响应中的自由报价不是付款凭据，不查军名、不改待核状态、不扣款。
         var _newArmiesT = (GM.armies||[]).filter(function(a){ return a && a._createdTurn === (GM.turn||0) && (a._edictBuilt || a._pendingMilitarySizing); });
         if (_newArmiesT.length) {
-          tp18 += '\n【本回合奉诏新建之军·待你核定兵额与募兵开销】\n';
+          tp18 += '\n【本回合奉诏新建之军·核定兵额】\n';
           _newArmiesT.forEach(function(a){
             tp18 += '  ' + a.name + (a._pendingMilitarySizing ? '·兵额未定（诏书未写明，请按朝廷财力与募兵规制给出合理实额）' : '·诏定兵' + (a.soldiers||0)) + (a.special ? '·来头:' + String(a.special).slice(0,40) : '') + '\n';
           });
-          tp18 += '  → 每支新军：用 supplementary_army_changes 的 soldiers_delta 把兵额补到实数（兵额未定的从 0 补起）；并在 recruitment_costs 给该军招募开销（银/粮/布，依兵额兵种与本朝财力估算，量入为出）。\n';
+          tp18 += '  → 仅在实募时用 supplementary_army_changes 的 soldiers_delta 报新增人数（兵额未定的从 0 补起，已入册人数勿重复申报），注明所属势力与招募事由。费用由系统按实募人数结算，不另报开销。\n';
         }
         tp18 += '\n【铁律·势力军事自主】\n';
         tp18 += '· 非玩家势力（后金/察哈尔/朝鲜/郑氏/流民/外族等）的军队·由你自主推演其军事行动：扩张/掠袭/征服/防御/内争/联盟/背叛\n';
@@ -1110,8 +1177,9 @@
         tp18 += '· 敌方势力兵力·玩家不可直接调动·但可通过外交/册封/招抚/挑衅影响其行动\n';
         tp18 += '· 两势力交锋·按双方兵力/士气/装备/补给/训练/统帅能力综合推演·给出具体伤亡与结果\n';
         tp18 += '· 每个非玩家势力本回合应至少 1 条 faction_military_actions 条目（兵力调动/作战/备战/征募等）\n';
-        tp18 += '\n请返回JSON：{"military_situation":"全局军事态势分析(200字)","border_threats":"边境威胁评估(150字)","army_morale_analysis":"各军士气分析和风险(100字)","supplementary_army_changes":[{"name":"部队","faction":"所属","soldiers_delta":0,"morale_delta":0,"composition":[{"type":"兵种名","count":人数}],"equipment":[{"name":"装备名","count":数量}],"equipmentCondition":"装备状况·简陋/一般/优良","quality":"兵质","reason":"兵种/装备/兵质仅在实际变动时填(如扩编火器营/换装红衣大炮/整训提升)·否则省略这几项"}],"faction_military_actions":[{"faction":"势力名","action":"军事行动30字","targetFaction":"目标势力可空","casualties":0,"outcome":"结果30字","rationale":"动机30字"}],"recruitment_costs":[{"name":"新建军名","silver":0,"grain":0,"cloth":0,"reason":"募兵开销·依兵额兵种与本朝财力估算·量入为出"}],"war_probability":"下回合爆发战争的概率和方向(80字)"}';
+        tp18 += '\n请返回JSON：{"military_situation":"全局军事态势分析(200字)","border_threats":"边境威胁评估(150字)","army_morale_analysis":"各军士气分析和风险(100字)","supplementary_army_changes":[{"name":"部队","faction":"所属","soldiers_delta":0,"morale_delta":0,"composition":[{"type":"兵种名","count":人数}],"equipment":[{"name":"装备名","count":数量}],"equipmentCondition":"装备状况·简陋/一般/优良","quality":"兵质","reason":"兵种/装备/兵质仅在实际变动时填(如扩编火器营/换装红衣大炮/整训提升)·否则省略这几项"}],"faction_military_actions":[{"faction":"势力名","action":"军事行动30字","targetFaction":"目标势力可空","casualties":0,"outcome":"结果30字","rationale":"动机30字"}],"war_probability":"下回合爆发战争的概率和方向(80字)"}';
         tp18 += '\n\u82e5\u672c\u56de\u5408\u660e\u786e\u53d1\u751f\u4e00\u573a\u53ef\u843d\u5730\u6218\u6597/\u5360\u57ce\uff0c\u8fd8\u5fc5\u987b\u8fd4\u56de battleResult:{winnerFactionId,loserFactionId,occupiedCityIds,casualties:{attacker,defender},affectedArmies:[{armyId,side,loss,moraleDelta,loyaltyDelta,state,commanderFate}],attackerArmyId,defenderArmyId,commanderFate:{name,outcome},postBattleEffects[]}.\u82e5\u591a\u573a\u6218\u6597\uff0c\u9009\u6700\u91cd\u5927\u4e00\u573a\u5199 battleResult\uff0c\u5176\u4f59\u7559\u5728 faction_military_actions\u3002';
+        tp18 += '\n每场战果须有唯一 battleId，重报沿用。交战伤亡只进战果，勿再用 supplementary_army_changes 或 faction_military_actions 扣兵。疾病、行军、裁汰等独立减员用 supplementary_army_changes，写 sourceKind:"attrition" 和与战果不同的稳定 effectId，同一笔重报沿用。';
         var _sc18Body = {model:P.ai.model||"gpt-4o", messages:[{role:"system",content:_maybeCacheSys(sysPFor('sc18'))},{role:"user",content:tp18}], temperature:0.7, max_tokens:_tok(12000)};
         if (window.TMBattleTurn && window.TMBattleTurn.enabled(GM)) _sc18Body.messages[1].content += '\n亲征事件规则优先：本回合每一场涉及玩家军队的实际接战均须进入 battleResults 数组（元素形状同 battleResult，并带唯一battleId），不可只取全局最大一场。未接战则[]，行军/疾病损耗不算接战。同场勿再在 supplementary_army_changes 或 faction_military_actions 重复扣伤亡；旧单场 battleResult 与数组同ID只会结算一次。';
         if (_modelFamily === 'openai') _sc18Body.response_format = { type: 'json_object' };
@@ -1123,6 +1191,7 @@
           var p18 = _p18Parse ? _p18Parse.parsed : null;
           if (p18) {
             var _battleResultCasualtyFactions = {};
+            var _reportedBattles = [p18.battleResult].concat(Array.isArray(p18.battleResults) ? p18.battleResults : []);
             // 统一消费单场/多场结果，校验、亲征延期与最终落地同口；坏的一场不污染其他场。
             if (window.MilitarySystems && MilitarySystems.consumeBattleResults) {
               var _battleBatch = MilitarySystems.consumeBattleResults(p18, GM);
@@ -1141,37 +1210,17 @@
               p18.supplementary_army_changes.forEach(function(ac) {
                 if (!ac.name) return;
                 if (typeof global.applyAIArmyChange === 'function') {
-                  global.applyAIArmyChange(ac, { source: 'sc18.supplementary_army_changes' });
+                  global.applyAIArmyChange(ac, { source: 'sc18.supplementary_army_changes', lossBattles:_reportedBattles, followupLosses:true });
                   return;
                 }
                 var army = (GM.armies||[]).find(function(a){return a.name===ac.name;});
                 if (army) {
-                  if (ac.soldiers_delta) army.soldiers = Math.max(0, (army.soldiers||0) + clamp(parseInt(ac.soldiers_delta)||0, -2000, 2000));
+                  if (ac.soldiers_delta && TM.Endturn.AI.apply && TM.Endturn.AI.apply.recordUnappliedChange) {
+                    TM.Endturn.AI.apply.recordUnappliedChange({kind:'army_changes', ref:ac.name, reason:'军队写口未加载，未改兵数'}, 'sc18.supplementary_army_changes');
+                  }
                   if (ac.morale_delta) army.morale = clamp((army.morale||50) + clamp(parseInt(ac.morale_delta)||0, -15, 15), 0, 100);
-                  if (ac.reason) addEB('\u519B\u4E8B', army.name + '：' + ac.reason);
+                  if (ac.morale_delta && ac.reason) addEB('\u519B\u4E8B', army.name + '：' + ac.reason);
                 }
-              });
-            }
-            // P-D4J 波2·新建军招募开销·AI 定额 → 确定性扣国库(银/粮/布)·落账不飘（只对本回合新建之军收，防 AI 给旧军乱记账；国库不足尽扣记欠）
-            if (Array.isArray(p18.recruitment_costs) && p18.recruitment_costs.length && global.FiscalEngine && typeof global.FiscalEngine.spendFromGuoku === 'function') {
-              p18.recruitment_costs.forEach(function(rc) {
-                if (!rc || !rc.name) return;
-                var _rcArmy = (GM.armies||[]).find(function(a){ return a && a.name === rc.name; });
-                if (!_rcArmy || _rcArmy._createdTurn !== (GM.turn||0)) return;
-                if (_rcArmy._recruitChargedTurn === (GM.turn||0)) return; // 已由 applyAIArmyChange 确定性扣过·防双扣
-                var _silver = Math.max(0, Math.round(Number(rc.silver != null ? rc.silver : rc.money) || 0));
-                var _grain  = Math.max(0, Math.round(Number(rc.grain) || 0));
-                var _cloth  = Math.max(0, Math.round(Number(rc.cloth) || 0));
-                _rcArmy._pendingMilitarySizing = false;
-                if (_silver + _grain + _cloth <= 0) return;
-                var _rcSpend = global.FiscalEngine.spendFromGuoku({ money: _silver, grain: _grain, cloth: _cloth }, '募兵·' + rc.name);
-                _rcArmy._recruitCost = { silver: _silver, grain: _grain, cloth: _cloth, turn: GM.turn };
-                var _rcDed = (_rcSpend && _rcSpend.deducted) || {};
-                var _rcDef = [];
-                if (_rcDed.money && _rcDed.money.deficit > 0) _rcDef.push('银' + Math.round(_rcDed.money.deficit));
-                if (_rcDed.grain && _rcDed.grain.deficit > 0) _rcDef.push('粮' + Math.round(_rcDed.grain.deficit));
-                if (_rcDed.cloth && _rcDed.cloth.deficit > 0) _rcDef.push('布' + Math.round(_rcDed.cloth.deficit));
-                if (typeof addEB === 'function') addEB('财政', '募' + rc.name + '开销·' + (_silver?'银'+_silver+' ':'') + (_grain?'粮'+_grain+' ':'') + (_cloth?'布'+_cloth:'') + (_rcDef.length ? '（国库不足，欠' + _rcDef.join('/') + '）' : '') + (rc.reason ? '：' + rc.reason : ''));
               });
             }
             // 各势力军事行动
@@ -1188,7 +1237,7 @@
                 });
                 if (typeof addEB==='function') addEB('势力军事', fa.faction + (fa.targetFaction?'→'+fa.targetFaction:'') + '：' + (fa.action||'').substring(0,40) + (fa.casualties?'·伤亡'+fa.casualties:''));
                 // 若伤亡·自动给该势力所属军兵力扣减
-                if (fa.casualties > 0) {
+                if (fa.casualties > 0 && !reportedFactionLoss(fa, GM)) {
                   var _alreadyAppliedCasualties = _battleResultCasualtyFactions[fa.faction] || 0;
                   var _skipCasualtyWriteback = _alreadyAppliedCasualties >= (parseInt(fa.casualties) || 0);
                   var _extraCasualties = _skipCasualtyWriteback ? 0 : Math.max(0, (parseInt(fa.casualties) || 0) - _alreadyAppliedCasualties);
@@ -1693,6 +1742,7 @@
       //   纯读闭包内既有变量不动状态·内容与原内联一致·尾部新增 O1「天下牵动·因果综述」(W1)两路径同享。
       var _buildSc2FactsCore = function() {
         var _ps = TM.EdictOutcomes ? TM.EdictOutcomes.narrativeFacts(GM, GM.turn) : '';
+        if (TM.TurnLedgerFacts && TM.TurnLedgerFacts.playerNarrative) _ps += TM.TurnLedgerFacts.playerNarrative(GM, GM.turn);
         if (p1) {
           if (shizhengji) _ps += '【时政记(摘要)】' + shizhengji.substring(0, 400) + '\n';
           if (shiluText) _ps += '【实录】' + shiluText + '\n';
@@ -1947,6 +1997,7 @@
                 tpP += 'sc27 审查发现 (修正后再写)：\n' + JSON.stringify(_sc27ReviewResult).slice(0, 1500) + '\n';
                 tpP += '★ 修正方式·anachronisms 列出的时代错乱·写时避免·name_errors 列出的人名·禁止使用·missing_beats·必须在正文中补足·tone_guidance·按此语气写\n\n';
               }
+              if (TM.TurnLedgerFacts && TM.TurnLedgerFacts.playerNarrative) tpP += TM.TurnLedgerFacts.playerNarrative(GM, GM.turn);
               tpP += '在世角色：' + (GM.chars||[]).filter(function(c){return c.alive!==false;}).map(function(c){return c.name;}).slice(0, 30).join('、') + '\n';
               // 2026-07-02:原要求 zhengwen+houren_xishuo 双份同文异体——输出翻倍且两份可能漂移·而 legacy
               //   本就只产一份(zhengwen 与 hourenXishuo 互为别名)·改单份+字数随场景数伸缩·
@@ -2248,27 +2299,8 @@
             };
           }
           if (pT.trend) GM._currentTrend = pT.trend;
-          // 【sc25c·M1·修死功能】imperial_candidates 自动核议(KokoroMemo review_policy·纯规则零 LLM)·原 legacy sc25 路径产出·sc25c 取代后此逻辑不再跑→皇命钉子候选饿死(Ctrl+M 面板空)。
-          if (Array.isArray(pT.imperial_candidates) && pT.imperial_candidates.length) {
-            if (!Array.isArray(GM._imperialCandidates)) GM._imperialCandidates = [];
-            var _icA = 0, _icP = 0, _icR = 0;
-            pT.imperial_candidates.forEach(function(ic) {
-              if (!ic || !ic.content) return;
-              var imp = parseFloat(ic.importance); var conf = parseFloat(ic.confidence);
-              if (isNaN(imp)) imp = 0.5; if (isNaN(conf)) conf = 0.5;
-              imp = Math.max(0, Math.min(1, imp)); conf = Math.max(0, Math.min(1, conf));
-              var verdict = (imp >= 0.8 && conf >= 0.85) ? 'auto-approve' : (imp < 0.3 ? 'auto-reject' : 'pending');
-              if (verdict === 'auto-approve' && window.MemTables && MemTables.editorWrite) {
-                MemTables.editorWrite('imperialEdict', 'insert', { values: { 0: String(ic.priority || 5), 1: String(ic.content), 2: String(ic.condition || '永久生效'), 3: String(_ptT25c), 4: '' } });
-                _icA++;
-              } else if (verdict === 'pending') {
-                GM._imperialCandidates.push({ content: String(ic.content).slice(0, 80), priority: ic.priority || 5, condition: String(ic.condition || '永久生效').slice(0, 40), importance: imp, confidence: conf, proposedTurn: _ptT25c, status: 'pending' });
-                _icP++;
-              } else { _icR++; }
-            });
-            if (GM._imperialCandidates.length > 30) GM._imperialCandidates = GM._imperialCandidates.slice(-30);
-            _dbg('[sc25c·M1 ImperialReview] approve:' + _icA + ' pending:' + _icP + ' reject:' + _icR);
-          }
+          var queued25c = queueImperialCandidates(GM,pT.imperial_candidates,_ptT25c);
+          if (queued25c) _dbg('[sc25c ImperialReview] pending:',queued25c);
           // 【sc25c·M2·修死功能】turn_memory → GM._aiMemory(sc1 的 12+ 回合压缩记忆层 ai.js:1770 读它·原先 sc25c 不写→该层饿死)。
           if (Array.isArray(pT.turn_memory) && pT.turn_memory.length) {
             if (!Array.isArray(GM._aiMemory)) GM._aiMemory = [];
@@ -2459,57 +2491,8 @@
               GM._turnAiResults.subcall25c.state_board = GM._stateBoard || null;
             } catch(_25cE) {}
 
-            // P13.4 imperialEdict 候选 auto_review（KokoroMemo review_policy.py 范式·纯规则·零 LLM）
-            if (Array.isArray(p25.imperial_candidates) && p25.imperial_candidates.length > 0) {
-              if (!Array.isArray(GM._imperialCandidates)) GM._imperialCandidates = [];
-              var _autoApprovedCnt = 0, _pendingCnt = 0, _rejectedCnt = 0;
-              p25.imperial_candidates.forEach(function(ic) {
-                if (!ic || !ic.content) return;
-                var imp = parseFloat(ic.importance);
-                var conf = parseFloat(ic.confidence);
-                if (isNaN(imp)) imp = 0.5;
-                if (isNaN(conf)) conf = 0.5;
-                imp = Math.max(0, Math.min(1, imp));
-                conf = Math.max(0, Math.min(1, conf));
-                // KokoroMemo review_policy 规则：
-                //   importance >= 0.8 && confidence >= 0.85 → auto-approve（自动入 imperialEdict 表）
-                //   importance < 0.3 → auto-reject（明显不重要·丢弃）
-                //   其余 → pending（玩家审批）
-                var verdict;
-                if (imp >= 0.8 && conf >= 0.85) verdict = 'auto-approve';
-                else if (imp < 0.3) verdict = 'auto-reject';
-                else verdict = 'pending';
-
-                if (verdict === 'auto-approve' && window.MemTables && MemTables.editorWrite) {
-                  // 直接走 editor 硬接口·绕过 readonly 限制
-                  MemTables.editorWrite('imperialEdict', 'insert', {
-                    values: {
-                      0: String(ic.priority || 5),
-                      1: String(ic.content),
-                      2: String(ic.condition || '永久生效'),
-                      3: String(_ptTurn25),
-                      4: '' // 非天机
-                    }
-                  });
-                  _autoApprovedCnt++;
-                } else if (verdict === 'pending') {
-                  GM._imperialCandidates.push({
-                    content: String(ic.content).slice(0, 80),
-                    priority: ic.priority || 5,
-                    condition: String(ic.condition || '永久生效').slice(0, 40),
-                    importance: imp,
-                    confidence: conf,
-                    proposedTurn: _ptTurn25,
-                    status: 'pending'
-                  });
-                  _pendingCnt++;
-                } else {
-                  _rejectedCnt++; // 静默丢弃
-                }
-              });
-              if (GM._imperialCandidates.length > 30) GM._imperialCandidates = GM._imperialCandidates.slice(-30);
-              _dbg('[ImperialReview] auto-approve:', _autoApprovedCnt, '·pending:', _pendingCnt, '·auto-reject:', _rejectedCnt);
-            }
+            var queued25 = queueImperialCandidates(GM,p25.imperial_candidates,_ptTurn25);
+            if (queued25) _dbg('[sc25 ImperialReview] pending:',queued25);
 
             // 2.1: 处理剧情线更新
             if (p25.plot_updates && Array.isArray(p25.plot_updates)) {

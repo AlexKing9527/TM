@@ -745,7 +745,10 @@
       (c.decisions || []).forEach(function (d) { if (d && d.label) parts.push(String(d.label)); });
       (c.transcript || []).forEach(function (t) { if (t && t.text && (t.speaker === player || /陛下|君上|朕|皇帝|主上|圣/.test(String(t.speaker || '')))) parts.push(String(t.text)); });
     });
-    (G.letters || []).forEach(function (l) { if (l && l.sentTurn === turn && l.content && (l.from === '玩家' || l.from === player)) parts.push(String(l.content)); });
+    var route = typeof global._ltPlayerRoute === 'function' && global._ltPlayerRoute(G);
+    (G.letters || []).forEach(function (l) {
+      if (l && l.sentTurn === turn && l.content && (route ? route.action(l) : !l.fromId && !l._npcInitiated && l.from === '玩家')) parts.push(String(l.content));
+    });
     return parts.join('\n');
   }
 
@@ -833,11 +836,18 @@
           if (r && r.k === k && ((G.turn || 0) - (r.turn || 0)) < 8) { dupe = true; break; }
         }
         if (dupe) return;
+        // 旧档可能没有短窗索引，且八回合后未结的同类风闻仍在御案上。
+        var title = '密探风闻 · ' + m.actor + ' 私下有所动作';
+        if (G.currentIssues.some(function(issue) {
+          if (!issue || issue.status !== 'pending' || !issue._spyReport) return false;
+          return issue._spyMoveKey === k || (!issue._spyMoveKey && issue.title === title &&
+            String(issue.description || '').indexOf('迹类「' + c + '」') >= 0);
+        })) return;
         seen.push({ k: k, turn: G.turn || 0 });
         if (seen.length > 24) seen.splice(0, seen.length - 24);
         G.currentIssues.push({
-          id: 'iss_spy_move_' + (G.turn || 0) + '_' + m.actor,
-          title: '密探风闻 · ' + m.actor + ' 私下有所动作',
+          id: 'iss_spy_move_' + (G.turn || 0) + '_' + m.actor + '_' + c, _spyMoveKey: k,
+          title: title,
           description: '密探风闻：' + m.actor + ' 近日行事多避耳目，迹类「' + c + '」，未得实据。若欲穷治，可下诏命有司查办其人。',
           category: '朝局', status: 'pending', raisedTurn: G.turn || 0, _info: true, _spyReport: true
         });

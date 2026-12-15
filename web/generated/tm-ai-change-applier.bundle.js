@@ -336,9 +336,16 @@
       }
       return (h >>> 0).toString(36);
     }
+    function transferKey(fa) {
+      var id = fa.transferId;
+      return typeof id === "string" || typeof id === "number" ? String(id).trim() : "";
+    }
     function identity(G, fa, index, namespace) {
       var sig = signature(fa), prefix = (namespace || "fa") + ":" + String(G.sid || "") + ":" + String(G.turn || 0) + ":";
       var stable = fa.id != null ? String(fa.id) : fa.operationId || fa.actionId ? JSON.stringify([fa.operationId || fa.actionId, fa.target, fa.kind, fa.resource || "money"]) : "";
+      if (!fa.recurring && transferKey(fa) && /^(guoku|neitang)$/.test(fa.target)) {
+        stable = JSON.stringify(["internal-transfer", transferKey(fa), fa.target, fa.kind, fa.resource || "money"]);
+      }
       return { id: stable || prefix + String(index) + ":" + hash(sig), resource: fa.resource || "money", signature: sig };
     }
     function findPosted(list, posting) {
@@ -351,6 +358,179 @@
         throw error;
       }
       return previous || null;
+    }
+    function planAdjustments(G, list) {
+      if (!Array.isArray(list) || !list.length) return [];
+      function _normTarget(t) {
+        var s = String(t == null ? "" : t).trim();
+        if (/^(太仓|太仓库|国库|户部库|外库|公帑|公库|guoku|taicang|taicangku)$/i.test(s)) return "guoku";
+        if (/^(内帑|内库|内承运库|私帑|帝室库|御库|neitang|neicang)$/i.test(s)) return "neitang";
+        if (/^(province|省|布政使司)\s*[:：]/i.test(s)) return "province:" + s.replace(/^(province|省|布政使司)\s*[:：]\s*/i, "");
+        if (s === "guoku" || s === "neitang" || /^province:/.test(s)) return s;
+        return "";
+      }
+      function _normKind(k) {
+        var s = String(k == null ? "" : k).trim();
+        if (/^(income|收入|进项|增收|入项)$/i.test(s)) return "income";
+        if (/^(expense|expenditure|支出|开支|耗费|拨支|出项)$/i.test(s)) return "expense";
+        return s === "income" || s === "expense" ? s : "";
+      }
+      function _norm(fa) {
+        if (!fa) return null;
+        var act = String(fa.action || fa.op || "add").toLowerCase();
+        if (act === "modify" || act === "set") act = "update";
+        if (act === "delete" || act === "disable" || act === "cancel") act = "stop";
+        if (act !== "add" && act !== "update" && act !== "stop" && act !== "remove") act = "add";
+        if (act !== "add") return null;
+        var res = fa.resource === "grain" || fa.resource === "cloth" ? fa.resource : "money";
+        if (res !== "money") return null;
+        var tgt = _normTarget(fa.target);
+        if (!tgt) return null;
+        var kind = _normKind(fa.kind);
+        if (!kind) return null;
+        var amt = Math.abs(parseFloat(fa.amount) || 0);
+        if (!(amt > 0)) return null;
+        return { fa, target: tgt, kind, amount: amt, label: String((fa.name || "") + " " + (fa.category || "") + " " + (fa.reason || "")) };
+      }
+      function _clean(s) {
+        return String(s || "").replace(/[\s　]+/g, "").replace(/[，。、；：·「」『』()（）\-—_./]/g, "");
+      }
+      function _sameSource(a, b) {
+        var x = _clean(a), y = _clean(b);
+        if (x.length < 2 || y.length < 2) return false;
+        if (x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
+        function _bg(s) {
+          var m = {};
+          for (var i2 = 0; i2 < s.length - 1; i2++) m[s.substr(i2, 2)] = 1;
+          return m;
+        }
+        var bx = _bg(x), by = _bg(y), inter = 0, uni = {};
+        Object.keys(bx).forEach(function(k) {
+          uni[k] = 1;
+          if (by[k]) inter++;
+        });
+        Object.keys(by).forEach(function(k) {
+          uni[k] = 1;
+        });
+        var u = Object.keys(uni).length;
+        return u > 0 && inter / u >= 0.5;
+      }
+      var transfers = transferPlan(G, list, _normTarget, _normKind);
+      var norms = list.map(_norm), paired = {};
+      for (var i = 0; i < norms.length; i++) {
+        var A = norms[i];
+        if (!A || paired[i]) continue;
+        for (var j = i + 1; j < norms.length; j++) {
+          var B = norms[j];
+          if (!B || paired[j]) continue;
+          if (A.kind === B.kind) continue;
+          if (A.target === B.target) continue;
+          var hi = Math.max(A.amount, B.amount), lo = Math.min(A.amount, B.amount);
+          if (hi - lo > Math.max(1, lo * 0.01)) continue;
+          if (!_sameSource(A.label, B.label)) continue;
+          var pid = "tpair_" + (G.turn || 0) + "_" + i + "_" + j;
+          A.fa._transferPairSuspect = true;
+          A.fa._transferPairId = pid;
+          A.fa._transferPairWith = B.target + "/" + B.kind;
+          B.fa._transferPairSuspect = true;
+          B.fa._transferPairId = pid;
+          B.fa._transferPairWith = A.target + "/" + A.kind;
+          paired[i] = true;
+          paired[j] = true;
+          break;
+        }
+      }
+      return transfers;
+    }
+    function alreadyDelegated(G, row) {
+      var path = row.target + "." + row.resource, delta = row.kind === "expense" ? -row.amount : row.amount;
+      var reason = String(row.fa.reason || "").trim(), dir = row.fa.directiveId || row.fa.directive_id;
+      function sameEffect(r) {
+        return r && r.path === path && Number.isFinite(r.old) && Number.isFinite(r.new) && Math.abs(r.new - r.old - delta) < 1e-7;
+      }
+      function sameReason(s) {
+        return reason && reason !== "agent 推演" && reason === String(s || "").trim();
+      }
+      if (!dir && Array.isArray(G._turnReport) && G._turnReport.some(function(r) {
+        return r && r._agent && r._op === "treasury" && r.turn === G.turn && sameEffect(r) && sameReason(r.reason);
+      })) return true;
+      return Array.isArray(G._playerDirectives) && G._playerDirectives.some(function(d) {
+        if (!d || d._undone || d.turn !== G.turn || !Array.isArray(d.operationReceipts)) return false;
+        return d.operationReceipts.some(function(r, i) {
+          var op = d.operations && d.operations[i];
+          return r && r.ok === true && !r.rolledBack && r.tool === "adjust_treasury" && r.result && r.result.verified === true && sameEffect(r.result) && (dir ? dir === d.id : sameReason(d.content) || sameReason(op && op.reason));
+        });
+      });
+    }
+    function transferPlan(G, list, normTarget, normKind) {
+      var plan = [], palace = "(?:内帑|内库|内承运库|帝室库|私帑|御库)", state = "(?:太仓库?|国库|户部库|外库|公帑|公库)";
+      var account = "(?:" + palace + "|" + state + ")";
+      var simple = new RegExp("^(?:自|从|由)?" + account + "(?:拨入|转入|调入|解入|划入|移入|拨给|拨付|协济|充入)" + account + "$");
+      var rows = list.map(function(fa, index) {
+        if (!fa || fa.recurring || fa._dupOfTransfer || /^(stop|remove|cancel|delete|disable)$/i.test(fa.action || fa.op || "")) return null;
+        var target = normTarget(fa.target), kind = normKind(fa.kind);
+        if (!kind || target !== "guoku" && target !== "neitang") return null;
+        if (/^(update|modify|set)$/i.test(fa.action || fa.op || "")) {
+          var items = G[target] && G[target][kind === "expense" ? "extraExpense" : "extraIncome"];
+          var key = String(fa.id || fa.name || fa.category || "").trim().toLowerCase();
+          if (key && Array.isArray(items) && items.some(function(it) {
+            return it && [it.id, it.name, it.category].some(function(x) {
+              return String(x || "").toLowerCase() === key;
+            });
+          })) return null;
+        }
+        var src = kind === "expense" ? target : target === "guoku" ? "neitang" : "guoku";
+        var dst = src === "neitang" ? "guoku" : "neitang";
+        var from = src === "neitang" ? palace : state, to = src === "neitang" ? state : palace;
+        var label = [fa.name, fa.category, fa.reason].filter(Boolean).join(" ");
+        var transfer = !!transferKey(fa) || new RegExp(from + "[^，。； ]{0,8}?(?:拨|转|调|划|解|协济|移|补入|充入)[^，。； ]{0,8}?" + to + "|" + to + "(?:收|接收|收取|收到|所得|获)" + from + "|" + (kind === "income" ? from + "(?:拨入|转入|调入|解入|划入|移入|拨来|协济)" : "(?:拨入|转入|调入|解入|划入|移入|拨给|拨付|协济)" + to)).test(label);
+        var other = kind === "income" ? fa.fromAccount : fa.toAccount;
+        if (other && normTarget(String(other).split(".")[0]) === (kind === "income" ? src : dst)) transfer = true;
+        var resource = fa.resource === "grain" || fa.resource === "cloth" ? fa.resource : "money";
+        var row = { fa, index, target, kind, resource, amount: Math.abs(parseFloat(fa.amount)), src, transfer };
+        if (alreadyDelegated(G, row)) plan[index] = { dedup: true };
+        return row;
+      });
+      rows.forEach(function(a) {
+        if (!a || !a.transfer || plan[a.index]) return;
+        var b = rows.find(function(r) {
+          if (!r || plan[r.index] || a.src !== r.src || a.kind === r.kind || a.amount !== r.amount || a.resource !== r.resource) return false;
+          var order = a.fa.edictId || a.fa.sourceEdictId, otherOrder = r.fa.edictId || r.fa.sourceEdictId;
+          if (order && otherOrder && order !== otherOrder) return false;
+          var key = transferKey(a.fa), otherKey = transferKey(r.fa);
+          if (key || otherKey) return key === otherKey;
+          if (a.fa.reason && r.fa.reason) return a.fa.reason === r.fa.reason;
+          if (a.fa.name && a.fa.name === r.fa.name) return true;
+          return r.transfer && (order && order === otherOrder || !a.fa.reason && !r.fa.reason && simple.test(a.fa.name) && simple.test(r.fa.name));
+        });
+        if (!b) {
+          plan[a.index] = { rejected: "两库互拨缺少等额同资源的对方收支" };
+          return;
+        }
+        var pair = a.kind === "expense" ? [a, b] : [b, a];
+        plan[Math.min(a.index, b.index)] = { pair };
+        plan[Math.max(a.index, b.index)] = { skip: true };
+      });
+      return plan;
+    }
+    function checkTransfer(G, pair) {
+      var seen = pair.map(function(r) {
+        var target = G[r.target], list = target && target[r.kind === "expense" ? "extraExpense" : "extraIncome"];
+        return findPosted(list, identity(G, Object.assign({}, r.fa, { target: r.target, kind: r.kind, resource: r.resource }), r.index));
+      });
+      if (seen[0] || seen[1]) {
+        var complete = seen.every(function(x, i) {
+          return x && x.applied === pair[i].amount && x.executionStatus === "completed";
+        });
+        return complete ? { replay: true } : { rejected: "两库互拨只有部分金额已入账，不能重复执行" };
+      }
+      var out = pair[0], src = G[out.target], dst = G[pair[1].target];
+      if (!src || !dst || !Number.isFinite(out.amount) || readStock(src, out.resource) < out.amount) return { rejected: "两库互拨账户缺失或付款方余额不足" };
+      if (out.resource === "money" && [src, dst].some(function(account) {
+        var flow = Math.max(num(account.monthlyIncome), num(account.monthlyExpense)) * 12;
+        return flow > 0 && out.amount > Math.max(flow * 3, 1e6);
+      })) return { rejected: "两库互拨超过账户年度流量上限，不能单方压额" };
+      return {};
     }
     function syncStatements(G) {
       var engine = global.FiscalEngine, S = global.FiscalStatement, budgets = {}, player = factionFor(G);
@@ -384,7 +564,64 @@
     }
     return { begin: function() {
       pending = [];
-    }, readStock, writeStock, regionResource, identity, findPosted, syncStatements };
+    }, readStock, writeStock, regionResource, identity, findPosted, planAdjustments, checkTransfer, syncStatements };
+  }
+
+  // web/modules/ai-change-applier/faction-roster.js
+  function factionBatch(roster) {
+    const occupied = /* @__PURE__ */ new Set(), names = /* @__PURE__ */ new Set(), retired = /* @__PURE__ */ new Set(), winners = /* @__PURE__ */ new Set();
+    function create(row) {
+      if (names.has(String(row.name).trim())) return "duplicate pending faction: " + row.name;
+      const plan = roster.create(row, occupied);
+      if (plan.error) return plan.error;
+      names.add(plan.name);
+      row.name = plan.name;
+      if (plan.leader) {
+        row.leader = plan.leader.name;
+        if (plan.leader.id != null) row.leaderId = plan.leader.id;
+      }
+      return "";
+    }
+    function dissolve(row) {
+      const plan = roster.dissolve(row);
+      if (plan.error) return plan.error;
+      if (retired.has(plan.target) || winners.has(plan.target) || retired.has(plan.winner) || names.has(plan.target.name)) {
+        return "同一批里重复亡国或已亡的一方又受让";
+      }
+      retired.add(plan.target);
+      Object.assign(row, { factionId: plan.target.id, name: plan.target.name });
+      if (plan.winner) {
+        winners.add(plan.winner);
+        row.conqueror = plan.winner.name;
+        if (plan.winner.id != null) row.conquerorId = plan.winner.id;
+      }
+      return "";
+    }
+    return { create, dissolve };
+  }
+  function splitFactionLeader(row, failed, copy, isPlainObject) {
+    const fields = copy(row.updates), leaders = [];
+    function take(obj, key) {
+      if (!Object.prototype.hasOwnProperty.call(obj, key)) return;
+      leaders.push(String(obj[key] == null ? "" : obj[key]).trim());
+      delete obj[key];
+    }
+    ["leader", "ruler", "newLeader", "leaderName", "leader_name"].forEach((key) => take(fields, key));
+    function mirrors(container, keys) {
+      if (!Object.prototype.hasOwnProperty.call(fields, container)) return;
+      const value = fields[container];
+      delete fields[container];
+      if (!isPlainObject(value)) {
+        failed.push({ faction_update: row.name, updateKey: container, reason: container + " must be a plain object" });
+        return;
+      }
+      const nested = copy(value);
+      keys.forEach((key) => take(nested, key));
+      if (Object.keys(nested).length) fields[container] = nested;
+    }
+    mirrors("leadership", ["ruler", "leader", "newLeader"]);
+    mirrors("leaderInfo", ["name"]);
+    return { fields, leaders };
   }
 
   // web/modules/ai-change-applier/travel-route.js
@@ -452,7 +689,41 @@
         window.TM && TM.errors && TM.errors.captureSilent && TM.errors.captureSilent(e, "travelTick] along route");
       }
     }
-    return { advance: _advanceTravelAlongRoute };
+    function seatedTrip(G, ch, post) {
+      if (!post) return "";
+      var issued = Array.isArray(G._edictTracker) && G._edictTracker.find(function(t) {
+        var a2 = t && t._offTreeAppoint && t._appointmentAction;
+        return a2 && t.turn === ch._travelStartTurn && (a2.characterId ? String(a2.characterId) === String(ch.id) : a2.character === ch.name) && a2.dept + "/" + a2.position === post;
+      });
+      if (!issued && ch._travelSeatedPost !== post) return "";
+      var state = global.TM && global.TM.OfficeHolderState;
+      var a = issued && issued._appointmentAction;
+      var held = state && state.assignments(G, ch).some(function(s) {
+        return !s.delegated && s.dept + "/" + s.pos.name === post && (!a || !a.positionId || String(a.positionId) === s.positionId) && (!a || !a.departmentId || String(a.departmentId) === String(s.node.id)) && s.pos.enabled !== false && s.pos.status !== "abolished" && (s.pos.expiresTurn == null || G.turn < s.pos.expiresTurn) && (s.holder.expiresTurn == null || G.turn < s.holder.expiresTurn);
+      });
+      return held ? "held" : "vacated";
+    }
+    function clear(ch) {
+      var keys = [
+        "_travelTo",
+        "_travelFrom",
+        "_travelStartTurn",
+        "_travelRemainingDays",
+        "_travelArrival",
+        "_travelReason",
+        "_travelAssignPost",
+        "_travelSeatedPost",
+        "_travelAssignConcurrent",
+        "_travelElapsedDays",
+        "_travelExpectedDays",
+        "_travelLeg"
+      ];
+      keys.forEach(function(k) {
+        delete ch[k];
+      });
+      return keys;
+    }
+    return { advance: _advanceTravelAlongRoute, seatedTrip, clear };
   }
 
   // web/modules/ai-change-applier/core.js
@@ -460,9 +731,10 @@
     if (!deps || !deps.global) throw new Error("[AIChangeApplier] core dependencies missing");
     var global = deps.global;
     var _FiscalPosting = createFiscalPosting(global);
-    var _advanceTravelAlongRoute = createTravelRoute(global, function(G, ch) {
+    var _travelRoute = createTravelRoute(global, function(G, ch) {
       _syncCharacterLocationMirrors(G, ch, { location: ch.location, regionId: ch.regionId, mapRegionId: ch.mapRegionId }, []);
-    }).advance;
+    });
+    var _advanceTravelAlongRoute = _travelRoute.advance;
     var _modules = { validators: null, reconcile: null };
     "use strict";
     var _PathUtils = deps.pathUtils;
@@ -1121,6 +1393,7 @@
       ch.concurrentTitle = "";
       if (!(ch._localTravelRef && ch._localTravelRef.planId)) {
         delete ch._travelAssignPost;
+        delete ch._travelSeatedPost;
         delete ch._travelTo;
         delete ch._travelRemainingDays;
       }
@@ -1428,7 +1701,20 @@
     function _runConsistencyValidator(applied, aiOutput, name, fn) {
       return _modules.reconcile._runConsistencyValidator.apply(this, arguments);
     }
-    function _applyAITurnChangesUnsafe(aiOutput) {
+    function _recordProjectFields(G, existing, pu) {
+      Object.keys(pu).forEach(function(k) {
+        if (/^_/.test(k)) return;
+        existing[k] = pu[k];
+      });
+      existing._lastUpdated = G.turn || 0;
+    }
+    function advanceExistingProject(project, progress) {
+      var G = global.GM;
+      if (!G || !Array.isArray(G.activeProjects) || !project || G.activeProjects.indexOf(project) < 0 || project.status !== "active" || !Number.isInteger(progress) || !Number.isInteger(project.progress) || progress <= project.progress || progress >= 100 || project._lastUpdated === G.turn) return false;
+      _recordProjectFields(G, project, { progress });
+      return true;
+    }
+    function _applyAITurnChangesUnsafe(aiOutput, submittedBattle) {
       var G = global.GM;
       if (!G) return { ok: false };
       if (!aiOutput || typeof aiOutput !== "object") return { ok: false };
@@ -1484,8 +1770,13 @@
           applied.failed.push({ taxReform: tr, reason: e && e.message || "exception" });
         }
       });
+      var militaryOpts = { failed: applied.failed, applied, lossBattles: [aiOutput.battleResult || submittedBattle] };
+      function battleCheckedPaths(field) {
+        var rows = aiOutput[field];
+        return _Army && _Army.prepareBattlePaths ? _Army.prepareBattlePaths(G, rows, field, militaryOpts) : rows;
+      }
       if (typeof _applyDeclaredPathChanges === "function") {
-        applied.changes += _applyDeclaredPathChanges(G, aiOutput.changes, G._turnReport, applied.failed);
+        applied.changes += _applyDeclaredPathChanges(G, battleCheckedPaths("changes"), G._turnReport, applied.failed, militaryOpts);
       } else if (Array.isArray(aiOutput.changes) && aiOutput.changes.length) {
         applied.failed.push({ field: "changes", reason: "path dispatcher unavailable" });
       }
@@ -1495,7 +1786,7 @@
         var newFac = a.newFaction || a.toFaction || a.to_faction || a.faction || a.to || a.newAllegiance;
         if (!charRef || !newFac) return;
         var _wgAl = _modules.validators;
-        var r = _wgAl && _wgAl._gateAllegianceSource && _wgAl._gateAllegianceSource(G, aiOutput, charRef, newFac, a.reason || a.cause || "", applied) ? { ok: false, reason: "no-source-faction(write-gate)" } : applyAllegianceChange(G, charRef, newFac, { reason: a.reason || a.cause || "", type: a.type || a.kind || a.mode || "" });
+        var r = aiOutput._refereeAllegiance !== true && _wgAl && _wgAl._gateAllegianceSource && _wgAl._gateAllegianceSource(G, aiOutput, charRef, newFac, a.reason || a.cause || "", applied) ? { ok: false, reason: "no-source-faction(write-gate)" } : applyAllegianceChange(G, charRef, newFac, { reason: a.reason || a.cause || "", type: a.type || a.kind || a.mode || "" });
         if (r.ok) {
           applied.changes++;
         } else applied.failed.push({ field: "allegiance_changes", text: charRef + " → " + newFac, reason: r.reason });
@@ -1748,10 +2039,15 @@
       if (aiPolicyActionCount > 0) applied.semantic.ai_policy_actions = aiPolicyActionCount;
       var militaryChangeCount = 0;
       if (Array.isArray(aiOutput.military_changes)) {
-        militaryChangeCount += _applyAIArmyChangeList(aiOutput.military_changes, "military_changes", { failed: applied.failed });
+        militaryChangeCount += _applyAIArmyChangeList(aiOutput.military_changes, "military_changes", militaryOpts);
       }
       if (Array.isArray(aiOutput.army_changes)) {
-        militaryChangeCount += _applyAIArmyChangeList(aiOutput.army_changes, "army_changes", { failed: applied.failed });
+        var armyActor = aiOutput._armyActor && typeof aiOutput._armyActor === "object" ? aiOutput._armyActor : null;
+        militaryChangeCount += _applyAIArmyChangeList(
+          aiOutput.army_changes,
+          "army_changes",
+          armyActor ? Object.assign({}, militaryOpts, { actorId: armyActor.actorId, factionId: armyActor.factionId }) : militaryOpts
+        );
       }
       if (militaryChangeCount > 0) applied.semantic.military_changes = militaryChangeCount;
       var procureCount = 0;
@@ -1847,6 +2143,7 @@
           ch._travelStartTurn = G.turn || 0;
           ch._travelRemainingDays = days;
           ch._travelReason = cu.travelTo.reason || "";
+          delete ch._travelSeatedPost;
           ch._travelAssignPost = cu.travelTo.assignPost || "";
           _syncCharacterLocationMirrors(G, ch, _travelMirrorFields(ch), []);
           charUpdCount++;
@@ -1908,6 +2205,7 @@
           ch._travelStartTurn = G.turn || 0;
           ch._travelRemainingDays = days;
           ch._travelReason = (oa.reason || "") + "·赴任";
+          delete ch._travelSeatedPost;
           ch._travelAssignPost = (oa.dept ? oa.dept + "/" : "") + (oa.post || "");
           ch._travelAssignConcurrent = !!isConcurrentOffice;
           _syncCharacterLocationMirrors(G, ch, _travelMirrorFields(ch), []);
@@ -2059,89 +2357,8 @@
       }
       var fiscalCount = 0;
       var _transferPairSeen = {};
-      (function _flagFiscalTransferPairs() {
-        var list = aiOutput.fiscal_adjustments;
-        if (!Array.isArray(list) || list.length < 2) return;
-        function _normTarget(t) {
-          var s = String(t == null ? "" : t).trim();
-          if (/^(太仓|太仓库|国库|户部库|外库|公帑|公库|guoku|taicang|taicangku)$/i.test(s)) return "guoku";
-          if (/^(内帑|内库|内承运库|私帑|帝室库|御库|neitang|neicang)$/i.test(s)) return "neitang";
-          if (/^(province|省|布政使司)\s*[:：]/i.test(s)) return "province:" + s.replace(/^(province|省|布政使司)\s*[:：]\s*/i, "");
-          if (s === "guoku" || s === "neitang" || /^province:/.test(s)) return s;
-          return "";
-        }
-        function _normKind(k) {
-          var s = String(k == null ? "" : k).trim();
-          if (/^(income|收入|进项|增收|入项)$/i.test(s)) return "income";
-          if (/^(expense|expenditure|支出|开支|耗费|拨支|出项)$/i.test(s)) return "expense";
-          return s === "income" || s === "expense" ? s : "";
-        }
-        function _norm(fa) {
-          if (!fa) return null;
-          var act = String(fa.action || fa.op || "add").toLowerCase();
-          if (act === "modify" || act === "set") act = "update";
-          if (act === "delete" || act === "disable" || act === "cancel") act = "stop";
-          if (act !== "add" && act !== "update" && act !== "stop" && act !== "remove") act = "add";
-          if (act !== "add") return null;
-          var res = fa.resource === "grain" || fa.resource === "cloth" ? fa.resource : "money";
-          if (res !== "money") return null;
-          var tgt = _normTarget(fa.target);
-          if (!tgt) return null;
-          var kind = _normKind(fa.kind);
-          if (!kind) return null;
-          var amt = Math.abs(parseFloat(fa.amount) || 0);
-          if (!(amt > 0)) return null;
-          return { fa, target: tgt, kind, amount: amt, label: String((fa.name || "") + " " + (fa.category || "") + " " + (fa.reason || "")) };
-        }
-        function _clean(s) {
-          return String(s || "").replace(/[\s　]+/g, "").replace(/[，。、；：·「」『』()（）\-—_./]/g, "");
-        }
-        function _sameSource(a, b) {
-          var x = _clean(a), y = _clean(b);
-          if (x.length < 2 || y.length < 2) return false;
-          if (x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return true;
-          function _bg(s) {
-            var m = {};
-            for (var i2 = 0; i2 < s.length - 1; i2++) m[s.substr(i2, 2)] = 1;
-            return m;
-          }
-          var bx = _bg(x), by = _bg(y), inter = 0, uni = {};
-          Object.keys(bx).forEach(function(k) {
-            uni[k] = 1;
-            if (by[k]) inter++;
-          });
-          Object.keys(by).forEach(function(k) {
-            uni[k] = 1;
-          });
-          var u = Object.keys(uni).length;
-          return u > 0 && inter / u >= 0.5;
-        }
-        var norms = list.map(_norm), paired = {};
-        for (var i = 0; i < norms.length; i++) {
-          var A = norms[i];
-          if (!A || paired[i]) continue;
-          for (var j = i + 1; j < norms.length; j++) {
-            var B = norms[j];
-            if (!B || paired[j]) continue;
-            if (A.kind === B.kind) continue;
-            if (A.target === B.target) continue;
-            var hi = Math.max(A.amount, B.amount), lo = Math.min(A.amount, B.amount);
-            if (hi - lo > Math.max(1, lo * 0.01)) continue;
-            if (!_sameSource(A.label, B.label)) continue;
-            var pid = "tpair_" + (G.turn || 0) + "_" + i + "_" + j;
-            A.fa._transferPairSuspect = true;
-            A.fa._transferPairId = pid;
-            A.fa._transferPairWith = B.target + "/" + B.kind;
-            B.fa._transferPairSuspect = true;
-            B.fa._transferPairId = pid;
-            B.fa._transferPairWith = A.target + "/" + A.kind;
-            paired[i] = true;
-            paired[j] = true;
-            break;
-          }
-        }
-      })();
-      _eachAIRow(aiOutput, "fiscal_adjustments", aiOutput.fiscal_adjustments, applied, function(fa, fiscalIndex) {
+      var _internalTransfers = _FiscalPosting.planAdjustments(G, aiOutput.fiscal_adjustments);
+      function _postFiscalRow(fa, fiscalIndex, internal) {
         if (!fa) return;
         if (fa._dupOfTransfer) {
           G._turnReport.push({ type: "fiscal_adj_dedup", target: fa.target, kind: fa.kind, resource: fa.resource || "money", name: fa.name || "", requested: Math.abs(parseFloat(fa.amount) || 0), dupOf: fa._dupOfTransfer, reason: "与同批央地调拨同一笔，按调拨落", turn: G.turn || 0 });
@@ -2288,7 +2505,7 @@
             applied.semantic.fiscal_adjustments_replayed = (applied.semantic.fiscal_adjustments_replayed || 0) + 1;
             return;
           }
-          amount = _applyTaxAuthorityGate(G, fa, amount);
+          if (!internal) amount = _applyTaxAuthorityGate(G, fa, amount);
           entry.amount = amount;
           target[containerKey].push(entry);
           fiscalCount++;
@@ -2366,7 +2583,40 @@
             }
           }
         }
+      }
+      var _transferFault = null;
+      _eachAIRow(aiOutput, "fiscal_adjustments", aiOutput.fiscal_adjustments, applied, function(fa, fiscalIndex) {
+        if (_transferFault) return;
+        var plan = _internalTransfers[fiscalIndex];
+        if (!plan) return _postFiscalRow(fa, fiscalIndex, false);
+        if (plan.skip) return;
+        if (plan.dedup) {
+          applied.semantic.fiscal_adjustments_deduped = (applied.semantic.fiscal_adjustments_deduped || 0) + 1;
+          G._turnReport.push({ type: "fiscal_adj_dedup", target: fa.target, kind: fa.kind, name: fa.name, requested: fa.amount, reason: "本回合已有相同的国库或内帑实付凭据", turn: G.turn });
+          return;
+        }
+        var check = plan.pair ? _FiscalPosting.checkTransfer(G, plan.pair) : plan;
+        if (check.replay) {
+          applied.semantic.fiscal_adjustments_replayed = (applied.semantic.fiscal_adjustments_replayed || 0) + 2;
+          return;
+        }
+        if (check.rejected) {
+          applied.failed.push({ field: "fiscal_adjustments", index: fiscalIndex, item: fa, code: "internal-transfer-rejected", reason: check.rejected });
+          G._turnReport.push({ type: "fiscal_adj_rejected", executionStatus: "rejected_internal_transfer", target: fa.target, kind: fa.kind, amount: 0, requested: fa.amount, name: fa.name, reason: check.rejected, turn: G.turn });
+          return;
+        }
+        try {
+          plan.pair.forEach(function(r) {
+            var before = _readFiscalStock(G[r.target], r.resource);
+            _postFiscalRow(r.fa, r.index, true);
+            var delta = _readFiscalStock(G[r.target], r.resource) - before;
+            if (Math.abs(delta - (r.kind === "expense" ? -r.amount : r.amount)) > 1e-7) throw Error("两库互拨的实付金额与申请不符");
+          });
+        } catch (error) {
+          _transferFault = error || Error("两库互拨记账失败");
+        }
       });
+      if (_transferFault) throw _transferFault;
       if (fiscalCount > 0) applied.semantic.fiscal_adjustments = fiscalCount;
       var environmentActionCount = _applyAIStructuredPolicyActions(aiOutput, applied, ["environment_actions"]);
       if (environmentActionCount > 0) applied.semantic.ai_policy_actions = (applied.semantic.ai_policy_actions || 0) + environmentActionCount;
@@ -2379,37 +2629,12 @@
           return;
         }
         if (fu.updates && typeof _isPlainObject === "function" && _isPlainObject(fu.updates)) {
-          let takeLeader = function(obj, key) {
-            if (obj && Object.prototype.hasOwnProperty.call(obj, key)) leaderCandidates.push(String(obj[key] == null ? "" : obj[key]).trim());
-            if (obj) delete obj[key];
-          };
-          var cleanUpdates = _safeOwnCopy(fu.updates);
-          var leaderCandidates = [];
-          takeLeader(cleanUpdates, "leader");
-          takeLeader(cleanUpdates, "ruler");
-          takeLeader(cleanUpdates, "newLeader");
-          takeLeader(cleanUpdates, "leaderName");
-          takeLeader(cleanUpdates, "leader_name");
-          if (Object.prototype.hasOwnProperty.call(cleanUpdates, "leadership")) {
-            var leadershipUpdate = cleanUpdates.leadership;
-            delete cleanUpdates.leadership;
-            if (typeof _isPlainObject === "function" && _isPlainObject(leadershipUpdate)) {
-              leadershipUpdate = _safeOwnCopy(leadershipUpdate);
-              takeLeader(leadershipUpdate, "ruler");
-              takeLeader(leadershipUpdate, "leader");
-              takeLeader(leadershipUpdate, "newLeader");
-              if (Object.keys(leadershipUpdate).length) cleanUpdates.leadership = leadershipUpdate;
-            } else applied.failed.push({ faction_update: fu.name, updateKey: "leadership", reason: "leadership must be a plain object" });
+          if (_PathUtils.managedFactionWrite("facs.0", fu.updates, "semantic")) {
+            applied.failed.push({ faction_update: fu.name, reason: "势力身份与外交事实须走专用命令" });
+            return;
           }
-          if (Object.prototype.hasOwnProperty.call(cleanUpdates, "leaderInfo")) {
-            var leaderInfoUpdate = cleanUpdates.leaderInfo;
-            delete cleanUpdates.leaderInfo;
-            if (typeof _isPlainObject === "function" && _isPlainObject(leaderInfoUpdate)) {
-              leaderInfoUpdate = _safeOwnCopy(leaderInfoUpdate);
-              takeLeader(leaderInfoUpdate, "name");
-              if (Object.keys(leaderInfoUpdate).length) cleanUpdates.leaderInfo = leaderInfoUpdate;
-            } else applied.failed.push({ faction_update: fu.name, updateKey: "leaderInfo", reason: "leaderInfo must be a plain object" });
-          }
+          var split = splitFactionLeader(fu, applied.failed, _safeOwnCopy, _isPlainObject);
+          var cleanUpdates = split.fields, leaderCandidates = split.leaders;
           if (leaderCandidates.length) {
             var uniqueLeaders = leaderCandidates.filter(function(v, i, arr) {
               return arr.indexOf(v) === i;
@@ -2434,6 +2659,7 @@
       if (facCount > 0) applied.semantic.faction_updates = facCount;
       var factionFieldFallbackCount = _applyNarrativeFactionFieldFallback(G, aiOutput);
       if (factionFieldFallbackCount > 0) applied.semantic.faction_field_fallback = factionFieldFallbackCount;
+      _applyFlagged(aiOutput, applied, _eachAIRow);
       var partyCount = 0;
       _eachAIRow(aiOutput, "party_updates", aiOutput.party_updates, applied, function(pu) {
         if (!pu || !pu.name) return;
@@ -2488,11 +2714,7 @@
             if (typeof global.addEB === "function") global.addEB("工程", existing.name + "·进度倒退被拒（旧 " + existing.progress + "%→新 " + pu.progress + "%·缺 progressReason）");
             delete pu.progress;
           }
-          Object.keys(pu).forEach(function(k) {
-            if (/^_/.test(k)) return;
-            existing[k] = pu[k];
-          });
-          existing._lastUpdated = G.turn || 0;
+          _recordProjectFields(G, existing, pu);
         } else {
           G.activeProjects.push(Object.assign({
             id: "proj_" + (G.turn || 0) + "_" + Math.random().toString(36).slice(2, 6),
@@ -2506,7 +2728,7 @@
       });
       if (projectCount > 0) applied.semantic.project_updates = projectCount;
       var anyPathCount = 0;
-      _eachAIRow(aiOutput, "anyPathChanges", aiOutput.anyPathChanges, applied, function(apc) {
+      _eachAIRow(aiOutput, "anyPathChanges", battleCheckedPaths("anyPathChanges"), applied, function(apc) {
         if (!apc || !apc.path) return;
         if (_isPathBlocked(apc.path)) {
           applied.failed.push({ anyPath: apc.path, reason: "blocked" });
@@ -2516,7 +2738,7 @@
         var anyOp = apc.op == null || apc.op === "" ? "set" : String(apc.op).toLowerCase();
         if (anyOp === "push") {
           if (!Object.prototype.hasOwnProperty.call(apc, "value")) result = { ok: false, reason: "push requires value" };
-          else result = _applyPathPush(G, apc.path, apc.value);
+          else result = _applyPathPush(G, apc.path, apc.value, apc, militaryOpts);
         } else if (anyOp === "delta") {
           var anyDelta = Object.prototype.hasOwnProperty.call(apc, "delta") ? apc.delta : apc.value;
           if (typeof anyDelta !== "number" || !isFinite(anyDelta)) result = { ok: false, reason: "delta must be a finite number" };
@@ -2762,6 +2984,9 @@
     }
     function _applyBattleResult(G, aiOutput, applied) {
       return _modules.reconcile._applyBattleResult.apply(this, arguments);
+    }
+    function _applyFlagged(aiOutput, applied, eachRow) {
+      return _modules.reconcile._applyFlagged.apply(this, arguments);
     }
     function _applyFiscalDeficitPenalties(G) {
       return _modules.reconcile._applyFiscalDeficitPenalties.apply(this, arguments);
@@ -3347,7 +3572,9 @@
         window.TM && TM.errors && TM.errors.captureSilent && TM.errors.captureSilent(_bindE, "travelTick] arrival binding");
       }
       _syncCharacterLocationMirrors(G, ch, { location: landing, regionId: ch.regionId, mapRegionId: ch.mapRegionId }, []);
-      if (assignPost) {
+      var seatedTrip = _travelRoute.seatedTrip(G, ch, assignPost);
+      if (seatedTrip === "vacated") assignPost = "";
+      if (assignPost && !seatedTrip) {
         var dept = "", post = assignPost;
         if (assignPost.indexOf("/") >= 0) {
           var parts = assignPost.split("/");
@@ -3399,33 +3626,12 @@
       if (typeof global.toast === "function") {
         global.toast(ch.name + " 抵达 " + toLoc + (assignPost ? "·就任" + assignPost.replace("/", " ") : ""), "info");
       }
-      delete ch._travelTo;
-      delete ch._travelFrom;
-      delete ch._travelStartTurn;
-      delete ch._travelRemainingDays;
-      delete ch._travelArrival;
-      delete ch._travelReason;
-      delete ch._travelAssignPost;
-      delete ch._travelAssignConcurrent;
-      delete ch._travelElapsedDays;
-      delete ch._travelExpectedDays;
-      delete ch._travelLeg;
-      _syncCharacterLocationMirrors(G, ch, { location: landing }, [
-        "_travelTo",
-        "_travelFrom",
-        "_travelStartTurn",
-        "_travelRemainingDays",
-        "_travelArrival",
-        "_travelReason",
-        "_travelAssignPost",
-        "_travelAssignConcurrent",
-        "_travelElapsedDays",
-        "_travelExpectedDays"
-      ]);
+      _syncCharacterLocationMirrors(G, ch, { location: landing }, _travelRoute.clear(ch));
       if (!Array.isArray(G._turnReport)) G._turnReport = [];
       G._turnReport.push({ type: "travel_arrived", char: ch.name, to: toLoc, assignPost, turn: G.turn || 0 });
     }
     var facade = {
+      advanceExistingProject,
       applyAITurnChanges,
       applyAIArmyChange,
       onAppointment,
@@ -5648,6 +5854,149 @@
       }
       return appliedChars.length;
     }
+    var FLAGGED = [
+      { flag: "_landFactionSuccession", field: "faction_succession", land: "landFactionSuccession", what: "faction succession" },
+      // 继承
+      // 立国：行上的 factionId、color 是写口定下的新势力编号、颜色（不掷骰，续办重办出同一个）
+      {
+        flag: "_landFactionCreate",
+        field: "faction_create",
+        land: "landFactionCreate",
+        what: "faction create",
+        made: function(row) {
+          return { id: row.factionId, color: row.color };
+        }
+      },
+      { flag: "_landFactionDissolve", field: "faction_dissolve", land: "landFactionDissolve", what: "faction dissolve" },
+      // 灭亡
+      // 消长：裁判的写口不经这里亡国（落法见 noFall），亡国只经灭亡
+      {
+        flag: "_landFactionChanges",
+        field: "faction_changes",
+        land: "landFactionChanges",
+        what: "faction changes",
+        made: function(row, batch) {
+          return { noFall: true, batch };
+        }
+      },
+      // 两向各自起算；对玩家关系不再另落一次。
+      { flag: "_landFactionRelationShift", field: "faction_relation_shift", land: "landFactionRelationShift", what: "faction relation shift" },
+      // 和战·宣战、讲和：战事那本（GM.activeWars），连同停战期、两方之间的约。回写里没有这两段（过回合照 faction_events 的字眼转），
+      // 落法是新写的；这两个字段只有裁判的写口给
+      { flag: "_landFactionWarDeclare", field: "faction_war_declare", land: "landFactionWarDeclare", what: "faction war declare" },
+      { flag: "_landFactionWarPeace", field: "faction_war_peace", land: "landFactionWarPeace", what: "faction war peace" },
+      // 和战·立约、毁约：盟约那本（GM.treaties）。同宣战、讲和，落法新写，这两个字段只有裁判的写口给
+      { flag: "_landFactionPactMake", field: "faction_pact_make", land: "landFactionPactMake", what: "faction pact make" },
+      { flag: "_landFactionPactBreak", field: "faction_pact_break", land: "landFactionPactBreak", what: "faction pact break" },
+      // 和战·称臣、脱离、改贡：封臣那本（tm-feudal.js，宗主只记 liege 一处）。回写里那段抽成了 landFactionVassal，过回合的回写照旧逐条调它
+      { flag: "_landFactionVassal", field: "vassal_changes", land: "landFactionVassal", what: "vassal changes" },
+      // 人物·心性、立场（推2b-3 人物一、二）：回写里 char_updates 扁平那几个键（忠诚、野心、压力、八才、正统、立场……）那段抽成了 landCharUpdate，过回合的回写
+      //   照旧逐条调它（缘由写进记忆那句留在回写里）。上面 core.js 本有一段 char_updates（落 updates、careerEvent、travelTo），各批都走；
+      //   设了这个开关，扁平那几个键也在这一次原子写里落。写口认过的人照编号认（没编号的照全名），不照名字模糊找；立场不过来源闸（referee）
+      {
+        flag: "_landCharUpdates",
+        field: "char_updates",
+        land: "landCharUpdate",
+        what: "char updates",
+        made: function(row, batch) {
+          return { referee: true, batch };
+        }
+      },
+      // 人物·爵位（推2b-3 人物五）：回写里 title_changes 那段（封、晋、夺、袭）抽成了 landTitleChange，过回合的回写照旧逐条调它。
+      //   写口认过的人照编号认；晋爵只摘写明的那个旧爵（不照等第把同级以下的一并摘了）；玩家扮的那位忠诚不动，同 char_updates
+      {
+        flag: "_landTitleChanges",
+        field: "title_changes",
+        land: "landTitleChange",
+        what: "title changes",
+        made: function() {
+          return { referee: true };
+        }
+      },
+      // 人物·功名、功过（推2b-3 人物六）：回写里 gongming_grants（授出身、加衔）、merit_changes（记功、记过）两段抽成了 landGongmingGrant、
+      //   landMeritChange，过回合的回写照旧逐条调。写口认过的人照编号认；玩家扮的那位照落（出身是别人授的、功过是别人评的，过回合照旧不改他）；
+      //   授出身留着原有的荣衔（过回合照旧整份换掉）
+      {
+        flag: "_landGongmingGrants",
+        field: "gongming_grants",
+        land: "landGongmingGrant",
+        what: "gongming grants",
+        made: function() {
+          return { referee: true };
+        }
+      },
+      {
+        flag: "_landMeritChanges",
+        field: "merit_changes",
+        land: "landMeritChange",
+        what: "merit changes",
+        made: function() {
+          return { referee: true };
+        }
+      },
+      // 人物·目标（推2b-3 人物七）：回写里 goal_updates 那段抽成了 landGoalUpdate，过回合的回写照旧逐条调。写口这条路另走一段：照编号认人；
+      //   玩家扮的那位不落（目标是他自己定的）；只记一句目标的旧档先记成一个目标再落，不抹；满三个的不立（不截）；成了不记记忆（3.19）
+      {
+        flag: "_landGoalUpdates",
+        field: "goal_updates",
+        land: "landGoalUpdate",
+        what: "goal updates",
+        made: function() {
+          return { referee: true };
+        }
+      },
+      // 人物·俘还（推2b-3 人物八）：回写里 captive_release 那段抽成了 landCaptiveRelease，过回合的回写照旧逐条调（落账只走放还那本
+      //   TM.CaptiveCourt.release）。写口这条路另走一段：照编号认人；赎还只落玩家那一方被俘的人、执者要认得出；别方的人要写去处；不记记忆（3.19）
+      {
+        flag: "_landCaptiveReleases",
+        field: "captive_release",
+        land: "landCaptiveRelease",
+        what: "captive releases",
+        made: function() {
+          return { referee: true };
+        }
+      },
+      // 物品·易手（推2b-3 人物九，写口 item）：回写里 item_changes 那段抽成了 landItemChange，过回合的回写照旧逐条调。写口这条路另走一段：
+      //   物品照编号认，落到人手里的照编号认人；玩家已得跟着持有者走（落到玩家所扮的人手里是已得），不各改各的
+      {
+        flag: "_landItemChanges",
+        field: "item_changes",
+        land: "landItemChange",
+        what: "item changes",
+        made: function() {
+          return { referee: true };
+        }
+      }
+    ];
+    function _applyFlagged(aiOutput, applied, eachRow) {
+      if (!aiOutput) return 0;
+      var api = global.TM && global.TM.Endturn && global.TM.Endturn.AI && global.TM.Endturn.AI.apply, total = 0;
+      FLAGGED.forEach(function(k) {
+        if (aiOutput[k.flag] !== true) return;
+        var land = api && api[k.land], count = 0;
+        eachRow(aiOutput, k.field, aiOutput[k.field], applied, function(row) {
+          var miss = {};
+          miss[k.field] = row;
+          if (typeof land !== "function") {
+            miss.reason = k.what + " pipeline unavailable";
+            applied.failed.push(miss);
+            return;
+          }
+          var got = land(row, k.made ? k.made(row || {}, aiOutput) : void 0);
+          if (got === true) count++;
+          else {
+            miss.reason = k.what + " did not apply" + (typeof got === "string" && got && got !== k.what + " did not apply" ? ": " + got : "");
+            applied.failed.push(miss);
+          }
+        });
+        if (count > 0) {
+          applied.semantic = applied.semantic || {};
+          applied.semantic[k.field] = count;
+        }
+        total += count;
+      });
+      return total;
+    }
     function _processDeathEpitaphs(G, aiOutput) {
       if (!G || !Array.isArray(G.chars)) return;
       if (!G._epitaphs) G._epitaphs = [];
@@ -6472,14 +6821,15 @@
         }
         return true;
       });
+      var rosterBatch = factionBatch(global.TM.AIChange.Narrative.factionRoster);
       keepArray("faction_create", "faction_create", function(fc) {
         if (!fc || !fc.name) return _tmGateReason("faction_create", "missing name", fc);
         var fcRes = _tmResolveFaction(G, fc.name);
         if (fcRes && fcRes.active) return _tmGateReason("faction_create", "duplicate active faction: " + fc.name, fc);
         if (fcRes && !fcRes.active) _tmPushAIWeakHint("faction_create", "faction name seems known outside active roster: " + fc.name, fc, fcRes);
         if (!(fc.reason || fc.triggerEvent || fc.origin || fc.parentFaction)) return _tmGateReason("faction_create", "missing reason/trigger: " + fc.name, fc);
-        if (!canonicalLeaderFields(fc, ["leader", "head", "newLeader", "new_leader", "leaderName", "leader_name", "ruler"], "leader", "faction_create").ok) return false;
-        return true;
+        var error = rosterBatch.create(fc);
+        return error ? _tmGateReason("faction_create", error, fc) : true;
       });
       keepArray("party_create", "party_create", function(pc) {
         if (!pc || !pc.name) return _tmGateReason("party_create", "missing name", pc);
@@ -6551,20 +6901,8 @@
         return true;
       });
       keepArray("faction_dissolve", "faction_dissolve", function(fd) {
-        if (!fd || !fd.name) return _tmGateReason("faction_dissolve", "missing name", fd);
-        if (_tmReferencesPendingFaction(aiOutput, fd.factionId || fd.id || fd.name)) return _tmGateReason("faction_dissolve", "faction dissolve executes before faction_create; contradictory same-batch lifecycle", fd, "batch-dependency-order-unsupported");
-        var facRes = _tmResolveFaction(G, fd.name);
-        if (!facRes) return _tmWeakEntityHint("faction_dissolve", "faction seems not in current known lists: " + fd.name, fd, facRes);
-        var fac = facRes.entity;
-        if (!facRes.active) _tmPushAIWeakHint("faction_dissolve", "faction seems known but not active: " + fd.name, fd, facRes);
-        if (fac.isPlayer) return _tmGateReason("faction_dissolve", "player faction cannot dissolve: " + fd.name, fd);
-        if (!(fd.cause || fd.reason)) return _tmGateReason("faction_dissolve", "missing cause/reason: " + fd.name, fd);
-        if ((fd.cause === "conquered" || fd.cause === "absorbed") && fd.conqueror) {
-          var conquerorRes = _tmResolveFaction(G, fd.conqueror);
-          if (!conquerorRes) return _tmWeakEntityHint("faction_dissolve", "conqueror seems not in current known lists: " + fd.conqueror, fd, conquerorRes);
-          if (!conquerorRes.active) _tmPushAIWeakHint("faction_dissolve", "conqueror seems known but not active: " + fd.conqueror, fd, conquerorRes);
-        }
-        return true;
+        var error = rosterBatch.dissolve(fd);
+        return error ? _tmGateReason("faction_dissolve", error, fd) : true;
       });
       keepArray("office_assignments", "office_assignments", function(oa) {
         if (!oa || !oa.name) return _tmGateReason("office_assignments", "missing name", oa);
@@ -6633,7 +6971,7 @@
           }
         }
       }
-      if (blocked > 0) {
+      if (blocked > 0 && _tmPreflightSideEffects) {
         try {
           if (typeof global.recordAIDiagnostic === "function") global.recordAIDiagnostic("write_gate_summary", { blocked, source: opts.source || "" });
         } catch (_) {
@@ -6883,6 +7221,17 @@
           return;
         }
         _tmStrictIdentity(G.facs, ref, "faction", "faction_updates", index, failures);
+        if (item && global.TM.AIChange.PathUtils.managedFactionWrite("facs.0", item.updates, "semantic")) {
+          failures.push({
+            field: "faction_updates",
+            index,
+            code: "faction-managed-write",
+            target: String(ref),
+            retryable: false,
+            reason: "势力身份与外交事实须走专用命令",
+            item
+          });
+        }
       });
       validateRefs("faction_dissolve", G.facs, "faction", function(item) {
         return item.factionId || item.id || item.name;
@@ -7303,6 +7652,12 @@
         }
       });
     }
+    function _restoreWorldViews(g) {
+      var views = global.TM && global.TM.WorldRestoreViews;
+      if (views) Object.keys(views).forEach(function(key) {
+        views[key](g);
+      });
+    }
     function _commitAIStateObject(snapshot) {
       if (snapshot && typeof snapshot.commit === "function") snapshot.commit();
     }
@@ -7345,14 +7700,185 @@
       } catch (e) {
         if (gs) _restoreAIStateObject(G, gs);
         if (ps) _restoreAIStateObject(P0, ps);
+        if (gs) _restoreWorldViews(G);
         _refreshAIIndices(G, P0);
         return { ok: false, rolledBack: true, reason: String(e && e.message || e) };
       }
+    }
+    var _refereeSingle = [
+      {
+        flag: "_landAffinityChanges",
+        field: "affinity_changes",
+        label: "亲疏",
+        fields: ["a", "b", "aId", "bId", "delta", "reason", "expected", "expectedPresent"],
+        land: function(row) {
+          var ai = global.TM && global.TM.Endturn && global.TM.Endturn.AI;
+          var land = ai && ai.apply && ai.apply.landAffinityChange;
+          return typeof land === "function" ? land(row, { referee: true }) : "亲疏落账没装上";
+        }
+      },
+      {
+        flag: "_landPopulationLoss",
+        field: "population_adjustments",
+        label: "减口",
+        code: "mixed-referee-population-batch",
+        fields: ["region", "side", "mouths", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.PopulationLoss;
+          return api && typeof api.land === "function" ? api.land(row) : "减口落账没装上";
+        }
+      },
+      {
+        flag: "_landOrderProgress",
+        field: "commitment_update",
+        label: "交办自报进展",
+        code: "mixed-referee-order-batch",
+        fields: ["order", "actor", "side", "degree", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.OrderProgress;
+          return api && typeof api.land === "function" ? api.land(row) : "交办进度落账没装上";
+        }
+      },
+      {
+        flag: "_landProjectProgress",
+        field: "project_updates",
+        label: "在办项目进度",
+        code: "mixed-referee-project-batch",
+        fields: ["project", "side", "degree", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.ProjectProgress;
+          return api && typeof api.land === "function" ? api.land(row) : "在办项目落账没装上";
+        }
+      },
+      {
+        flag: "_landClassAlert",
+        field: "class_alert_responses",
+        label: "阶层警报答复",
+        code: "mixed-referee-class-alert-batch",
+        fields: ["classId", "side", "action", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.ClassAlert;
+          return api && typeof api.land === "function" ? api.land(row) : "阶层警报落账没装上";
+        }
+      },
+      {
+        flag: "_landClassDemand",
+        field: "class_changes",
+        label: "阶层补充诉求",
+        code: "mixed-referee-class-demand-batch",
+        fields: ["classId", "side", "demand", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.ClassDemand;
+          return api && typeof api.land === "function" ? api.land(row) : "阶层补充诉求落账没装上";
+        }
+      },
+      {
+        flag: "_landPostDisruption",
+        field: "route_disruptions",
+        label: "驿路通阻",
+        code: "mixed-referee-post-route-batch",
+        fields: ["region", "side", "action", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.PostRoute;
+          return api && typeof api.land === "function" ? api.land(row) : "驿路通阻落账没装上";
+        }
+      },
+      {
+        flag: "_landRegionStatusChanges",
+        field: "region_status_changes",
+        label: "地块状态",
+        fields: ["region", "action", "name", "id", "kind", "econPct", "minxinPerTurn", "durationDays", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, writes = referee && referee.Writes;
+          return writes && typeof writes.landRegionStatus === "function" ? writes.landRegionStatus(row) : "地块状态落账没装上";
+        }
+      },
+      {
+        flag: "_landPartyAgenda",
+        field: "party_agenda_shift",
+        label: "党派议程",
+        code: "mixed-referee-party-agenda-batch",
+        fields: ["party", "side", "agenda", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.PartyAgenda;
+          return api && typeof api.land === "function" ? api.land(row) : "党派议程落账没装上";
+        }
+      },
+      {
+        flag: "_landPartyBond",
+        field: "party_relation_changes",
+        label: "党派盟敌",
+        code: "mixed-referee-party-bond-batch",
+        fields: ["pair", "side", "relation", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.PartyBond;
+          return api && typeof api.land === "function" ? api.land(row) : "党派盟敌落账没装上";
+        }
+      },
+      {
+        flag: "_landPartyFortune",
+        field: "party_changes",
+        label: "党派消长",
+        code: "mixed-referee-party-fortune-batch",
+        fields: ["party", "side", "metric", "direction", "degree", "reason", "expected"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.PartyFortune;
+          return api && typeof api.land === "function" ? api.land(row) : "党派消长落账没装上";
+        }
+      },
+      {
+        flag: "_landTerritoryTransfer",
+        field: "admin_division_updates",
+        label: "单格易主",
+        fields: ["action", "division", "fromId", "lostTo", "reason", "expected", "expectedRoot"],
+        land: function(row) {
+          var referee = global.TM && global.TM.Referee, api = referee && referee.Territory;
+          return api && typeof api.land === "function" ? api.land(row) : "单格易主落账没装上";
+        }
+      }
+    ];
+    function _isSingleRefereeBatch(batch, one) {
+      var keys = [one.flag, "_strictValidation", "narrative", one.field];
+      if (batch[one.flag] !== true || batch._strictValidation !== true || batch.narrative !== void 0 && batch.narrative !== "" || Object.getOwnPropertyNames(batch).some(function(k) {
+        return keys.indexOf(k) < 0;
+      })) return false;
+      var rows = batch[one.field];
+      if (!Array.isArray(rows) || rows.length !== 1 || !rows[0] || typeof rows[0] !== "object" || Array.isArray(rows[0])) return false;
+      return Object.getOwnPropertyNames(rows[0]).every(function(k) {
+        return one.fields.indexOf(k) >= 0;
+      });
+    }
+    function _landSingleRefereeRow(one, row) {
+      var got = one.land(row);
+      var after = one.flag === "_landTerritoryTransfer" && got && got.ok === true && typeof got.afterCommit === "function" && got.afterCommit;
+      if (got === true || after) {
+        var n = {}, result = { ok: true, applied: { failed: [], semantic: n } };
+        n[one.field] = 1;
+        if (after) result._afterCommit = after;
+        return result;
+      }
+      return { ok: false, applied: { failed: [{ field: one.field, reason: typeof got === "string" ? got : one.label + "没落成" }] } };
     }
     function applyAITurnChangesAtomic(aiOutput) {
       var G = global.GM;
       var P0 = global.P;
       if (!G || !aiOutput || typeof aiOutput !== "object") return { ok: false, applied: { failed: [{ reason: "invalid GM/AI output" }] } };
+      var single = _refereeSingle.find(function(one) {
+        return Object.prototype.hasOwnProperty.call(aiOutput, one.flag);
+      });
+      if (single && !_isSingleRefereeBatch(aiOutput, single)) {
+        return {
+          ok: false,
+          rolledBack: false,
+          preflightRejected: true,
+          applied: { failed: [{
+            field: single.field,
+            code: single.code || (single.field === "affinity_changes" ? "mixed-referee-affinity-batch" : single.field === "admin_division_updates" ? "mixed-referee-territory-batch" : "mixed-referee-region-status-batch"),
+            reason: "裁判" + single.label + "只收一条专用字段，不收混合批"
+          }] }
+        };
+      }
+      var submittedBattle = aiOutput.battleResult;
       var perItem = aiOutput._commitMode === "per-item";
       var preflightDropped = [];
       if (aiOutput._strictValidation === true) {
@@ -7393,7 +7919,7 @@
           gSnapshot.linkPeer(pSnapshot);
           pSnapshot.linkPeer(gSnapshot);
         }
-        var result = _applyAITurnChangesUnsafe(aiOutput);
+        var result = single ? _landSingleRefereeRow(single, aiOutput[single.field][0]) : _applyAITurnChangesUnsafe(aiOutput, submittedBattle);
         result = result && typeof result === "object" ? result : { ok: false, applied: { failed: [{ reason: "applier returned no result" }] } };
         result.applied = result.applied || { failed: [] };
         result.applied.failed = Array.isArray(result.applied.failed) ? result.applied.failed : [];
@@ -7404,11 +7930,21 @@
         if (mustRestore) {
           _restoreAIStateObject(G, gSnapshot);
           if (P0 && pSnapshot) _restoreAIStateObject(P0, pSnapshot);
-          _refreshAIIndices(G, P0);
+          _restoreWorldViews(G);
+          if (!single) _refreshAIIndices(G, P0);
           return { ok: false, applied: result.applied, rolledBack: true, error: "AI writeback transaction rejected" };
         }
         _commitAIStateObject(gSnapshot);
         _commitAIStateObject(pSnapshot);
+        if (single && result._afterCommit) {
+          var present = result._afterCommit;
+          delete result._afterCommit;
+          try {
+            present();
+          } catch (error) {
+            if (global.console && typeof global.console.warn === "function") global.console.warn("裁判易主呈现失败（实账已提交）", error);
+          }
+        }
         if (perItem && result.applied.failed.length) result.partial = true;
         return result;
       } catch (e) {
@@ -7420,7 +7956,8 @@
           if (P0 && pSnapshot) _restoreAIStateObject(P0, pSnapshot);
         } catch (_) {
         }
-        _refreshAIIndices(G, P0);
+        if (gSnapshot) _restoreWorldViews(G);
+        if (!single) _refreshAIIndices(G, P0);
         return { ok: false, applied: { failed: [{ reason: String(e && (e.message || e) || "AI writeback exception") }] }, rolledBack: true, error: e };
       }
     }
@@ -7443,6 +7980,7 @@
     }
     return {
       _processDeathEpitaphs,
+      _applyFlagged,
       _reconcilePlayerMovements,
       _reconcilePlayerFiscalReforms,
       _applyOfficeDutyTick,

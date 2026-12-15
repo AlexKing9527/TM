@@ -255,13 +255,31 @@
     tp += '  原则：A+B驱动事件，C促使NPC反馈，D推动世界自行演进，E限制可能性边界。\n\n';
 
     // —— 层0: 问天系统——玩家对AI的直接指令（最高优先级） ——
-    if (GM._playerDirectives && GM._playerDirectives.length > 0) {
+    // 直改的已办凭据保留在问天历史中，不能再作为新命令下给推演。明示失败优先于模型的 followed。
+    var _activeDirectives = (Array.isArray(GM._playerDirectives) ? GM._playerDirectives : []).filter(function(d) {
+      if (!d) return false;
+      if (d._absolute || d.type === 'rule' || d.type === 'correction') return true;
+      if (d.category !== 'hardChange' && !d._oneshot) return true;
+      if (d._undone || d._consumed) return false;
+      var receipts = d.operationReceipts;
+      if (Array.isArray(receipts) && receipts.length) {
+        if (Array.isArray(d.operations) && d.operations.length !== receipts.length) return true;
+        return !receipts.every(function(r) { return r && r.ok === true && !r.rolledBack && !(r.result && r.result.verified === false); });
+      }
+      var writes = Array.isArray(d.hardChanges) && d.hardChanges.length ? d.hardChanges : d.hardChange ? [d.hardChange] : [];
+      if (writes.some(function(x) { return x && typeof x._applied === 'boolean'; })) {
+        return !writes.every(function(x) { return x && x._applied === true; });
+      }
+      // 老档没有逐笔回执时，仅略过明确办结的旧直改。未办、部分办结的仍在。
+      return !(d._lastStatus === 'followed' && d._lastCheckTurn != null && Number(d._lastCheckTurn) < Number(GM.turn));
+    });
+    if (_activeDirectives.length > 0) {
       // 确保每条 directive 有 id
-      GM._playerDirectives.forEach(function(d){
+      _activeDirectives.forEach(function(d){
         if (d && !d.id) d.id = 'dir_' + (d.turn||0) + '_' + Math.random().toString(36).slice(2,7);
       });
       // 分离 absolute / 普通
-      var _absolutes = GM._playerDirectives.filter(function(d){return d && d._absolute;});
+      var _absolutes = _activeDirectives.filter(function(d){return d && d._absolute;});
       // 天意·至高意志块 ★★★ 置于最前
       if (_absolutes.length > 0) {
         tp += '\n█████████████████████████████████████████████████████████████\n';
@@ -289,9 +307,9 @@
       tp += '※ 标 ◆ 的 absolute 条目已在顶部列出·此处省略·但 compliance 仍需 followed\n';
       tp += '\n';
       // 排除 absolute（已在顶部独立列出）
-      var _rules = GM._playerDirectives.filter(function(d) { return d.type === 'rule' && !d._absolute; });
-      var _corrections = GM._playerDirectives.filter(function(d) { return d.type === 'correction' && !d._absolute; });
-      var _others = GM._playerDirectives.filter(function(d) { return d.type !== 'rule' && d.type !== 'correction' && !d._absolute; });
+      var _rules = _activeDirectives.filter(function(d) { return d.type === 'rule' && !d._absolute; });
+      var _corrections = _activeDirectives.filter(function(d) { return d.type === 'correction' && !d._absolute; });
+      var _others = _activeDirectives.filter(function(d) { return d.type !== 'rule' && d.type !== 'correction' && !d._absolute; });
       if (_rules.length > 0) {
         tp += '【持久规则·每回合必须遵守】\n';
         _rules.forEach(function(r) {
@@ -884,7 +902,8 @@
         _am.forEach(function(a){ var k=a.action||'?'; _amc[k]=(_amc[k]||0)+1; });
         _ov.push('奏疏批复（' + Object.keys(_amc).map(function(k){ return (_amLbl[k]||k) + _amc[k]; }).join('·') + '）');
       }
-      var _lt = (GM.letters||[]).filter(function(l){ return l && !l._npcInitiated && (l.sentTurn===_t); });
+      var _mailRoute = typeof _ltPlayerRoute === 'function' && _ltPlayerRoute(GM);
+      var _lt = (GM.letters||[]).filter(function(l){ return _mailRoute && _mailRoute.action(l) && l.sentTurn === _t; });
       if (_lt.length) _ov.push('鸿雁私信 ' + _lt.length + ' 封');
       var _rp = (GM._wdRewardPunish||[]).filter(function(r){ return r && r.turn===_t; });
       if (_rp.length){ var _rw=0,_pu=0; _rp.forEach(function(r){ if(r.type==='reward')_rw++; else _pu++; }); _ov.push('赏罚（赏' + _rw + '·罚' + _pu + '）'); }
@@ -1841,7 +1860,7 @@
             _line += ' 受封者:' + au.holder;
             if (au.subtype) _line += '(' + (au.subtype === 'real' ? '实封' : '虚封') + ')';
             if (au.loyalty !== undefined) _line += ' 忠' + au.loyalty;
-            if (au.tributeRate) _line += ' 贡' + Math.round(au.tributeRate*100) + '%';
+            if (Number.isFinite(au.tributeRate)) _line += ' 贡' + Math.round(au.tributeRate*100) + '%';
           }
           if (_grouped[grp]) _grouped[grp].push(_line);
         });
@@ -2501,7 +2520,7 @@
           if (!f || !f.name) return;
           var line = '  · ' + f.name + '·阶段' + (f.lifePhase||'stable') + '·实力' + (f.strength||0) + '·合法性' + (f.legitimacy||0) + '·人口' + (f.population||0) + '·民心' + (f.morale||0) + '·稳定' + (f.stability||0);
           if (f._collapsing) line += '·【濒临崩溃】';
-          if (f.suzerainFaction) line += '·宗主=' + f.suzerainFaction;
+          if (f.liege) line += '·宗主=' + f.liege;
           _facLines.push(line);
         });
         if (_facLines.length) _tsBlock += '\n\n【势力运行时态】\n' + _facLines.join('\n');
@@ -3376,7 +3395,7 @@
     sysP += '\n你可以通过返回JSON中的对应字段修改游戏中的一切：';
     sysP += '\n- resource_changes: 修改任何资源变量';
     sysP += '\n- char_updates: 修改角色忠诚/野心/压力/所在地/立场/党派等（new_location/new_stance/new_party）';
-    sysP += '\n- battleResult: 结构化战斗结果。若本回合明确发生战斗，请输出 {winnerFactionId, loserFactionId, occupiedCityIds, casualties:{attacker,defender}, affectedArmies:[{armyId,side,loss,moraleDelta,loyaltyDelta,state,commanderFate}], commanderFate:{name,outcome}, huangweiDelta, postBattleEffects[]}，胜负/占城/伤亡不得只写在叙事里。★【玩家胜仗必出 battleResult】玩家方（朝廷/官军）本回合只要交战并取胜，必须输出本字段且 winnerFactionId 填玩家势力——否则军胜不会结算进皇威（玩家会看到「军胜」项纹丝不动）；叙事一旦出现"大破/大捷/收复/克城/歼敌/平虏/破贼"等胜果字样，必须配套 battleResult，不能只写在叙事里。\n  ※ huangweiDelta 0~8：仅当赢家是玩家势力时按战果定皇威加分——灭国级大捷/收复重镇 6~8、击溃主力 3~5、小胜/边境摩擦 1~2；敌胜或平局给 0。漏给则引擎按保底 +2/场落地。';
+    sysP += '\n- battleResult: 结构化战斗结果。若本回合明确发生战斗，请输出 {battleId, winnerFactionId, loserFactionId, occupiedCityIds, casualties:{attacker,defender}, affectedArmies:[{armyId,side,loss,moraleDelta,loyaltyDelta,state,commanderFate}], commanderFate:{name,outcome}, huangweiDelta, postBattleEffects[]}，胜负/占城/伤亡不得只写在叙事里。★【玩家胜仗必出 battleResult】玩家方（朝廷/官军）本回合只要交战并取胜，必须输出本字段且 winnerFactionId 填玩家势力——否则军胜不会结算进皇威（玩家会看到「军胜」项纹丝不动）；叙事一旦出现"大破/大捷/收复/克城/歼敌/平虏/破贼"等胜果字样，必须配套 battleResult，不能只写在叙事里。\n  ※ huangweiDelta 0~8：仅当赢家是玩家势力时按战果定皇威加分——灭国级大捷/收复重镇 6~8、击溃主力 3~5、小胜/边境摩擦 1~2；敌胜或平局给 0。漏给则引擎按保底 +2/场落地。';
     sysP += '\n  ※ 伤亡定位：affectedArmies[].armyId 与败方军队引用，须用精确番号或主帅姓名（如"代善"），不能只给势力名——"后金"对应多支旗军，引擎无法定位到具体军，伤亡会落空、敌军杀不完。';
     sysP += '\n  ※ 接战须相接：两边的军须同在一块或相邻（四邻见【诸军驻地】，别家驻在哪见【近边别家之军】）；隔得更远的仗不落地、退回。要打远处的敌，先用 army_changes 的 destination 调过去，行军遇敌会停在敌军前一块（见【行军状况】），下回合再写这一仗。';
     _mark('base');
@@ -3730,7 +3749,7 @@
     sysP += '\n- army_changes: 修改部队兵力/士气/训练(写 training_delta·练兵真生效)/统帅（降至0→全军覆没；统帅或主将变更必须写 commander/newCommander，不能只写在叙事里）';
     sysP += '\n  调往别处写 destination，按路程逐块行军（日行一舍，在途的见【行军状况】）；location 写本地块或其四邻的当回合改驻，写到更远处的同样按路程行军。两者都只写舆图上的地块名（见【诸军驻地】），舆图上认不出是哪块地的不落地、退回。';
     sysP += '\n- armory_procurement: 采买军备（玩家诏令市买/外购军械时·银→军备入武库·应急且贵·非自产）。格式 [{"category":"火器","quantity":300,"channel":"市舶/茶马互市/边市","reason":"红夷炮外购"}]。category=甲胄/兵刃/弓弩/火器/战马(或原料铁/硝石/皮革/木)·按市价扣国库银(火器/战马尤贵·买比造贵)。★渠道把关:火器外购须已开海或通贡市舶、市马须有茶马互市边镇——无渠道则 feasibility 标不合理勿采。国库不继则按可负担减采。';
-    sysP += '\n  ★敌我任一方有折损/减员，必须落此处（soldiers_delta 用负数）或 battleResult，不能只写在叙事里。name 须是该军的精确番号或其主帅姓名（如"后金·两红旗(代善领)"或"代善"）；只写势力名（如"后金"含多支旗军）无法定位到具体军，折损会落空——敌军每回合"折几千却永远杀不完"正是此故。';
+    sysP += '\n  ★交战伤亡只写 battleResult，每场唯一 battleId，重报沿用，不再用 army_changes 扣兵。疾病、行军、裁汰等独立减员写 army_changes（soldiers_delta 用负数，sourceKind:"attrition"，另给与战果不同的稳定 effectId，重报沿用），不能只写在叙事里。name 须是该军的精确番号或其主帅姓名（如"后金·两红旗(代善领)"或"代善"）；只写势力名（如"后金"含多支旗军）无法定位到具体军，折损会落空——敌军每回合"折几千却永远杀不完"正是此故。';
     sysP += '\n- item_changes: 让角色获得或失去物品';
     sysP += '\n- era_state_delta: 调整时代参数（社会稳定/经济/集权/军事等）';
     sysP += '\n- global_state_delta: 调整税压';
@@ -3780,6 +3799,8 @@
           var _issFact = iss.factStatus || 'advisory';
           var _issConf = typeof iss.confidence === 'number' ? Math.round(Math.max(0, Math.min(1, iss.confidence)) * 100) + '%' : 'unknown';
           sysP += '\n  ' + iss.title + '(' + (iss.category || '') + ' \u7B2C' + iss.raisedTurn + '\u56DE\u5408\u63D0\u51FA) id:' + iss.id + ' authority:' + _issAuth + ' fact:' + _issFact + ' confidence:' + _issConf;
+          var _live = typeof TM !== 'undefined' && TM.MemoryIssueGovernance && TM.MemoryIssueGovernance.liveNote && TM.MemoryIssueGovernance.liveNote(GM, iss);
+          if (_live) sysP += ' ' + _live;
         });
         sysP += '\n\u3010\u5FC5\u505A\u00B7\u65F6\u653F\u540C\u6B65\u3011\u9010\u4E00\u6838\u5BF9\u4E0A\u5217\u5F85\u89E3\u51B3\u8981\u52A1\uFF1A\u51E1\u672C\u56DE\u5408\u63A8\u6F14\uFF08\u8BCF\u4EE4\u843D\u5B9E/\u5B98\u5458\u65BD\u653F/\u5C40\u52BF\u53D8\u5316/\u4EBA\u4E8B\u53D8\u52A8/\u6218\u548C\u8FDB\u5C55\uFF09\u5DF2\u89E3\u51B3\u6216\u4E0D\u518D\u7D27\u8FEB\u8005\uFF0C\u5FC5\u987B\u5728 current_issues_update \u7528 {action:"resolve", id:"\u628A\u4E0A\u9762\u8BE5\u8981\u52A1\u7684 id \u539F\u6837\u7167\u586B"} \u6807\u8BB0\uFF1B\u6001\u52BF\u53D8\u5316\u8005\u7528 {action:"update", id, description}\uFF1B\u672C\u56DE\u5408\u63A8\u6F14\u4E2D\u65B0\u51FA\u73B0\u7684\u5177\u4F53\u653F\u52A1\u77DB\u76FE\u7528 {action:"add", title, description} \u65B0\u589E\u3002current_issues_update \u662F\u5FA1\u6848\u65F6\u653F\u4E0E\u63A8\u6F14\u4FDD\u6301\u540C\u6B65\u7684\u552F\u4E00\u901A\u9053\uFF0C\u6BCF\u56DE\u5408\u90FD\u8981\u8F93\u51FA\u3001\u4E0D\u53EF\u7701\u7565\u3002';
       }

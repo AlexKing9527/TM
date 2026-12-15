@@ -2,6 +2,7 @@
 // Generated mechanically from the former reconcile classic-script fragment.
 // Cross-fragment calls are explicit factory dependencies rather than a global bucket.
 import { createAtomicSnapshot } from './atomic-snapshot.js';
+import { factionBatch } from './faction-roster.js';
 
 export function createReconcile(deps) {
   'use strict';
@@ -141,6 +142,78 @@ export function createReconcile(deps) {
       applied.semantic.character_deaths_normalized = appliedChars.length;
     }
     return appliedChars.length;
+  }
+
+  // 裁判的写口（势力 tm-referee-write-faction.js、人物 tm-referee-write-person.js）：这一批设了哪个开关，那个字段就在这一次原子写里落。
+  // 落法是回写里那一段（tm-endturn-apply.js 的 land…，过回合的回写照旧逐条调它）；没落成的记进 failed，整批回滚。主写回不设：这几样由回写事后落。
+  // eachRow 是 core.js 的逐条（逐条落账时一条坏不连累别条）。made 给落法的另一个参数。落法没落成时回了一句话的，接在原因后面
+  var FLAGGED = [
+    { flag: '_landFactionSuccession', field: 'faction_succession', land: 'landFactionSuccession', what: 'faction succession' }, // 继承
+    // 立国：行上的 factionId、color 是写口定下的新势力编号、颜色（不掷骰，续办重办出同一个）
+    { flag: '_landFactionCreate', field: 'faction_create', land: 'landFactionCreate', what: 'faction create',
+      made: function(row) { return { id: row.factionId, color: row.color }; } },
+    { flag: '_landFactionDissolve', field: 'faction_dissolve', land: 'landFactionDissolve', what: 'faction dissolve' }, // 灭亡
+    // 消长：裁判的写口不经这里亡国（落法见 noFall），亡国只经灭亡
+    { flag: '_landFactionChanges', field: 'faction_changes', land: 'landFactionChanges', what: 'faction changes',
+      made: function(row,batch) { return { noFall: true, batch:batch }; } },
+    // 两向各自起算；对玩家关系不再另落一次。
+    { flag: '_landFactionRelationShift', field: 'faction_relation_shift', land: 'landFactionRelationShift', what: 'faction relation shift' },
+    // 和战·宣战、讲和：战事那本（GM.activeWars），连同停战期、两方之间的约。回写里没有这两段（过回合照 faction_events 的字眼转），
+    // 落法是新写的；这两个字段只有裁判的写口给
+    { flag: '_landFactionWarDeclare', field: 'faction_war_declare', land: 'landFactionWarDeclare', what: 'faction war declare' },
+    { flag: '_landFactionWarPeace', field: 'faction_war_peace', land: 'landFactionWarPeace', what: 'faction war peace' },
+    // 和战·立约、毁约：盟约那本（GM.treaties）。同宣战、讲和，落法新写，这两个字段只有裁判的写口给
+    { flag: '_landFactionPactMake', field: 'faction_pact_make', land: 'landFactionPactMake', what: 'faction pact make' },
+    { flag: '_landFactionPactBreak', field: 'faction_pact_break', land: 'landFactionPactBreak', what: 'faction pact break' },
+    // 和战·称臣、脱离、改贡：封臣那本（tm-feudal.js，宗主只记 liege 一处）。回写里那段抽成了 landFactionVassal，过回合的回写照旧逐条调它
+    { flag: '_landFactionVassal', field: 'vassal_changes', land: 'landFactionVassal', what: 'vassal changes' },
+    // 人物·心性、立场（推2b-3 人物一、二）：回写里 char_updates 扁平那几个键（忠诚、野心、压力、八才、正统、立场……）那段抽成了 landCharUpdate，过回合的回写
+    //   照旧逐条调它（缘由写进记忆那句留在回写里）。上面 core.js 本有一段 char_updates（落 updates、careerEvent、travelTo），各批都走；
+    //   设了这个开关，扁平那几个键也在这一次原子写里落。写口认过的人照编号认（没编号的照全名），不照名字模糊找；立场不过来源闸（referee）
+    { flag: '_landCharUpdates', field: 'char_updates', land: 'landCharUpdate', what: 'char updates',
+      made: function(row, batch) { return { referee: true, batch: batch }; } },
+    // 人物·爵位（推2b-3 人物五）：回写里 title_changes 那段（封、晋、夺、袭）抽成了 landTitleChange，过回合的回写照旧逐条调它。
+    //   写口认过的人照编号认；晋爵只摘写明的那个旧爵（不照等第把同级以下的一并摘了）；玩家扮的那位忠诚不动，同 char_updates
+    { flag: '_landTitleChanges', field: 'title_changes', land: 'landTitleChange', what: 'title changes',
+      made: function() { return { referee: true }; } },
+    // 人物·功名、功过（推2b-3 人物六）：回写里 gongming_grants（授出身、加衔）、merit_changes（记功、记过）两段抽成了 landGongmingGrant、
+    //   landMeritChange，过回合的回写照旧逐条调。写口认过的人照编号认；玩家扮的那位照落（出身是别人授的、功过是别人评的，过回合照旧不改他）；
+    //   授出身留着原有的荣衔（过回合照旧整份换掉）
+    { flag: '_landGongmingGrants', field: 'gongming_grants', land: 'landGongmingGrant', what: 'gongming grants',
+      made: function() { return { referee: true }; } },
+    { flag: '_landMeritChanges', field: 'merit_changes', land: 'landMeritChange', what: 'merit changes',
+      made: function() { return { referee: true }; } },
+    // 人物·目标（推2b-3 人物七）：回写里 goal_updates 那段抽成了 landGoalUpdate，过回合的回写照旧逐条调。写口这条路另走一段：照编号认人；
+    //   玩家扮的那位不落（目标是他自己定的）；只记一句目标的旧档先记成一个目标再落，不抹；满三个的不立（不截）；成了不记记忆（3.19）
+    { flag: '_landGoalUpdates', field: 'goal_updates', land: 'landGoalUpdate', what: 'goal updates',
+      made: function() { return { referee: true }; } },
+    // 人物·俘还（推2b-3 人物八）：回写里 captive_release 那段抽成了 landCaptiveRelease，过回合的回写照旧逐条调（落账只走放还那本
+    //   TM.CaptiveCourt.release）。写口这条路另走一段：照编号认人；赎还只落玩家那一方被俘的人、执者要认得出；别方的人要写去处；不记记忆（3.19）
+    { flag: '_landCaptiveReleases', field: 'captive_release', land: 'landCaptiveRelease', what: 'captive releases',
+      made: function() { return { referee: true }; } },
+    // 物品·易手（推2b-3 人物九，写口 item）：回写里 item_changes 那段抽成了 landItemChange，过回合的回写照旧逐条调。写口这条路另走一段：
+    //   物品照编号认，落到人手里的照编号认人；玩家已得跟着持有者走（落到玩家所扮的人手里是已得），不各改各的
+    { flag: '_landItemChanges', field: 'item_changes', land: 'landItemChange', what: 'item changes',
+      made: function() { return { referee: true }; } }
+  ];
+  function _applyFlagged(aiOutput, applied, eachRow) {
+    if (!aiOutput) return 0;
+    var api = global.TM && global.TM.Endturn && global.TM.Endturn.AI && global.TM.Endturn.AI.apply, total = 0;
+    FLAGGED.forEach(function(k) {
+      if (aiOutput[k.flag] !== true) return;
+      var land = api && api[k.land], count = 0;
+      eachRow(aiOutput, k.field, aiOutput[k.field], applied, function(row) {
+        var miss = {};
+        miss[k.field] = row;
+        if (typeof land !== 'function') { miss.reason = k.what + ' pipeline unavailable'; applied.failed.push(miss); return; }
+        var got = land(row, k.made ? k.made(row || {},aiOutput) : undefined);
+        if (got === true) count++;
+        else { miss.reason = k.what + ' did not apply' + (typeof got === 'string' && got && got !== k.what + ' did not apply' ? ': ' + got : ''); applied.failed.push(miss); }
+      });
+      if (count > 0) { applied.semantic = applied.semantic || {}; applied.semantic[k.field] = count; }
+      total += count;
+    });
+    return total;
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -974,14 +1047,15 @@ export function createReconcile(deps) {
       return true;
     });
 
+    var rosterBatch = factionBatch(global.TM.AIChange.Narrative.factionRoster);
     keepArray('faction_create', 'faction_create', function(fc) {
       if (!fc || !fc.name) return _tmGateReason('faction_create', 'missing name', fc);
       var fcRes = _tmResolveFaction(G, fc.name);
       if (fcRes && fcRes.active) return _tmGateReason('faction_create', 'duplicate active faction: ' + fc.name, fc);
       if (fcRes && !fcRes.active) _tmPushAIWeakHint('faction_create', 'faction name seems known outside active roster: ' + fc.name, fc, fcRes);
       if (!(fc.reason || fc.triggerEvent || fc.origin || fc.parentFaction)) return _tmGateReason('faction_create', 'missing reason/trigger: ' + fc.name, fc);
-      if (!canonicalLeaderFields(fc, ['leader','head','newLeader','new_leader','leaderName','leader_name','ruler'], 'leader', 'faction_create').ok) return false;
-      return true;
+      var error = rosterBatch.create(fc);
+      return error ? _tmGateReason('faction_create', error, fc) : true;
     });
 
     keepArray('party_create', 'party_create', function(pc) {
@@ -1043,20 +1117,9 @@ export function createReconcile(deps) {
     });
 
     keepArray('faction_dissolve', 'faction_dissolve', function(fd) {
-      if (!fd || !fd.name) return _tmGateReason('faction_dissolve', 'missing name', fd);
-      if (_tmReferencesPendingFaction(aiOutput, fd.factionId || fd.id || fd.name)) return _tmGateReason('faction_dissolve', 'faction dissolve executes before faction_create; contradictory same-batch lifecycle', fd, 'batch-dependency-order-unsupported');
-      var facRes = _tmResolveFaction(G, fd.name);
-      if (!facRes) return _tmWeakEntityHint('faction_dissolve', 'faction seems not in current known lists: ' + fd.name, fd, facRes);
-      var fac = facRes.entity;
-      if (!facRes.active) _tmPushAIWeakHint('faction_dissolve', 'faction seems known but not active: ' + fd.name, fd, facRes);
-      if (fac.isPlayer) return _tmGateReason('faction_dissolve', 'player faction cannot dissolve: ' + fd.name, fd);
-      if (!(fd.cause || fd.reason)) return _tmGateReason('faction_dissolve', 'missing cause/reason: ' + fd.name, fd);
-      if ((fd.cause === 'conquered' || fd.cause === 'absorbed') && fd.conqueror) {
-        var conquerorRes = _tmResolveFaction(G, fd.conqueror);
-        if (!conquerorRes) return _tmWeakEntityHint('faction_dissolve', 'conqueror seems not in current known lists: ' + fd.conqueror, fd, conquerorRes);
-        if (!conquerorRes.active) _tmPushAIWeakHint('faction_dissolve', 'conqueror seems known but not active: ' + fd.conqueror, fd, conquerorRes);
-      }
-      return true;
+      // 单笔和批预检都用同一份名册与 _tmIsPlayerFaction，含旧档只记编号的玩家方。
+      var error = rosterBatch.dissolve(fd);
+      return error ? _tmGateReason('faction_dissolve', error, fd) : true;
     });
 
     keepArray('office_assignments', 'office_assignments', function(oa) {
@@ -1135,7 +1198,7 @@ export function createReconcile(deps) {
       }
     }
 
-    if (blocked > 0) {
+    if (blocked > 0 && _tmPreflightSideEffects) {
       try { if (typeof global.recordAIDiagnostic === 'function') global.recordAIDiagnostic('write_gate_summary', { blocked: blocked, source: opts.source || '' }); } catch(_) {}
     }
     return aiOutput;
@@ -1357,6 +1420,10 @@ export function createReconcile(deps) {
         return;
       }
       _tmStrictIdentity(G.facs, ref, 'faction', 'faction_updates', index, failures);
+      if (item && global.TM.AIChange.PathUtils.managedFactionWrite('facs.0', item.updates, 'semantic')) {
+        failures.push({field:'faction_updates',index:index,code:'faction-managed-write',target:String(ref),
+          retryable:false, reason:'势力身份与外交事实须走专用命令',item:item});
+      }
     });
     validateRefs('faction_dissolve', G.facs, 'faction', function(item) { return item.factionId || item.id || item.name; });
 
@@ -1750,6 +1817,12 @@ export function createReconcile(deps) {
     });
   }
 
+  // 克隆快照不含嵌套对象上的只读视图。两册恢复后、索引重建前，由各域重新绑定；这里不迁移数据。
+  function _restoreWorldViews(g) {
+    var views = global.TM && global.TM.WorldRestoreViews;
+    if (views) Object.keys(views).forEach(function(key) { views[key](g); });
+  }
+
   function _commitAIStateObject(snapshot) {
     if (snapshot && typeof snapshot.commit === 'function') snapshot.commit();
   }
@@ -1797,9 +1870,110 @@ export function createReconcile(deps) {
     } catch(e) {
       if(gs) _restoreAIStateObject(G,gs);
       if(ps) _restoreAIStateObject(P0,ps);
+      if(gs) _restoreWorldViews(G);
       _refreshAIIndices(G,P0);
       return {ok:false,rolledBack:true,reason:String(e && e.message || e)};
     }
+  }
+
+  // 裁判的一笔专写不是过一回合。仍走严格预检和原子快照，不跑死亡/交办/财政等通用收尾。
+  var _refereeSingle = [
+    { flag:'_landAffinityChanges', field:'affinity_changes', label:'亲疏',
+      fields:['a','b','aId','bId','delta','reason','expected','expectedPresent'],
+      land:function(row) {
+        var ai = global.TM && global.TM.Endturn && global.TM.Endturn.AI;
+        var land = ai && ai.apply && ai.apply.landAffinityChange;
+        return typeof land === 'function' ? land(row,{ referee:true }) : '亲疏落账没装上';
+      } },
+    { flag:'_landPopulationLoss', field:'population_adjustments', label:'减口', code:'mixed-referee-population-batch',
+      fields:['region','side','mouths','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.PopulationLoss;
+        return api && typeof api.land === 'function' ? api.land(row) : '减口落账没装上';
+      } },
+    { flag:'_landOrderProgress', field:'commitment_update', label:'交办自报进展', code:'mixed-referee-order-batch',
+      fields:['order','actor','side','degree','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.OrderProgress;
+        return api && typeof api.land === 'function' ? api.land(row) : '交办进度落账没装上';
+      } },
+    { flag:'_landProjectProgress', field:'project_updates', label:'在办项目进度', code:'mixed-referee-project-batch',
+      fields:['project','side','degree','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.ProjectProgress;
+        return api && typeof api.land === 'function' ? api.land(row) : '在办项目落账没装上';
+      } },
+    { flag:'_landClassAlert', field:'class_alert_responses', label:'阶层警报答复', code:'mixed-referee-class-alert-batch',
+      fields:['classId','side','action','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.ClassAlert;
+        return api && typeof api.land === 'function' ? api.land(row) : '阶层警报落账没装上';
+      } },
+    { flag:'_landClassDemand', field:'class_changes', label:'阶层补充诉求', code:'mixed-referee-class-demand-batch',
+      fields:['classId','side','demand','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.ClassDemand;
+        return api && typeof api.land === 'function' ? api.land(row) : '阶层补充诉求落账没装上';
+      } },
+    { flag:'_landPostDisruption', field:'route_disruptions', label:'驿路通阻', code:'mixed-referee-post-route-batch',
+      fields:['region','side','action','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.PostRoute;
+        return api && typeof api.land === 'function' ? api.land(row) : '驿路通阻落账没装上';
+      } },
+    { flag:'_landRegionStatusChanges', field:'region_status_changes', label:'地块状态',
+      fields:['region','action','name','id','kind','econPct','minxinPerTurn','durationDays','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, writes = referee && referee.Writes;
+        return writes && typeof writes.landRegionStatus === 'function' ? writes.landRegionStatus(row) : '地块状态落账没装上';
+      } },
+    { flag:'_landPartyAgenda', field:'party_agenda_shift', label:'党派议程', code:'mixed-referee-party-agenda-batch',
+      fields:['party','side','agenda','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.PartyAgenda;
+        return api && typeof api.land === 'function' ? api.land(row) : '党派议程落账没装上';
+      } },
+    { flag:'_landPartyBond', field:'party_relation_changes', label:'党派盟敌', code:'mixed-referee-party-bond-batch',
+      fields:['pair','side','relation','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.PartyBond;
+        return api && typeof api.land === 'function' ? api.land(row) : '党派盟敌落账没装上';
+      } },
+    { flag:'_landPartyFortune', field:'party_changes', label:'党派消长', code:'mixed-referee-party-fortune-batch',
+      fields:['party','side','metric','direction','degree','reason','expected'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.PartyFortune;
+        return api && typeof api.land === 'function' ? api.land(row) : '党派消长落账没装上';
+      } },
+    { flag:'_landTerritoryTransfer', field:'admin_division_updates', label:'单格易主',
+      fields:['action','division','fromId','lostTo','reason','expected','expectedRoot'],
+      land:function(row) {
+        var referee = global.TM && global.TM.Referee, api = referee && referee.Territory;
+        return api && typeof api.land === 'function' ? api.land(row) : '单格易主落账没装上';
+      } }
+  ];
+
+  function _isSingleRefereeBatch(batch, one) {
+    var keys = [one.flag,'_strictValidation','narrative',one.field];
+    if (batch[one.flag] !== true || batch._strictValidation !== true ||
+        (batch.narrative !== undefined && batch.narrative !== '') ||
+        Object.getOwnPropertyNames(batch).some(function(k) { return keys.indexOf(k) < 0; })) return false;
+    var rows = batch[one.field];
+    if (!Array.isArray(rows) || rows.length !== 1 || !rows[0] ||
+        typeof rows[0] !== 'object' || Array.isArray(rows[0])) return false;
+    return Object.getOwnPropertyNames(rows[0]).every(function(k) { return one.fields.indexOf(k) >= 0; });
+  }
+
+  function _landSingleRefereeRow(one, row) {
+    var got = one.land(row);
+    var after = one.flag === '_landTerritoryTransfer' && got && got.ok === true && typeof got.afterCommit === 'function' && got.afterCommit;
+    if (got === true || after) {
+      var n = {}, result = { ok:true, applied:{ failed:[], semantic:n } };
+      n[one.field] = 1;
+      if (after) result._afterCommit = after;
+      return result;
+    }
+    return { ok:false, applied:{ failed:[{ field:one.field, reason:typeof got === 'string' ? got : one.label+'没落成' }] } };
   }
 
   /**
@@ -1813,6 +1987,13 @@ export function createReconcile(deps) {
     var G = global.GM;
     var P0 = global.P;
     if (!G || !aiOutput || typeof aiOutput !== 'object') return { ok: false, applied: { failed: [{ reason: 'invalid GM/AI output' }] } };
+    var single = _refereeSingle.find(function(one){ return Object.prototype.hasOwnProperty.call(aiOutput,one.flag); });
+    if (single && !_isSingleRefereeBatch(aiOutput,single)) {
+      return { ok:false, rolledBack:false, preflightRejected:true,
+        applied:{ failed:[{ field:single.field, code:single.code || (single.field === 'affinity_changes' ? 'mixed-referee-affinity-batch' : single.field === 'admin_division_updates' ? 'mixed-referee-territory-batch' : 'mixed-referee-region-status-batch'),
+          reason:'裁判'+single.label+'只收一条专用字段，不收混合批' }] } };
+    }
+    var submittedBattle = aiOutput.battleResult; // 同批战报即使在预检中被剔除，也不能改走减兵写口。
     var perItem = aiOutput._commitMode === 'per-item';
     var preflightDropped = [];
     if (aiOutput._strictValidation === true) {
@@ -1849,7 +2030,7 @@ export function createReconcile(deps) {
         gSnapshot.linkPeer(pSnapshot);
         pSnapshot.linkPeer(gSnapshot);
       }
-      var result = _applyAITurnChangesUnsafe(aiOutput);
+      var result = single ? _landSingleRefereeRow(single,aiOutput[single.field][0]) : _applyAITurnChangesUnsafe(aiOutput, submittedBattle);
       result = result && typeof result === 'object' ? result : { ok: false, applied: { failed: [{ reason: 'applier returned no result' }] } };
       result.applied = result.applied || { failed: [] };
       result.applied.failed = Array.isArray(result.applied.failed) ? result.applied.failed : [];
@@ -1860,17 +2041,28 @@ export function createReconcile(deps) {
       if (mustRestore) {
         _restoreAIStateObject(G, gSnapshot);
         if (P0 && pSnapshot) _restoreAIStateObject(P0, pSnapshot);
-        _refreshAIIndices(G, P0);
+        _restoreWorldViews(G);
+        // 拒绝专用单笔不能重建人物索引并触发迁账；交还既有惰性读口。
+        if (!single) _refreshAIIndices(G, P0);
         return { ok: false, applied: result.applied, rolledBack: true, error: 'AI writeback transaction rejected' };
       }
       _commitAIStateObject(gSnapshot);
       _commitAIStateObject(pSnapshot);
+      if (single && result._afterCommit) {
+        var present = result._afterCommit;
+        delete result._afterCommit;
+        // 呈现错误不能把已称量且提交的实账说成回滚。既有易主的刷新本来也单独捕错。
+        try { present(); } catch (error) {
+          if (global.console && typeof global.console.warn === 'function') global.console.warn('裁判易主呈现失败（实账已提交）',error);
+        }
+      }
       if (perItem && result.applied.failed.length) result.partial = true;
       return result;
     } catch (e) {
       try { if (gSnapshot) _restoreAIStateObject(G, gSnapshot); } catch (_) { /* 尽力恢复 GM */ }
       try { if (P0 && pSnapshot) _restoreAIStateObject(P0, pSnapshot); } catch (_) { /* 尽力恢复 P */ }
-      _refreshAIIndices(G, P0);
+      if (gSnapshot) _restoreWorldViews(G);
+      if (!single) _refreshAIIndices(G, P0);
       return { ok: false, applied: { failed: [{ reason: String(e && (e.message || e) || 'AI writeback exception') }] }, rolledBack: true, error: e };
     }
   }
@@ -1903,6 +2095,7 @@ export function createReconcile(deps) {
   }
   return {
     _processDeathEpitaphs: _processDeathEpitaphs,
+    _applyFlagged: _applyFlagged,
     _reconcilePlayerMovements: _reconcilePlayerMovements,
     _reconcilePlayerFiscalReforms: _reconcilePlayerFiscalReforms,
     _applyOfficeDutyTick: _applyOfficeDutyTick,

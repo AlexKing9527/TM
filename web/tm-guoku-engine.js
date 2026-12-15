@@ -1388,6 +1388,19 @@
     return n;
   }
 
+  // 赈款实到而非下单时才济灾。不走开仓扣银和放粮增益，也不波及相邻地区。
+  function receiveRelief(order) {
+    if(!order||!order.toRegion||order.purpose!=='disaster_relief'||!(order.deliveredAmount>0))return;
+    var area=_divBaseName(order.regionName);
+    (Array.isArray(GM.activeDisasters)?GM.activeDisasters:[]).forEach(function(d){
+      if(d&&!d._relieved&&d.active!==false&&(d.regionId===order.toRegion||d.region===order.toRegion||
+          !d.regionId&&area&&_divBaseName(d.region)===area)){
+        d._relieved=true;d._reliefTurn=GM.turn||0;
+      }
+    });
+    _reliefScenarioDisasters('regional',order.toRegion);
+  }
+
   var Actions = {
     // 加派（临时提高税率）
     extraTax: function(rate) {
@@ -2544,6 +2557,8 @@
     led.thisTurnOut = safe(led.thisTurnOut, 0) + pay;
     // 统一预算的册子按凭据列细目：不记这条，结账后「其他」里只剩一笔「其余其他凭据」
     if (unifiedFiscalActive() && global.FiscalStatement && global.FiscalStatement.recordFlow) global.FiscalStatement.recordFlow(led, 'central', 'out', '清偿旧欠', 'repayDeficit', '清偿旧欠', pay);
+    var arrears = global.TM && global.TM.MilitaryArrears;
+    if (arrears && arrears.syncVariables) arrears.syncVariables(GM);
     if (led.deficit === 0 && typeof addEB === 'function') addEB('财政', '累年积欠清讫，帑藏归于常度', { credibility: 'high' });
     return pay;
   }
@@ -2608,6 +2623,7 @@
     Sources: Sources,
     Expenses: Expenses,
     Actions: Actions,
+    receiveRelief: receiveRelief,
     tickDisasters: tickDisasters,
     simulateDisasterGenesis: simulateDisasterGenesis,
     computeTaxFlow: computeTaxFlow,

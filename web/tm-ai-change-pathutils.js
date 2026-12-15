@@ -495,7 +495,7 @@
     return { ok: true, path: path, old: old, new: value, reason: reason };
   }
 
-  function _applyPathPush(obj, path, value) {
+  function _applyPathPush(obj, path, value, row, militaryOpts) {
     var pathKey = String(path || '').replace(/^GM\./, '');
     if (_isPathBlocked(path)) return { ok: false, path: path, reason: 'blocked' };
     // collection push 的 payload 视作一个元素做敏感路径校验；armies 是例外，它会立即路由
@@ -509,7 +509,8 @@
       if (change.delta == null && change.soldiers_delta == null) {
         change.delta = Number(change.soldiers != null ? change.soldiers : (change.size != null ? change.size : change.strength)) || 0;
       }
-      return _callArmyChange(change, { source: 'path_push.armies' });
+      return _callArmyChange(change, { source: 'path_push.armies', pathRow:row,
+        lossBattles:militaryOpts && militaryOpts.lossBattles, applied:militaryOpts && militaryOpts.applied });
     }
     var r = _resolvePath(obj, path);
     if (!r.parent || !r.exists) return { ok: false, path: path, reason: 'push target not declared in state schema' };
@@ -655,21 +656,24 @@
    * changes[] 的统一强类型 dispatcher。返回实际落地数，失败逐项写入 failed；
    * applier 主文件仅负责聚合计数，避免再次膨胀为路径语义巨石。
    */
-  function _applyDeclaredPathChanges(obj, changes, report, failed) {
+  function _applyDeclaredPathChanges(obj, changes, report, failed, militaryOpts) {
     var count = 0;
     (Array.isArray(changes) ? changes : []).forEach(function(ch) {
       if (!ch || typeof ch !== 'object' || typeof ch.path !== 'string' || !ch.path.trim()) {
         failed.push({ change: ch, reason: 'invalid change/path' });
         return;
       }
-      if (_isPathBlocked(ch.path)) { failed.push({ path: ch.path, reason: 'blocked' }); return; }
+      if (_isPathBlocked(ch.path)) {
+        var reason = ch.op === 'push' && _managedFactionWrite(ch.path) ? _validateGenericPushElement(ch.path, ch.value).reason : 'blocked';
+        failed.push({ path: ch.path, reason: reason }); return;
+      }
       var result;
       var hasValue = Object.prototype.hasOwnProperty.call(ch, 'value');
       var hasDelta = Object.prototype.hasOwnProperty.call(ch, 'delta');
       var op = ch.op == null || ch.op === '' ? (hasValue ? 'set' : (hasDelta ? 'delta' : '')) : String(ch.op).toLowerCase();
       if (op === 'push') {
         if (!hasValue) { failed.push({ path: ch.path, reason: 'push requires value' }); return; }
-        result = _applyPathPush(obj, ch.path, ch.value);
+        result = _applyPathPush(obj, ch.path, ch.value, ch, militaryOpts);
       } else if (op === 'set') {
         if (!hasValue) { failed.push({ path: ch.path, reason: 'set requires value' }); return; }
         result = _applyPathSet(obj, ch.path, ch.value, ch.reason);
@@ -720,6 +724,32 @@
     /_savedKeju|_savedCourtRecords|_savedWentianHistory/i
   ];
 
+
+  // 通用字段不能取代立国、易主、消长、宗藩、战和与盟约。检查整行，不能先改一半。
+  // 语义更新显式剥离 leader 等镜像后仍经普通路径闸；人际关系、宗族关系不是这里的对象。
+  function _managedFactionWrite(path, value, route) {
+    var p = String(path).replace(/\[([^\]]+)\]/g, '.$1').replace(/[\s'"_+\-]/g, '').toLowerCase()
+      .replace(/^gm\./, '').split('.').filter(Boolean);
+    var root = p[0];
+    if (/^(?:factionrelations(?:map)?|savedfactionrelations(?:map)?|activewars|wartruces|truces|treaties|战争|盟约|停战|势力关系)$/.test(root)) return true;
+    if (!/^(?:facs|factions?|fac|势力)$/.test(root)) return false;
+    if (p.length < 3 && !route) return true;
+    var identity = /^(?:id|name|label|aliases|facid|factionid|leaderid|leadercharacterid|head|isplayer|isplayerfaction|player|alive|destroyed|defeated|dissolvedturn|编号|名号|已亡)$/;
+    var ledger = /^(?:relations?|relation(?:delta|s)?|factionrelations(?:map)?|playerrelation(?:delta)?|attitude(?:shift)?|allies|allyids|enemies|neutrals|alliances?|allianceids|treatyallianceids|treat(?:y|ies)|treatypartners?|treatypartnerids|activewars|wartruces|truces|vassal(?:s|ids?|type|terms|loyalty|autonomy)?|tribute(?:rate|exemption|exemptuntil)?|(?:liege|suzerain|overlord)(?:id|name|faction|factionid)?|势力关系|关系|对玩家关系|态度|盟友|敌人|宗主(?:国|势力)?|藩属|附庸|贡率|条约|盟约|停战|战事)$/;
+    function blocked(parts, v, depth) {
+      if (depth > 24 || parts.some(function(k){return ledger.test(k);})) return true;
+      var key = parts.join('.');
+      if (identity.test(parts[0]) && !(route === 'create' && key === 'name')) return true;
+      if (/^(?:leaderinfo|leadership)\.id$/.test(key)) return true;
+      if (/^(?:leader|ruler|newleader|leadername|leaderinfo\.name|leadership\.(?:leader|ruler|newleader))$/.test(key) &&
+          !(route === 'semantic' || route === 'create' && key === 'leader')) return true;
+      return v !== null && typeof v === 'object' && Object.keys(v).some(function(n) {
+        var names = n.replace(/\[([^\]]+)\]/g, '.$1').replace(/[\s'"_+\-]/g, '').toLowerCase().split('.').filter(Boolean);
+        return blocked(parts.concat(names), v[n], depth+1);
+      });
+    }
+    return blocked(p.slice(2), value, 0);
+  }
   function _isPathBlocked(path) {
     if (!path) return true;
     // 归一化后再对禁区：apply 端在检查之后才剥 GM./vars./空白前缀·裸测原始串可被「GM.turn」这类写法穿透(2026-07-04 审查定罪)
@@ -728,6 +758,7 @@
       var _norm = _normalizeCoreVarPath(String(path));
       if (_norm && probes.indexOf(_norm) < 0) probes.push(_norm);
     } catch (_e) { return true; }
+    if (probes.some(function(path) { return _managedFactionWrite(path); })) return true;
     if (BLOCKED_PATHS.some(function(re) { return probes.some(function(p) { return re.test(p); }); })) return true;
 
     return probes.some(function(raw) {
@@ -777,6 +808,7 @@
     applyDeclaredPathChanges: _applyDeclaredPathChanges,
     isPlainObject: _isPlainObject,
     validateNestedJsonValue: _validateNestedJsonValue,
+    managedFactionWrite: _managedFactionWrite,
     isPathBlocked: _isPathBlocked
   };
 

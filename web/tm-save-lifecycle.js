@@ -100,7 +100,7 @@ function _tmReconcileFactionLivingWorld(gm, p) {
   delete gm._factionLivingWorldSetByUser;
 }
 
-function _tmNormalizeCoreWorldCollections(gm) {
+function _tmNormalizeCoreWorldCollections(gm, p) {
   if (!gm || typeof gm !== 'object') {
     var rootError = new Error('存档 gameState 不是可恢复的对象');
     rootError.code = 'save-core-schema-invalid';
@@ -145,6 +145,9 @@ function _tmNormalizeCoreWorldCollections(gm) {
   }
   normalizeObject('vars');
   normalizeObject('rels');
+  if (typeof _tmDropMisimportedScenarioRelation === 'function' && _tmDropMisimportedScenarioRelation(gm, p)) {
+    diagnostics.push({ field: 'rels', action: 'remove-unnamed-scenario-pair-key' });
+  }
   normalizeArray('chars');
   normalizeArray('facs');
   normalizeArray('officeTree');
@@ -172,7 +175,7 @@ function _ensureGMDefaults(GM, P) {
   GM = GM || (typeof window !== 'undefined' ? window.GM : null);
   P = P || (typeof window !== 'undefined' ? window.P : null);
   if (!GM) return;
-  _tmNormalizeCoreWorldCollections(GM);
+  _tmNormalizeCoreWorldCollections(GM, P);
   var populationSchema = typeof window !== 'undefined' && window.TM && window.TM.PopulationSchema;
   if (!populationSchema || typeof populationSchema.normalize !== 'function') {
     var populationSchemaError = new Error('人口 schema provider 未加载，拒绝规范化世界');
@@ -195,6 +198,9 @@ function _ensureGMDefaults(GM, P) {
   if (!GM.techTree) GM.techTree = [];
   if (!GM.civicTree) GM.civicTree = [];
   if (!GM.memorials) GM.memorials = [];
+  if (Array.isArray(GM.memorials) && typeof _tmNormalizeOpeningMemorial === 'function') {
+    GM.memorials.forEach(function(m){ _tmNormalizeOpeningMemorial(m, GM.sid); });
+  }
   if (!GM.qijuHistory) GM.qijuHistory = [];
   if (!GM.jishiRecords) GM.jishiRecords = [];
   if (!GM.biannianItems) GM.biannianItems = [];
@@ -226,8 +232,9 @@ function _ensureGMDefaults(GM, P) {
   if (!GM.pendingConsequences) GM.pendingConsequences = [];
   if (!GM.turnChanges) GM.turnChanges = { variables: [], characters: [], factions: [], parties: [], classes: [], military: [], map: [] };
   if (!GM.historicalEvents) GM.historicalEvents = [];
+  if (typeof _tmSeedHistoryBackground === 'function') _tmSeedHistoryBackground(GM, P);
   if (!GM.playerPendingTasks) GM.playerPendingTasks = [];
-  if (!GM.factionRelations) GM.factionRelations = [];
+  // 两方关系在旧镜像还原后一次导入。
   if (!GM.factionEvents) GM.factionEvents = [];
   if (!GM._factionHistory) GM._factionHistory = [];
   if (!GM._factionUndercurrents) GM._factionUndercurrents = [];
@@ -725,7 +732,7 @@ function _prepareGMForSave(GM, P, options) {
   if (!skipMirrors._savedMapData && _mapForSave) GM._savedMapData = _safeClone(_mapForSave);
   if (GM.npcContext) GM._savedNpcContext = _safeClone(GM.npcContext);
   if (GM.pendingConsequences && GM.pendingConsequences.length > 0) GM._savedPendingConsequences = _safeClone(GM.pendingConsequences);
-  if (GM.factionRelations && GM.factionRelations.length > 0) GM._savedFactionRelations = _safeClone(GM.factionRelations);
+  // 不再另存扁平关系投影。
   if (GM.factionEvents && GM.factionEvents.length > 0) GM._savedFactionEvents = _safeClone(GM.factionEvents);
   if (GM._factionHistory && GM._factionHistory.length > 0) GM._savedFactionHistory = _safeClone(GM._factionHistory);
   if (GM._factionUndercurrentsHistory && GM._factionUndercurrentsHistory.length > 0) GM._savedFacUndHist = _safeClone(GM._factionUndercurrentsHistory);
@@ -738,7 +745,11 @@ function _prepareGMForSave(GM, P, options) {
   // 文事系统存档
   if (!skipMirrors._savedCulturalWorks && Array.isArray(GM.culturalWorks)) GM._savedCulturalWorks = _safeClone(GM.culturalWorks);
   if (GM._forgottenWorks && GM._forgottenWorks.length > 0) GM._savedForgottenWorks = _safeClone(GM._forgottenWorks);
-  if (!skipMirrors._savedFactionRelationsMap && GM.factionRelationsMap && Object.keys(GM.factionRelationsMap).length > 0) GM._savedFactionRelationsMap = _safeClone(GM.factionRelationsMap);
+  // 旧直接调用允许传浅副本，须就地断开对活账的引用。正式写盘起手已脱离，无需再克隆。
+  // 只保留这份独立的正式账，不另存旧镜像。
+  if (!skipMirrors._savedFactionRelationsMap && GM !== _liveGM && GM.factionRelationsMap && Object.keys(GM.factionRelationsMap).length) {
+    GM.factionRelationsMap = _safeClone(GM.factionRelationsMap); // arch-ok legacy full preparation owns its detached relation graph
+  }
   if (!skipMirrors._savedEdictLifecycle && GM._edictLifecycle && GM._edictLifecycle.length > 0) GM._savedEdictLifecycle = _safeClone(GM._edictLifecycle);
   // 旧账 GM._activeRevolts 11-21 删旧后不再有人写；旧档读进来、还没过回合折算（tm-revolt-band.js convertLegacy）就存档的，照旧带上，折算时用
   if (GM._activeRevolts && GM._activeRevolts.length > 0) GM._savedActiveRevolts = _safeClone(GM._activeRevolts);
@@ -890,9 +901,13 @@ function _tmShowDesktopLoadFallback(files) {
 
 doSaveGame=async function(){
   await _tmAwaitLoadBarrier();
+  var lease = _tmCaptureWorldLease();
+  function current(){ return _tmWorldLeaseCurrent(lease) && !GM._endTurnCommitPending && !GM._endTurnBusy && !window._tmWorldRollbackActive; }
+  if(!current()){toast('回合尚未提交，请待结算完成后再保存。');return false;}
   if(!GM.running){toast("\u8BF7\u5148\u5F00\u59CB\u6E38\u620F");return;}
   if (typeof _awaitPostTurnJobsForSave === 'function') await _awaitPostTurnJobsForSave();
 
+  if(!current())return false;
   if(_tmHasNativeFs()){
     // 桌面端：面板UI
     var sc=findScenarioById(GM.sid);
@@ -900,7 +915,7 @@ doSaveGame=async function(){
     var list=await window.tianming.listSaves();
     var files=list.success?list.files.filter(function(f){return f.name!=="__autosave__";}):[];
     files.sort(function(a,b){return (b.modified||0)-(a.modified||0);});
-    _tmShowDesktopSavePanel(files, defName);
+    if(current()) _tmShowDesktopSavePanel(files, defName);
   }else{
     // 浏览器端：直接导出
     var sc2=findScenarioById(GM.sid);
@@ -921,7 +936,9 @@ window.desktopDoSave=async function(){
   var _givenName = arguments[0];
   var sequence = operation._sequence = (operation._sequence || 0) + 1;
   var lease = _tmCaptureWorldLease();
-  function current(){return operation._sequence === sequence && _tmWorldLeaseCurrent(lease);}
+  function current(){return operation._sequence === sequence && _tmWorldLeaseCurrent(lease) &&
+    !GM._endTurnCommitPending && !GM._endTurnBusy && !window._tmWorldRollbackActive;}
+  if(!current()){toast('回合尚未提交，请待结算完成后再保存。');return false;}
   try{
     var name=(typeof _givenName==="string"?_givenName:(_$("save-name-inp").value||"")).trim();
     if(!name){toast("\u8BF7\u8F93\u5165\u5B58\u6863\u540D");return false;}
@@ -1011,6 +1028,7 @@ function _restoreSavedFields(options) {
   if (GM._savedAiDigest) { GM._aiScenarioDigest = GM._savedAiDigest; delete GM._savedAiDigest; }
   // 恢复诏令追踪字段
   if (GM._savedEdictTracker) { GM._edictTracker = GM._savedEdictTracker; delete GM._savedEdictTracker; }
+  if (typeof TM !== 'undefined' && TM.EdictOutcomes && TM.EdictOutcomes.restoreCourtDelivery) TM.EdictOutcomes.restoreCourtDelivery(GM);
   // 恢复诏令草稿到 textarea（兼同步新前端草稿桥；空档清旧框防跨档串稿；定时器核验读档代次）
   var _restoredEdictDrafts = null;
   if (GM._savedEdictDrafts) {
@@ -1081,6 +1099,8 @@ function _restoreSavedFields(options) {
   if (GM._savedBattleHistory) { GM.battleHistory = GM._savedBattleHistory; delete GM._savedBattleHistory; }
   if (GM._savedActiveWars) { GM.activeWars = GM._savedActiveWars; delete GM._savedActiveWars; }
   if (GM._savedTreaties) { GM.treaties = GM._savedTreaties; delete GM._savedTreaties; }
+  // 旧约曾抄下未执行的惩罚；只清运行约，不动剧本模板、签名与条款。
+  if (Array.isArray(GM.treaties)) GM.treaties.forEach(function(t) { if (t && _tmHasOwn(t, 'breakPenalty')) delete t.breakPenalty; });
   if (GM._savedDiplomaticMissions) { GM._diplomaticMissions = GM._savedDiplomaticMissions; delete GM._savedDiplomaticMissions; }
   if (GM._savedForeshadowings) { GM._foreshadowings = GM._savedForeshadowings; delete GM._savedForeshadowings; }
   if (GM._savedTensionHistory) { GM._tensionHistory = GM._savedTensionHistory; delete GM._savedTensionHistory; }
@@ -1174,7 +1194,7 @@ function _restoreSavedFields(options) {
   if (GM._savedMapData) { GM.mapData = GM._savedMapData; delete GM._savedMapData; }
   if (GM._savedNpcContext) { GM.npcContext = GM._savedNpcContext; delete GM._savedNpcContext; }
   if (GM._savedPendingConsequences) { GM.pendingConsequences = GM._savedPendingConsequences; delete GM._savedPendingConsequences; }
-  if (GM._savedFactionRelations) { GM.factionRelations = GM._savedFactionRelations; delete GM._savedFactionRelations; }
+  // 旧抄本与本体在下方一起解。
   if (GM._savedFactionEvents) { GM.factionEvents = GM._savedFactionEvents; delete GM._savedFactionEvents; }
   if (GM._savedFactionHistory) { GM._factionHistory = GM._savedFactionHistory; delete GM._savedFactionHistory; }
   if (GM._savedFacUndHist) { GM._factionUndercurrentsHistory = GM._savedFacUndHist; delete GM._savedFacUndHist; }
@@ -1188,7 +1208,21 @@ function _restoreSavedFields(options) {
   if (_workRestore || GM._savedCulturalWorks) GM.culturalWorks = _tmRestoredCulturalWorks(GM, _workRestore);
   if (Object.prototype.hasOwnProperty.call(GM, '_savedCulturalWorks')) delete GM._savedCulturalWorks;
   if (GM._savedForgottenWorks) { GM._forgottenWorks = GM._savedForgottenWorks; delete GM._savedForgottenWorks; }
-  if (GM._savedFactionRelationsMap) { GM.factionRelationsMap = GM._savedFactionRelationsMap; delete GM._savedFactionRelationsMap; }
+  var oldRows = Object.getOwnPropertyDescriptor(GM, 'factionRelations');
+  var flat = oldRows && oldRows.value && oldRows.value.length ? oldRows.value : GM._savedFactionRelations;
+  var rich = GM.factionRelationsMap && Object.keys(GM.factionRelationsMap).length ? GM.factionRelationsMap : GM._savedFactionRelationsMap;
+  var privateRows = Array.isArray(GM.facs) && GM.facs.some(function(f) {
+    return f && (f.relations || f._factionRelations || f.allies || f.enemies || f.neutrals);
+  });
+  if (flat || rich || privateRows) TM.Factions.importRelations(GM, flat, rich);
+  if (Array.isArray(GM.facs) && GM.facs.length && (GM.factionRelationsMap || GM.facs.some(function(f) {
+    return f && Object.prototype.propertyIsEnumerable.call(f,'playerRelation');
+  }))) TM.Factions.migratePerspective(GM,P);
+  if (Array.isArray(GM.facs) && GM.facs.some(function(f) {
+    return f && (f.liege || f.liegeId || f._effectiveTributeRate!=null || Object.prototype.propertyIsEnumerable.call(f,'vassals'));
+  })) TM.Vassals.migrate(GM,P);
+  delete GM._savedFactionRelations;
+  delete GM._savedFactionRelationsMap;
   if (GM._savedEdictLifecycle) { GM._edictLifecycle = GM._savedEdictLifecycle; delete GM._savedEdictLifecycle; }
   if (GM._savedActiveRevolts) { GM._activeRevolts = GM._savedActiveRevolts; delete GM._savedActiveRevolts; }
   if (GM._savedRevoltPrecursors) { GM._revoltPrecursors = GM._savedRevoltPrecursors; delete GM._savedRevoltPrecursors; }
@@ -1198,6 +1232,10 @@ function _restoreSavedFields(options) {
   // 7.4: 历史索引恢复
   if (GM._savedHistoryIndex) { GM._historyIndex = GM._savedHistoryIndex; delete GM._savedHistoryIndex; }
   if (GM._savedHistoryIndexCursor) { GM._historyIndexCursor = GM._savedHistoryIndexCursor; delete GM._savedHistoryIndexCursor; }
+  if (Array.isArray(GM.chars) && GM.chars.some(function(ch) {
+    return ch && ('_refugee' in ch || '_refugeeTurn' in ch || Array.isArray(ch._factionHistory) &&
+      ch._factionHistory.some(function(h) { return h && (h.fled || h.to === '' && !ch.faction && ch.factionId); }));
+  })) TM.FactionMembership.restoreDepartures(GM);
 }
 
 // 机器级 AI 偏好字段·属"玩家设置"而非"局内状态"·读档时不应被存档快照覆盖(同 tm_api 保护逻辑)
@@ -1785,6 +1823,11 @@ async function _fullLoadGameApplyImpl(data, loadOptions, _loadTxn){
     GM.busy = true;
     GM._loadHydrationPending = true;
     GM._endTurnBusy = false;
+    // 旧档从双槽写入时点取快照，不继承该页面的保存闸、终局弹窗或未结束的后朝闭包。
+    delete GM._endTurnCommitPending; // arch-ok: load clears legacy transient transaction state
+    delete GM._pendingCommittedTurnResult; // arch-ok: load clears legacy transient presentation
+    delete GM._pendingShijiModal; // arch-ok: load clears legacy transient court closure
+    delete GM._isPostTurnCourt; // arch-ok: load clears legacy transient court flag
     if(GM._rngState && typeof restoreRng === 'function') restoreRng(GM._rngState);
     // 兼容旧存档：旧版本将ChronicleSystem序列化数据错误地写入GM._chronicle（覆盖了原本的数组）——检测并迁移
     if (GM._chronicle && !Array.isArray(GM._chronicle) && typeof GM._chronicle === 'object'
@@ -2086,23 +2129,30 @@ if(_tmHasNativeFs()){
   })();};
 
   window.desktopLoadSave=async function(name){
-    showLoading("\u8BFB\u53D6\u5B58\u6863...",30);
+    var isAuto = !!(name && name.desktopAutoSave === true);
+    var read = typeof SaveManager !== 'undefined' && SaveManager.beginRead &&
+      SaveManager.beginRead(isAuto ? 'deskauto' : 'desk:' + String(name && name.name || name), true);
+    if (read === null) return false;
     try{
-      var isAuto = !!(name && name.desktopAutoSave === true);
+      showLoading("\u8BFB\u53D6\u5B58\u6863...",30);
       var r=isAuto ? await window.tianming.loadAutoSave() : await window.tianming.loadProject(name);
+      if (read && !read.current()) return false;
       if(r.success&&r.data){
         var savedGame = r.data.gameState && (r.data.gameState.GM || r.data.gameState);
-        if (isAuto && (!savedGame || !savedGame.running)) { hideLoading(); toast('暂无可恢复的桌面自动存档'); return false; }
+        if (isAuto && (!savedGame || !savedGame.running)) { toast('暂无可恢复的桌面自动存档'); return false; }
         showLoading("\u6062\u590D...",70);
         try {
-          await fullLoadGame(r.data, { source: isAuto ? 'desktop-autosave-manual' : 'desktop-save', autoSaveSessionToken: isAuto ? (r.sessionToken || '') : '' });
+          if (read && !read.claim()) return false;
+          if (await fullLoadGame(r.data, { source: isAuto ? 'desktop-autosave-manual' : 'desktop-save', autoSaveSessionToken: isAuto ? (r.sessionToken || '') : '' }) === false) return false;
           if (isAuto && typeof closeSaveManager === 'function') closeSaveManager();
           return true;
         }
         catch (_lpE) { console.error('[loadProject] 恢复失败', _lpE); toast('恢复失败: ' + (_lpE.message||_lpE)); return false; }
-        finally { hideLoading(); }
-      }else{hideLoading();toast(isAuto ? '暂无可恢复的桌面自动存档' : "\u52A0\u8F7D\u5931\u8D25");return false;}
-    }catch(e){hideLoading();toast("\u5931\u8D25: "+e.message);return false;}
+      }else{toast(isAuto ? '暂无可恢复的桌面自动存档' : '加载失败');return false;}
+    }catch(e){
+      if (!read || read.current()) toast('失败: '+e.message);
+      return false;
+    }finally{ if (read) read.finish(); else hideLoading(); }
   };
 
   window.desktopDeleteSave=async function(ref){
@@ -2490,6 +2540,8 @@ function _tmSaveSnapshotSkipKeys(){
     _sysCacheMode:1, _sysCacheLen:1, _saveMeta:1,
     // Promise/lease jobs may retain gmRef and form cycles; they are runtime coordination, never world state.
     _postTurnJobs:1, _postTurnDetachedJobs:1,
+    busy:1, _endTurnBusy:1, _endTurnCommitPending:1, _pendingCommittedTurnResult:1,
+    _pendingShijiModal:1, _isPostTurnCourt:1,
     _facIndex:1, _savedMapData:1, _savedAdminHierarchy:1,
     // ── 案二·GM 活字段的冗余 _saved* 镜像(按 T54 体积降序·活字段孪生已入档) ──
     _savedConvArchive:1, _savedMemoryArchiveFull:1, _savedLetters:1,
