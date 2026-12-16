@@ -1,16 +1,36 @@
 'use strict';
-// 山河境网格复用边距回归锁（治「zoom-out 每帧、平移每 ~200px 就全量重建地形网格」）：
-//   engine._grid 判旧 bounds 是否仍包含需求矩形的条件是 req ⊆ bounds。
-//   req 半宽 = 0.51*ww + 4；bounds 半宽 = 0.51*ww_old + k*ww_old（quantum 对齐只向外扩）。
-//   同一 step 档位内 span 最大可扩到 √2 倍 → 要 k >= 0.211 才不重建。
-const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+// 山河境网格复用回归锁（治「zoom-out 每帧、平移每 ~200px 就全量重建地形网格」）：
+//   把真实的 engine.js 装进沙箱，直接驱动 Renderer.prototype._grid（伪 this + 假 GL），
+//   断言同一 step 档位内的缩小（span 变大）与约 0.2 视口宽的平移都不重建，跨档/远平移才重建。
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const src = fs.readFileSync(path.join(__dirname, '../vendor/shanhe25d/engine.js'), 'utf8');
-const m = src.match(/const quantum=step\*16,px=Math\.max\(ww\*\.(\d+),step\*24\),py=Math\.max\(hh\*\.(\d+),step\*24\);/);
-assert(m, 'engine._grid 的 bounds 外扩式应保持可读（px=ww*.<k>, py=hh*.<k>）');
-const kx = Number('0.' + m[1]), ky = Number('0.' + m[2]), ww = 1000;
-const need = 0.51 * ww * Math.SQRT2 + 4, have = 0.51 * ww + kx * ww;
-assert(have >= need, `缩放档位内复用不足：${have} < ${need}（k=${kx}）`);
-assert(ky >= 0.211, `纵向边距 k=${ky} 不足以覆盖 √2 档位`);
-assert(kx >= 0.2 && ky >= 0.2, '平移复用余量应至少约 0.2 视口宽');
-assert(kx <= 0.6 && ky <= 0.6, '边距过大会白白放大每帧三角形数');
-console.log(`PASS shanhe grid reuse margin: k=${kx}/${ky}, zoom-out span √2 within one step level stays covered (${Math.round(have)} >= ${Math.round(need)})`);
+const ctx = { console, document: { createElement: () => ({ width: 0, height: 0, getContext: () => ({}) }) }, Path2D: function () {}, window: undefined };
+ctx.globalThis = ctx;
+vm.runInNewContext(src, ctx, { filename: 'engine.js' });
+const Renderer = ctx.TMShanhe25D && ctx.TMShanhe25D.Renderer;
+assert(Renderer && typeof Renderer.prototype._grid === 'function', '引擎应导出 Renderer._grid');
+const gl = { ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, DYNAMIC_DRAW: 3, STATIC_DRAW: 4, bindVertexArray() {}, bindBuffer() {}, bufferData() {} };
+const r = {
+  _defer: false, gl, lost: false, width: 1200, height: 800,
+  view: { center: [109, 32], span: 40, tilt: 40, bearing: 0 },
+  gain: 0.6, options: { quality: 'normal' },
+  bounds: null, _gridStep: 0, _gridQuality: null, gridRevision: 0,
+  work: { gridBuilds: 0 }, terrainVAO: 1, gridBuffer: 2, indexBuffer: 3,
+  _rivers() {}, _coast() {}, _uploadOverlay() {}
+};
+const grid = () => Renderer.prototype._grid.call(r);
+assert.equal(grid(), true, '首帧应建网格');
+assert.equal(r.work.gridBuilds, 1);
+assert.equal(grid(), false, '同一视图重复调用不应重建');
+assert.equal(r.work.gridBuilds, 1);
+const step = r._gridStep;
+r.view.span = 42; // 同一 step 档位内缩小约 5%（档位跨度 √2）
+assert.equal(grid(), false, '同一 step 档位内 zoom-out 不应重建网格');
+assert.equal(r._gridStep, step, 'span 42 仍应停在原 step 档位');
+assert.equal(r.work.gridBuilds, 1);
+r.view.span = 40; r.view.center = [117, 32]; // 东移 8 度 = 0.2 * span
+assert.equal(grid(), false, '约 0.2 视口宽的平移不应重建网格');
+r.view.center = [139, 32]; // 东移 30 度，远超复用余量
+assert.equal(grid(), true, '大幅平移后应重建网格');
+assert.equal(r.work.gridBuilds, 2);
+console.log('PASS shanhe grid reuse margin: same-step zoom-out and 0.2-viewport pan reuse grid; far pan rebuilds (builds=' + r.work.gridBuilds + ')');

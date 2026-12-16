@@ -2,10 +2,10 @@
   "config": {
     "marker": "design-ok"
   },
-  "updatedAt": "2026-09-26T09:45:54.617Z",
+  "updatedAt": "2026-12-16T09:03:42.829Z",
   "totals": {
-    "colors": 10796,
-    "fontSizes": 4588
+    "colors": 10707,
+    "fontSizes": 4501
   },
   "files": {
     "editor-details.js": {
@@ -41,7 +41,7 @@
       "fontSizes": 18
     },
     "phase8-formal-bridge-styles.js": {
-      "colors": 377,
+      "colors": 372,
       "fontSizes": 0
     },
     "phase8-formal-bridge.js": {
@@ -81,7 +81,7 @@
       "fontSizes": 0
     },
     "styles.css": {
-      "colors": 3998,
+      "colors": 3986,
       "fontSizes": 1487
     },
     "tm-ai-infra.js": {
@@ -102,7 +102,7 @@
     },
     "tm-authority-ui.js": {
       "colors": 12,
-      "fontSizes": 50
+      "fontSizes": 49
     },
     "tm-battle-embed.js": {
       "colors": 6,
@@ -138,7 +138,7 @@
     },
     "tm-chaoyi-changchao.js": {
       "colors": 0,
-      "fontSizes": 7
+      "fontSizes": 2
     },
     "tm-chaoyi-tinyi.js": {
       "colors": 3,
@@ -173,8 +173,8 @@
       "fontSizes": 15
     },
     "tm-content-manager.js": {
-      "colors": 305,
-      "fontSizes": 84
+      "colors": 301,
+      "fontSizes": 80
     },
     "tm-corruption-extras.js": {
       "colors": 5,
@@ -349,16 +349,16 @@
       "fontSizes": 30
     },
     "tm-launch.js": {
-      "colors": 19,
-      "fontSizes": 19
+      "colors": 18,
+      "fontSizes": 15
     },
     "tm-lizhi-panel.js": {
-      "colors": 17,
-      "fontSizes": 34
+      "colors": 16,
+      "fontSizes": 29
     },
     "tm-map-system.js": {
       "colors": 71,
-      "fontSizes": 8
+      "fontSizes": 7
     },
     "tm-mechanics-world.js": {
       "colors": 0,
@@ -402,7 +402,7 @@
     },
     "tm-office-editor.js": {
       "colors": 45,
-      "fontSizes": 62
+      "fontSizes": 54
     },
     "tm-office-panel.js": {
       "colors": 48,
@@ -425,8 +425,8 @@
       "fontSizes": 186
     },
     "tm-patches.js": {
-      "colors": 54,
-      "fontSizes": 161
+      "colors": 50,
+      "fontSizes": 148
     },
     "tm-pause-fab.js": {
       "colors": 23,
@@ -437,8 +437,8 @@
       "fontSizes": 7
     },
     "tm-player-core.js": {
-      "colors": 156,
-      "fontSizes": 153
+      "colors": 107,
+      "fontSizes": 125
     },
     "tm-player-settings.js": {
       "colors": 11,
@@ -447,10 +447,6 @@
     "tm-player-tools.js": {
       "colors": 10,
       "fontSizes": 46
-    },
-    "tm-prophecy.js": {
-      "colors": 4,
-      "fontSizes": 7
     },
     "tm-renwu-tuzhi.js": {
       "colors": 372,
@@ -463,10 +459,6 @@
     "tm-reported-view.js": {
       "colors": 2,
       "fontSizes": 1
-    },
-    "tm-revolt-inference.js": {
-      "colors": 5,
-      "fontSizes": 0
     },
     "tm-save-lifecycle.js": {
       "colors": 3,
@@ -534,7 +526,7 @@
     },
     "tm-topbar-vars.js": {
       "colors": 6,
-      "fontSizes": 149
+      "fontSizes": 144
     },
     "tm-traits-data.js": {
       "colors": 9,
@@ -546,11 +538,11 @@
     },
     "tm-utils.js": {
       "colors": 1,
-      "fontSizes": 2
+      "fontSizes": 0
     },
     "tm-var-drawers.js": {
-      "colors": 46,
-      "fontSizes": 136
+      "colors": 42,
+      "fontSizes": 132
     },
     "tm-wendui-persona-views.js": {
       "colors": 0,

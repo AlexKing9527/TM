@@ -21,8 +21,9 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const VERSION = String((pkg.build && pkg.build.buildVersion) || pkg.version || '').trim();
 
 // 1.3.4.10 已知完好包的资产下限；低于此数就是 1.3.4.9 丢图事故的形状。
+// PNG 下限按 916aa4bd（压缩绍宋画像/字体，部分 png→webp）后的全量树校正：png 536 / assets 564。
 const MIN_ASSETS = 554;
-const MIN_PNG = 538;
+const MIN_PNG = 536;
 
 const checks = [
   { id: 'G1', label: '架构守卫（伞形）', script: 'web/scripts/lint-arch-all.js' },

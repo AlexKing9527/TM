@@ -704,7 +704,8 @@ async function _callAIMessagesStreamDirect(messages, maxTok, opts) {
     var full = '';
     var streamUsage = null;
     // SSE body 空闲超时：header 到达后若长时间无 chunk 且未 [DONE]，避免 reader.read() 永久挂起（2026-12-12）
-    var _sseIdleMs = 90000, _sseIdleTimer = null, _sseIdleReject = null;
+    // 2026-12-16：90s 会误杀长思考——服务商开思考时首个 delta 前可能静默 >90s；抬到 240s，与 thinking 首响应上限对齐
+    var _sseIdleMs = 240000, _sseIdleTimer = null, _sseIdleReject = null;
     var _sseIdle = new Promise(function(_r, rej){ _sseIdleReject = rej; }); _sseIdle.catch(function(){});
     function _sseArmIdle(){ clearTimeout(_sseIdleTimer); _sseIdleTimer = setTimeout(function(){ var e = new Error('流式响应中途无数据（空闲超时）'); e.name='TimeoutError'; e.code='AI_SSE_IDLE'; _sseIdleReject(e); ctrl.abort(e); }, _sseIdleMs); }
     _sseArmIdle();

@@ -403,7 +403,7 @@ input,textarea,select{pointer-events:auto!important;position:relative;z-index:10
 #launch{padding:0;justify-content:flex-start;overflow:hidden;background:#070604;}
 #launch::before,#launch::after{display:none;}
 .home-stage{position:relative;min-height:100vh;width:100%;overflow:hidden;padding:34px 22px 68px;background:#070604;color:#f3e7bd;font-family:"LXGW WenKai","STKaiti","KaiTi","Microsoft YaHei",sans-serif;box-sizing:border-box;}
-.home-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0.48),rgba(0,0,0,0.28) 32%,rgba(0,0,0,0.72)),radial-gradient(circle at 52% 46%,rgba(252,222,147,0.1),transparent 34%);transform:scale(1.012);}
+.home-stage::before{content:"";position:absolute;inset:0;pointer-events:none;--hs-a:rgba(0,0,0,0.48);--hs-b:rgba(0,0,0,0.28);--hs-c:rgba(0,0,0,0.72);--hs-d:rgba(252,222,147,0.1);background:linear-gradient(180deg,var(--hs-a),var(--hs-b) 32%,var(--hs-c)),radial-gradient(circle at 52% 46%,var(--hs-d),transparent 34%);transform:scale(1.012);}
 .home-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,0.46) 88%),linear-gradient(90deg,rgba(0,0,0,0.74),transparent 17%,transparent 83%,rgba(0,0,0,0.72));mix-blend-mode:multiply;}
 .home-ylian{position:absolute;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:"STKaiti","KaiTi","楷体",serif;font-size:15px;color:rgba(215,185,104,0.42);letter-spacing:0.72em;line-height:2.45;text-shadow:0 0 18px rgba(0,0,0,0.82);pointer-events:none;user-select:none;z-index:2;}
 /* 2026-07-04 菜单重做：clamp 防出界（1500 宽下 calc(50%-755px) 为负·笔记本上对联被裁） */
@@ -550,7 +550,7 @@ input,textarea,select{pointer-events:auto!important;position:relative;z-index:10
   .home-foot .f-right{justify-content:center;flex-wrap:wrap;}
 }
 @media (prefers-reduced-motion:reduce){
-  .home-stage::before{background:linear-gradient(180deg,rgba(0,0,0,0.48),rgba(0,0,0,0.28) 32%,rgba(0,0,0,0.72)),radial-gradient(circle at 52% 46%,rgba(252,222,147,0.1),transparent 34%);}
+  .home-stage::before{background:linear-gradient(180deg,var(--hs-a),var(--hs-b) 32%,var(--hs-c)),radial-gradient(circle at 52% 46%,var(--hs-d),transparent 34%);}
   .home-card,.home-tools button{transition:none !important;}
 }
 
@@ -4586,7 +4586,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;o
 .settings-bg{position:fixed;inset:0;z-index:1002;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;}
 .settings-bg.show{display:flex;animation:fi 0.25s var(--ease);}
 /* 2026-07-04 设置重做「典章」：浮窗→全屏页·书房场景底图（复用菜单页资产）+居中版心+四角花 */
-.settings-box{position:relative;background:linear-gradient(180deg,rgba(7,6,4,0.86),rgba(7,6,4,0.74) 34%,rgba(7,6,4,0.90)),#0a0806;border:0;border-radius:0;width:100vw;height:100vh;max-height:100vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:none;animation:fi 0.25s var(--ease);}
+.settings-box{position:relative;--sb-a:rgba(7,6,4,0.86);--sb-b:rgba(7,6,4,0.74);--sb-c:rgba(7,6,4,0.90);--sb-d:#0a0806;background:linear-gradient(180deg,var(--sb-a),var(--sb-b) 34%,var(--sb-c)),var(--sb-d);border:0;border-radius:0;width:100vw;height:100vh;max-height:100vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:none;animation:fi 0.25s var(--ease);}
 .settings-box::before,.settings-box::after{content:"";position:absolute;width:24px;height:24px;border-color:rgba(240,219,154,0.55);pointer-events:none;z-index:6;}
 .settings-box::before{top:12px;left:12px;border-top:1px solid;border-left:1px solid;}
 .settings-box::after{right:12px;bottom:12px;border-right:1px solid;border-bottom:1px solid;}
@@ -5625,10 +5625,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;o
 /* 邸报半透明黑底·盖住地图背景保证文字可读（改到真实元素 #tm-phase8-event-notice·两种形态都收）
    特异性 html body + id + 2class 高于 phase8-formal-bridge-styles.js 注入的 body+id+class，同为 !important 时后者胜 */
 html body.tm-phase8-formal #tm-phase8-event-notice.tmv3-feed,
-html body.tm-phase8-formal #tm-phase8-event-notice.tm-event-notice{background:linear-gradient(180deg,rgba(12,9,6,.92),rgba(12,9,6,.84))!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;}
-.tm-cl-body,.tm-cl-foot{background-color:rgba(12,9,6,0.42)!important;}
+html body.tm-phase8-formal #tm-phase8-event-notice.tm-event-notice{--ev-a:rgba(12,9,6,.92);--ev-b:rgba(12,9,6,.84);background:linear-gradient(180deg,var(--ev-a),var(--ev-b))!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;}
+.tm-cl-body,.tm-cl-foot{--cl-bg:rgba(12,9,6,0.42);background-color:var(--cl-bg)!important;}
 /* 问对立绘三套目录都没有时的首字兜底（塞进头像框内） */
-.wd-portrait-ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:28px;min-height:28px;font-family:"STKaiti","KaiTi",serif;color:rgba(240,213,151,0.82);}
+.wd-portrait-ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:28px;min-height:28px;font-family:"STKaiti","KaiTi",serif;--wd-ph:rgba(240,213,151,0.82);color:var(--wd-ph);}
 /* 启动页邸报按钮 */
 .lt-dibao-btn{position:relative;}
 .lt-dibao-btn .tm-cl-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--vermillion-400);border-radius:50%;box-shadow:0 0 4px rgba(192,64,48,0.6);animation:badge-pulse 1.8s ease-in-out infinite;}

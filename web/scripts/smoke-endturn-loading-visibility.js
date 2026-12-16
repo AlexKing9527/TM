@@ -114,4 +114,26 @@ check(f.ids.get('tm-etl-pct').textContent === '100%', 'normal completion still r
 f.advance(700);
 check(!f.root().classList.contains('show'), 'normal completion removes the layer');
 check(!f.ids.get('loading').classList.contains('tm-etl-suppress'), 'normal completion releases the legacy loading layer');
+// —— 等待可观测 / 首字预览 / 中止按钮（2026-12-16）——
+{
+  const w = fixture();
+  let canceled = 0;
+  w.ctx._aiCancelPendingWaits = () => { canceled++; };
+  w.ctx._aiWaitSnapshot = () => [{ phase: 'headers', elapsedMs: 4200, headersReceived: false }];
+  w.ctx.GM = { _endTurnBusy: true, _isPostTurnCourt: false };
+  w.ctx.showLoading('时移事去', 10); w.advance(220);
+  w.ctx.showLoading('AI推演中·已生成 1.2k 字', 52); w.advance(220);
+  const line = w.ids.get('tm-etl-line'), phase = w.ids.get('tm-etl-phase');
+  w.ctx.TM.Endturn.Loading.previewText('臣等谨奏：北伐之议，当先定粮道，再议三路进兵，粮道为先');
+  check(/粮道为先/.test(line.textContent), '首字预览把流式中文片段写进现行事文字');
+  check(phase.textContent.includes('等待首响应 4s'), '阶段文案随 _aiWaitSnapshot 报等待首响应耗时');
+  w.ctx._aiWaitSnapshot = () => [{ phase: 'body', elapsedMs: 12500, headersReceived: true }];
+  w.advance(220);
+  check(phase.textContent.includes('已收响应·等待完整正文 13s'), '收到响应头后阶段文案切到等待完整正文');
+  const cancelBtn = w.ids.get('tm-etl-cancel');
+  check(!!cancelBtn && typeof cancelBtn.onclick === 'function', '加载层渲染可点的中止按钮');
+  cancelBtn.onclick({ preventDefault() {}, stopPropagation() {} });
+  check(canceled === 1, '中止按钮调用 _aiCancelPendingWaits');
+  w.ctx.hideLoading();
+}
 console.log('[smoke-endturn-loading-visibility] PASS assertions=' + passed);

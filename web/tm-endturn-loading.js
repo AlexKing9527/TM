@@ -108,6 +108,7 @@
   var CSS = [
     '#tm-etl{position:fixed;inset:0;z-index:996;display:none;overflow:hidden;isolation:isolate;background:#0a0704;color:#f5ead0;',
     '  --acc:228,196,117;--cin:184,74,56;',
+    '  --etl-cancel-bg:rgba(26,18,12,.72);--etl-cancel-ink:#f2e2c2;--etl-cancel-line:rgba(223,205,166,.45);--etl-cancel-bgh:rgba(120,32,24,.78);--etl-cancel-lineh:rgba(255,220,160,.7);--etl-cancel-fs:.78rem;',
     '  --etl-display:"Source Han Serif SC Heavy","Source Han Serif SC","Noto Serif CJK SC","Noto Serif SC","STZhongsong","SimSun",serif;',
     '  --etl-serif:"Source Han Serif SC","Noto Serif CJK SC","Noto Serif SC","STZhongsong","SimSun",serif;',
     '  --etl-narr:"FangSong","STFangsong","KaiTi","Kaiti SC","SimSun",serif;',
@@ -117,8 +118,8 @@
     '#tm-etl.is-finishing{transition:opacity 650ms ease;opacity:0;}',
     '#tm-etl.is-court-hidden{visibility:hidden;}',
     '.loading.tm-etl-suppress{display:none!important;}',
-    '.tm-etl-cancel{position:absolute;right:clamp(18px,3vw,42px);bottom:clamp(18px,3vw,42px);z-index:20;pointer-events:auto;cursor:pointer;background:rgba(26,18,12,.72);color:#f2e2c2;border:1px solid rgba(223,205,166,.45);border-radius:999px;padding:.5rem 1rem;font-size:.78rem;letter-spacing:.08em;font-family:var(--etl-narr);}',
-    '.tm-etl-cancel:hover{background:rgba(120,32,24,.78);border-color:rgba(255,220,160,.7);}',
+    '.tm-etl-cancel{position:absolute;right:clamp(18px,3vw,42px);bottom:clamp(18px,3vw,42px);z-index:20;pointer-events:auto;cursor:pointer;background:var(--etl-cancel-bg);color:var(--etl-cancel-ink);border:1px solid var(--etl-cancel-line);border-radius:999px;padding:.5rem 1rem;font-size:var(--etl-cancel-fs);letter-spacing:.08em;font-family:var(--etl-narr);}',
+    '.tm-etl-cancel:hover{background:var(--etl-cancel-bgh);border-color:var(--etl-cancel-lineh);}',
     /* 背景影像双缓冲 */
     '.tm-etl-bg,.tm-etl-bg-next{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;',
     '  filter:saturate(.86) contrast(1.08) brightness(.72);transform:scale(1.055);transform-origin:58% 46%;',

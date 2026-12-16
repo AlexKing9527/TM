@@ -5,15 +5,16 @@
 //   ② 运动帧跳过标签排版（全量碰撞 + 逐标签 DOM 写），并把 labelStamp 清空，
 //      保证落定后第一帧必定重排一次。
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const { functionSource } = require('./lib-perf-round1');
+const { functionSource, constSource } = require('./lib-perf-round1');
 const src = fs.readFileSync(path.join(__dirname, '../tm-shanhe-runtime.js'), 'utf8');
 let passed = 0;
 
 // ① frameDpr：拖拽中一律压到 MOTION_DPR_CAP；非拖拽沿用真实 dpr。
 {
-  const cap = Number((src.match(/const MOTION_DPR_CAP\s*=\s*(\d+(?:\.\d+)?)/) || [])[1]);
-  assert(Number.isFinite(cap) && cap > 0 && cap < 2, 'MOTION_DPR_CAP 应声明为小于 2 的正数（源码实读）');
-  const ctx = vm.createContext({ Math, Number, devicePixelRatio: 2, MOTION_DPR_CAP: cap });
+  const ctx = vm.createContext({ Math, Number, devicePixelRatio: 2 });
+  vm.runInContext('var ' + constSource(src, 'MOTION_DPR_CAP') + ';', ctx);
+  const cap = ctx.MOTION_DPR_CAP;
+  assert(Number.isFinite(cap) && cap > 0 && cap < 2, 'MOTION_DPR_CAP 应声明为小于 2 的正数（实跑取值）');
   vm.runInContext(functionSource(src, 'frameDpr'), ctx);
   assert.equal(ctx.frameDpr({ drag: { id: 1 } }), cap, '拖动中压到 MOTION_DPR_CAP');
   assert.equal(ctx.frameDpr({}), 2, '静止沿用 devicePixelRatio');

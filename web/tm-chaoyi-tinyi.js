@@ -1483,14 +1483,14 @@ function tmAskText(title, placeholder, onOk) {
   wrap.className = 'cy-input-modal';
   wrap.style.position = 'fixed';
   wrap.style.zIndex = '9999';
-  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(15,13,10,.78);display:flex;align-items:center;justify-content:center;z-index:9999;';
-  wrap.innerHTML = '<div class="cy-input-modal-card" style="width:min(440px,86vw);background:var(--bg-elev,#1a1510);border:1px solid var(--gold-400,#b8965a);border-radius:6px;padding:18px 20px;font-family:var(--font-serif,serif);box-shadow:0 12px 40px rgba(0,0,0,.6);">'
-    + '<h3 style="margin:0 0 8px;font-size:15px;color:var(--gold-300,#d9b877);letter-spacing:.08em;">' + String(title || '') + '</h3>'
-    + '<div class="hint" style="font-size:11px;color:var(--ink-500,#a89a80);margin-bottom:10px;">输入后将由陛下发言 · 留空或 Esc 取消</div>'
-    + '<textarea id="tm-ask-text-input" placeholder="' + String(placeholder || '') + '" rows="4" style="width:100%;box-sizing:border-box;background:var(--bg-paper,#241c12);border:1px solid var(--border-subtle,#5a4a30);border-radius:4px;padding:8px 10px;color:var(--ink-700,#e8d9b8);font-family:inherit;font-size:13px;margin-bottom:12px;resize:vertical;min-height:78px;"></textarea>'
+  wrap.style.cssText = 'position:fixed;inset:0;--cy-mask:rgba(15,13,10,.78);background:var(--cy-mask);display:flex;align-items:center;justify-content:center;z-index:9999;';
+  wrap.innerHTML = '<div class="cy-input-modal-card" style="--cy-card:var(--bg-elev,#1a1510);--cy-cardline:var(--gold-400,#b8965a);--cy-shadow:rgba(0,0,0,.6);width:min(440px,86vw);background:var(--cy-card);border:1px solid var(--cy-cardline);border-radius:6px;padding:18px 20px;font-family:var(--font-serif,serif);box-shadow:0 12px 40px var(--cy-shadow);">'
+    + '<h3 style="--cy-h3c:var(--gold-300,#d9b877);--cy-h3s:15px;margin:0 0 8px;font-size:var(--cy-h3s);color:var(--cy-h3c);letter-spacing:.08em;">' + String(title || '') + '</h3>'
+    + '<div class="hint" style="--cy-hintc:var(--ink-500,#a89a80);--cy-hints:11px;font-size:var(--cy-hints);color:var(--cy-hintc);margin-bottom:10px;">输入后将由陛下发言 · 留空或 Esc 取消</div>'
+    + '<textarea id="tm-ask-text-input" placeholder="' + String(placeholder || '') + '" rows="4" style="--cy-ta-bg:var(--bg-paper,#241c12);--cy-ta-bd:var(--border-subtle,#5a4a30);--cy-ta-ink:var(--ink-700,#e8d9b8);--cy-ta-fs:13px;width:100%;box-sizing:border-box;background:var(--cy-ta-bg);border:1px solid var(--cy-ta-bd);border-radius:4px;padding:8px 10px;color:var(--cy-ta-ink);font-family:inherit;font-size:var(--cy-ta-fs);margin-bottom:12px;resize:vertical;min-height:78px;"></textarea>'
     + '<div class="row" style="display:flex;justify-content:flex-end;gap:8px;">'
-    + '<button id="tm-ask-text-cancel" style="padding:6px 16px;border:1px solid #5a4a30;border-radius:4px;background:#2a2116;color:#cbb994;cursor:pointer;">取消</button>'
-    + '<button id="tm-ask-text-ok" style="padding:6px 16px;border:1px solid #b8965a;border-radius:4px;background:#7a5c28;color:#fff2d6;cursor:pointer;">确定</button>'
+    + '<button id="tm-ask-text-cancel" style="--cy-btn-bd:#5a4a30;--cy-btn-bg:#2a2116;--cy-btn-ink:#cbb994;padding:6px 16px;border:1px solid var(--cy-btn-bd);border-radius:4px;background:var(--cy-btn-bg);color:var(--cy-btn-ink);cursor:pointer;">取消</button>'
+    + '<button id="tm-ask-text-ok" style="--cy-ok-bd:#b8965a;--cy-ok-bg:#7a5c28;--cy-ok-ink:#fff2d6;padding:6px 16px;border:1px solid var(--cy-ok-bd);border-radius:4px;background:var(--cy-ok-bg);color:var(--cy-ok-ink);cursor:pointer;">确定</button>'
     + '</div></div>';
   (document.body || document.documentElement).appendChild(wrap);
   var inp = document.getElementById('tm-ask-text-input');

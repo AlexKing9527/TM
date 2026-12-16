@@ -19,6 +19,23 @@ function functionSource(source, name) {
   if (!found) throw new Error('production-function-missing: ' + name);
   return source.slice(found.start, found.end);
 }
+function constSource(source, name) {
+  const ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'script' });
+  let found;
+  function visit(node) {
+    if (!node || typeof node !== 'object' || found) return;
+    if (node.type === 'VariableDeclaration') {
+      for (const d of node.declarations) if (d.id.type === 'Identifier' && d.id.name === name) { found = d; return; }
+    }
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else if (value && typeof value === 'object') visit(value);
+    }
+  }
+  visit(ast);
+  if (!found) throw new Error('production-const-missing: ' + name);
+  return source.slice(found.start, found.end);
+}
 function storage(root = ROOT, options = {}) {
   const work = { encodes: 0, encodedBytes: 0, encodeMs: [], spans: {}, counts: {}, warnings: [] };
   const local = new Map();
@@ -142,4 +159,4 @@ function controlledWorld(scenario, longHistory = false) {
   gm._memoryLayers = { L2: rows(), L3: rows() }; gm._causalGraph = { nodes: rows(), edges: [] };
   return { gm, p };
 }
-module.exports = { ROOT, read, functionSource, storage, mapRenderer, officialScenarios, culturalRestoreSource, saveBuilder, controlledWorld };
+module.exports = { ROOT, read, functionSource, constSource, storage, mapRenderer, officialScenarios, culturalRestoreSource, saveBuilder, controlledWorld };
