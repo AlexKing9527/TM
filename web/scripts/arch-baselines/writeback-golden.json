@@ -14,6 +14,77 @@
           "type": "国变"
         }
       ],
+      "_continuityRevision": 1,
+      "_courtResolutions": [
+        {
+          "decision": "查勘决口",
+          "followupNote": "汛水未退",
+          "id": "cr_23_0",
+          "lastUpdateTurn": 24,
+          "status": "stalled",
+          "topic": "黄河修堤",
+          "turn": 23
+        },
+        {
+          "decision": "核对乡仓",
+          "followupNote": "仓册已齐",
+          "id": "cr_22_0",
+          "resolvedTurn": 24,
+          "status": "resolved",
+          "topic": "请发赈粮",
+          "turn": 22
+        },
+        {
+          "decision": "此前议决",
+          "id": "cr_18_0",
+          "lapsedTurn": 24,
+          "status": "lapsed",
+          "topic": "旧案",
+          "turn": 18
+        }
+      ],
+      "_directivesAppliedThisTurn": [
+        {
+          "content": "旧一次纠正",
+          "turn": 24
+        }
+      ],
+      "_directivesAppliedTurn": 24,
+      "_edictLifecycle": [
+        {
+          "edictId": "edict-zi",
+          "edictType": "culture",
+          "isCompleted": false,
+          "reformPhase": "pilot",
+          "stages": [
+            {
+              "executor": "韩旷",
+              "stage": "interpretation",
+              "turn": 23
+            },
+            {
+              "executor": "韩旷",
+              "executorEffectiveness": 0.5,
+              "narrativeSnippet": "勘核乡学",
+              "progress": 0.25,
+              "resistanceDescription": "",
+              "stage": "execution",
+              "turn": 24
+            },
+            {
+              "executor": "韩旷",
+              "executorEffectiveness": 0.7,
+              "narrativeSnippet": "",
+              "progress": 0.5,
+              "resistanceDescription": "",
+              "stage": "feedback",
+              "turn": 24
+            }
+          ],
+          "startTurn": 22,
+          "totalEffects": {}
+        }
+      ],
       "_memoryAccepted": [
         {
           "acceptedAtTurn": 24,
@@ -935,7 +1006,60 @@
         }
       ],
       "_narrativeDigest": [],
-      "_npcCommitments": {},
+      "_npcCommitments": {
+        "韩旷": [
+          {
+            "_updateKeys": [
+              "{\"npc\":\"韩旷\",\"source_conv_id\":\"q-22\",\"task\":\"查勘河道\",\"status\":\"delayed\"}"
+            ],
+            "_updateTurn": 24,
+            "actorId": "",
+            "assignedDay": 630,
+            "assignedTurn": 22,
+            "category": "查办",
+            "deadline": 4,
+            "dueDay": 750,
+            "id": "task-gold",
+            "lastUpdateTurn": 24,
+            "progress": 0,
+            "schemaVersion": 2,
+            "sourceId": "dialogue:q-22",
+            "sourceRefs": [
+              {
+                "id": "q-22",
+                "turn": 22,
+                "type": "dialogueCommitment"
+              }
+            ],
+            "sourceType": "dialogue",
+            "status": "delayed",
+            "task": "查勘河道",
+            "verificationStatus": "pending"
+          }
+        ]
+      },
+      "_playerDirectives": [
+        {
+          "_ignoredCount": 1,
+          "_lastCheckTurn": 24,
+          "_lastEvidence": "开封",
+          "_lastReason": "补报",
+          "_lastStatus": "partial",
+          "_partialCount": 1,
+          "content": "核河道",
+          "id": "dir_A",
+          "turn": 22,
+          "type": "rule"
+        },
+        {
+          "_lastCheckTurn": 24,
+          "_lastStatus": "unchecked",
+          "content": "核粮仓",
+          "id": "dir_B",
+          "turn": 23,
+          "type": "rule"
+        }
+      ],
       "_recentNarrative": [
         {
           "shilu": "实录：帝御文华殿，议河工。",
@@ -944,7 +1068,26 @@
           "turn": 24
         }
       ],
-      "_revoltPrecursors": [],
+      "_revoltPrecursors": [
+        {
+          "class": "士绅",
+          "couldLeadTo": "",
+          "detail": "乡谷涨价",
+          "indicator": "famine",
+          "region": "南乡",
+          "severity": "mild",
+          "turn": 24
+        },
+        {
+          "class": "士绅",
+          "couldLeadTo": "",
+          "detail": "额外加派",
+          "indicator": "heavyTax",
+          "region": "西乡",
+          "severity": "critical",
+          "turn": 24
+        }
+      ],
       "_routeDisruptions": [
         {
           "from": "晋阳",
@@ -1129,6 +1272,42 @@
           ],
           "turn": 24,
           "year": "1627"
+        }
+      ],
+      "_turnReport": [
+        {
+          "evidence": "",
+          "id": "dir_A",
+          "reason": "尚未查明",
+          "status": "ignored",
+          "turn": 24,
+          "type": "directive_compliance"
+        },
+        {
+          "evidence": "开封",
+          "id": "dir_A",
+          "reason": "补报",
+          "status": "partial",
+          "turn": 24,
+          "type": "directive_compliance"
+        },
+        {
+          "entity": "浙党",
+          "field": "leader",
+          "new": "周延儒",
+          "old": "温体仁",
+          "reason": "势力继统",
+          "turn": 24,
+          "type": "faction_update"
+        },
+        {
+          "entity": "复社",
+          "field": "leader",
+          "new": "张溥",
+          "old": "",
+          "reason": "张溥合诸社为复社",
+          "turn": 24,
+          "type": "faction_update"
         }
       ],
       "_unappliedChanges": [
@@ -1627,9 +1806,9 @@
           "satisfaction": 48,
           "supportingParties": [],
           "unrestLevels": {
-            "grievance": 58,
-            "petition": 68.6,
-            "revolt": 89.3,
+            "grievance": 46,
+            "petition": 61.599999999999994,
+            "revolt": 84.3,
             "strike": 79
           }
         }
@@ -1649,6 +1828,19 @@
         }
       ],
       "currentYear": 1627,
+      "customPolicies": [
+        {
+          "id": "custom_2",
+          "name": "考核地方",
+          "turn": 19
+        }
+      ],
+      "eraState": {
+        "culturalVibrancy": 1,
+        "dynastyPhase": "平承",
+        "economicProsperity": 0.6499999999999999,
+        "socialStability": 0.4
+      },
       "events": [],
       "facs": [
         {
@@ -2064,6 +2256,7 @@
       },
       "religions": {},
       "sid": "golden-writeback",
+      "taxPressure": 45,
       "treaties": [],
       "turn": 24,
       "turnChanges": {
@@ -2091,6 +2284,7 @@
       },
       "worldId": "world-golden"
     },
+    "quota": 370,
     "eb": [
       [
         "⚠落地核对",
@@ -2157,6 +2351,26 @@
         "【浙党】温体仁→周延儒(争立)"
       ],
       [
+        "朝议·梗阻",
+        "黄河修堤·汛水未退"
+      ],
+      [
+        "朝议·落实",
+        "请发赈粮·仓册已齐"
+      ],
+      [
+        "朝议·搁置",
+        "旧案·决而不行·束之高阁"
+      ],
+      [
+        "前兆",
+        "【南乡】士绅——饥荒(mild)：乡谷涨价"
+      ],
+      [
+        "前兆",
+        "【西乡】士绅——苛税(critical)：额外加派"
+      ],
+      [
         "⚠落地核对",
         "endturn-writeback·1 项 AI 声明未能落地(执者对不上（档里是「后金」）×1)·详见控制台 GM._unappliedChanges"
       ],
@@ -2217,6 +2431,18 @@
         "张溥继承了朱纯臣的成国公头衔"
       ],
       [
+        "诏令",
+        " → execution(韩旷督办)：勘核乡学"
+      ],
+      [
+        "诏令",
+        " → feedback(韩旷督办)"
+      ],
+      [
+        "诏令",
+        "【过滤】AI 试图为不存在的诏令ID(edict-不存在)创建生命周期，已拒绝"
+      ],
+      [
         "功名",
         "周延儒 由特赐进士出身授功名·特赐进士出身"
       ],
@@ -2229,12 +2455,20 @@
         "AI 试图改君上功名出身，已过滤"
       ],
       [
+        "科举",
+        "诏调科举名额 350→370·广开取士（广开取士·然稀清流增优免）"
+      ],
+      [
         "功名",
         "韩旷 以「河工告成」著功名"
       ],
       [
         "功名",
         "温体仁 因「京察冤狱」失功名 300"
+      ],
+      [
+        "国策",
+        "废除国策：崇文兴学（有新议）"
       ]
     ],
     "memory": [
@@ -2293,6 +2527,12 @@
         "齐党亡国：absorbed——",
         "悲",
         8
+      ],
+      [
+        "周延儒",
+        "朝廷废除国策：崇文兴学",
+        "平",
+        4
       ]
     ],
     "ctxRecord": {
@@ -2405,6 +2645,77 @@
           "text": "后金放还卢象升，归于宁远。",
           "turn": 24,
           "type": "国变"
+        }
+      ],
+      "_continuityRevision": 1,
+      "_courtResolutions": [
+        {
+          "decision": "查勘决口",
+          "followupNote": "汛水未退",
+          "id": "cr_23_0",
+          "lastUpdateTurn": 24,
+          "status": "stalled",
+          "topic": "黄河修堤",
+          "turn": 23
+        },
+        {
+          "decision": "核对乡仓",
+          "followupNote": "仓册已齐",
+          "id": "cr_22_0",
+          "resolvedTurn": 24,
+          "status": "resolved",
+          "topic": "请发赈粮",
+          "turn": 22
+        },
+        {
+          "decision": "此前议决",
+          "id": "cr_18_0",
+          "lapsedTurn": 24,
+          "status": "lapsed",
+          "topic": "旧案",
+          "turn": 18
+        }
+      ],
+      "_directivesAppliedThisTurn": [
+        {
+          "content": "旧一次纠正",
+          "turn": 24
+        }
+      ],
+      "_directivesAppliedTurn": 24,
+      "_edictLifecycle": [
+        {
+          "edictId": "edict-zi",
+          "edictType": "culture",
+          "isCompleted": false,
+          "reformPhase": "pilot",
+          "stages": [
+            {
+              "executor": "韩旷",
+              "stage": "interpretation",
+              "turn": 23
+            },
+            {
+              "executor": "韩旷",
+              "executorEffectiveness": 0.5,
+              "narrativeSnippet": "勘核乡学",
+              "progress": 0.25,
+              "resistanceDescription": "",
+              "stage": "execution",
+              "turn": 24
+            },
+            {
+              "executor": "韩旷",
+              "executorEffectiveness": 0.7,
+              "narrativeSnippet": "",
+              "progress": 0.5,
+              "resistanceDescription": "",
+              "stage": "feedback",
+              "turn": 24
+            }
+          ],
+          "startTurn": 22,
+          "totalEffects": {}
         }
       ],
       "_memoryAccepted": [
@@ -3329,7 +3640,60 @@
       ],
       "_narrativeDigest": [],
       "_needsReconcile": null,
-      "_npcCommitments": {},
+      "_npcCommitments": {
+        "韩旷": [
+          {
+            "_updateKeys": [
+              "{\"npc\":\"韩旷\",\"source_conv_id\":\"q-22\",\"task\":\"查勘河道\",\"status\":\"delayed\"}"
+            ],
+            "_updateTurn": 24,
+            "actorId": "",
+            "assignedDay": 630,
+            "assignedTurn": 22,
+            "category": "查办",
+            "deadline": 4,
+            "dueDay": 750,
+            "id": "task-gold",
+            "lastUpdateTurn": 24,
+            "progress": 0,
+            "schemaVersion": 2,
+            "sourceId": "dialogue:q-22",
+            "sourceRefs": [
+              {
+                "id": "q-22",
+                "turn": 22,
+                "type": "dialogueCommitment"
+              }
+            ],
+            "sourceType": "dialogue",
+            "status": "delayed",
+            "task": "查勘河道",
+            "verificationStatus": "pending"
+          }
+        ]
+      },
+      "_playerDirectives": [
+        {
+          "_ignoredCount": 1,
+          "_lastCheckTurn": 24,
+          "_lastEvidence": "开封",
+          "_lastReason": "补报",
+          "_lastStatus": "partial",
+          "_partialCount": 1,
+          "content": "核河道",
+          "id": "dir_A",
+          "turn": 22,
+          "type": "rule"
+        },
+        {
+          "_lastCheckTurn": 24,
+          "_lastStatus": "unchecked",
+          "content": "核粮仓",
+          "id": "dir_B",
+          "turn": 23,
+          "type": "rule"
+        }
+      ],
       "_recentNarrative": [
         {
           "shilu": "实录：帝御文华殿，议河工。",
@@ -3338,7 +3702,26 @@
           "turn": 24
         }
       ],
-      "_revoltPrecursors": [],
+      "_revoltPrecursors": [
+        {
+          "class": "士绅",
+          "couldLeadTo": "",
+          "detail": "乡谷涨价",
+          "indicator": "famine",
+          "region": "南乡",
+          "severity": "mild",
+          "turn": 24
+        },
+        {
+          "class": "士绅",
+          "couldLeadTo": "",
+          "detail": "额外加派",
+          "indicator": "heavyTax",
+          "region": "西乡",
+          "severity": "critical",
+          "turn": 24
+        }
+      ],
       "_routeDisruptions": [
         {
           "from": "晋阳",
@@ -3523,6 +3906,42 @@
           ],
           "turn": 24,
           "year": "1627"
+        }
+      ],
+      "_turnReport": [
+        {
+          "evidence": "",
+          "id": "dir_A",
+          "reason": "尚未查明",
+          "status": "ignored",
+          "turn": 24,
+          "type": "directive_compliance"
+        },
+        {
+          "evidence": "开封",
+          "id": "dir_A",
+          "reason": "补报",
+          "status": "partial",
+          "turn": 24,
+          "type": "directive_compliance"
+        },
+        {
+          "entity": "浙党",
+          "field": "leader",
+          "new": "周延儒",
+          "old": "温体仁",
+          "reason": "势力继统",
+          "turn": 24,
+          "type": "faction_update"
+        },
+        {
+          "entity": "复社",
+          "field": "leader",
+          "new": "张溥",
+          "old": "",
+          "reason": "张溥合诸社为复社",
+          "turn": 24,
+          "type": "faction_update"
         }
       ],
       "_unappliedChanges": [
@@ -4021,9 +4440,9 @@
           "satisfaction": 48,
           "supportingParties": [],
           "unrestLevels": {
-            "grievance": 58,
-            "petition": 68.6,
-            "revolt": 89.3,
+            "grievance": 46,
+            "petition": 61.599999999999994,
+            "revolt": 84.3,
             "strike": 79
           }
         }
@@ -4043,6 +4462,19 @@
         }
       ],
       "currentYear": 1627,
+      "customPolicies": [
+        {
+          "id": "custom_2",
+          "name": "考核地方",
+          "turn": 19
+        }
+      ],
+      "eraState": {
+        "culturalVibrancy": 1,
+        "dynastyPhase": "平承",
+        "economicProsperity": 0.6499999999999999,
+        "socialStability": 0.4
+      },
       "events": [],
       "facs": [
         {
@@ -4460,6 +4892,7 @@
       },
       "religions": {},
       "sid": "golden-writeback",
+      "taxPressure": 45,
       "treaties": [],
       "turn": 24,
       "turnChanges": {
@@ -4487,6 +4920,7 @@
       },
       "worldId": "world-golden"
     },
+    "quota": 370,
     "eb": [
       [
         "⚠落地核对",
@@ -4553,6 +4987,26 @@
         "【浙党】温体仁→周延儒(争立)"
       ],
       [
+        "朝议·梗阻",
+        "黄河修堤·汛水未退"
+      ],
+      [
+        "朝议·落实",
+        "请发赈粮·仓册已齐"
+      ],
+      [
+        "朝议·搁置",
+        "旧案·决而不行·束之高阁"
+      ],
+      [
+        "前兆",
+        "【南乡】士绅——饥荒(mild)：乡谷涨价"
+      ],
+      [
+        "前兆",
+        "【西乡】士绅——苛税(critical)：额外加派"
+      ],
+      [
         "⚠落地核对",
         "endturn-writeback·1 项 AI 声明未能落地(执者对不上（档里是「后金」）×1)·详见控制台 GM._unappliedChanges"
       ],
@@ -4613,6 +5067,18 @@
         "张溥继承了朱纯臣的成国公头衔"
       ],
       [
+        "诏令",
+        " → execution(韩旷督办)：勘核乡学"
+      ],
+      [
+        "诏令",
+        " → feedback(韩旷督办)"
+      ],
+      [
+        "诏令",
+        "【过滤】AI 试图为不存在的诏令ID(edict-不存在)创建生命周期，已拒绝"
+      ],
+      [
         "功名",
         "周延儒 由特赐进士出身授功名·特赐进士出身"
       ],
@@ -4625,12 +5091,20 @@
         "AI 试图改君上功名出身，已过滤"
       ],
       [
+        "科举",
+        "诏调科举名额 350→370·广开取士（广开取士·然稀清流增优免）"
+      ],
+      [
         "功名",
         "韩旷 以「河工告成」著功名"
       ],
       [
         "功名",
         "温体仁 因「京察冤狱」失功名 300"
+      ],
+      [
+        "国策",
+        "废除国策：崇文兴学（有新议）"
       ]
     ],
     "memory": [
@@ -4689,6 +5163,12 @@
         "齐党亡国：absorbed——",
         "悲",
         8
+      ],
+      [
+        "周延儒",
+        "朝廷废除国策：崇文兴学",
+        "平",
+        4
       ]
     ],
     "ctxRecord": {
@@ -4785,7 +5265,7 @@
     }
   },
   "hashes": {
-    "A": "27faf29006ee59c6960bfb39b523c3713f55b294b034e881f9557037345173c9",
-    "B": "040c51b2b6cc1a4e8aec059aca575df0516800c2056211b0a801bdd4bee1b9c0"
+    "A": "be5dab65ccbfd25e5188ac9cd26fa1b23732f27cbf4443d9c32e5c289cc1b389",
+    "B": "0a546838d5e92d2066ae7ffa82222368d3b3896513f4faee7989a18724c445f1"
   }
 }

@@ -591,6 +591,81 @@
     if (!p||p.error) return null;
     return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
   };
+  THINGS.ruleMiss = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.ruleMiss,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.dialogueDelay = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.dialogueDelay,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.examPlaces = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.examPlaces,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.eraStability = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.eraStability,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.taxPressure = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.taxPressure,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.regionProsperity = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.regionProsperity,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.classInfluence = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.classInfluence,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.edictTransit = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.edictTransit,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.heldReissue = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.heldReissue,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.policyRepeal = function(ref) {
+    var api=Referee.Civic&&Referee.Civic.policyRepeal,p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.courtStall = function(ref) {
+    var api=Referee.CourtStall, p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.issueAnalysis = function(ref) {
+    var api=Referee.IssueAnalysis, p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.partyChief = function(ref) {
+    var api=Referee.PartyChief, p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.famineSignal = function(ref) {
+    var api=Referee.FamineSignal, p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
+  THINGS.edictExecution = function(ref) {
+    var api=Referee.EdictExecution, p=api&&api.view(ref);
+    if (!p||p.error) return null;
+    return Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature});
+  };
   THINGS.orderProgress = function(ref) {
     var api=Referee.OrderProgress, p=api&&api.view(ref);
     if (!p||p.error) return null;
@@ -641,6 +716,10 @@
     var api=Referee.Territory, p=api && api.view(ref);
     if (!p || p.error) return null;
     return Object.defineProperty({ key:p.key, text:p.text },'fact',{ value:p.signature });
+  };
+  THINGS.queuedAction = function(ref) {
+    var p=Referee.Pending&&Referee.Pending.view(ref);
+    return p?Object.defineProperty({key:p.key,text:p.text},'fact',{value:p.signature}):null;
   };
   THINGS.caseReview = function(ref) {
     var api = TM.Timeline;
@@ -802,6 +881,12 @@
       return r;
     };
     // 时间线是 timeline_schedules 的既有落账器，不伪装成 applyAITurnChanges 批，也不让正式写口自报落下。
+    kit.consumeDecision = function(ticket) {
+      var api=TM.PoliticalActions, r=api&&api.settleReviewed&&api.settleReviewed(ticket);
+      if(!r||r.duplicate||r.outcome!=='completed')return null;
+      landed.push({field:'politicalPending',row:{actionId:r.actionId,phase:r.phase}});
+      return r;
+    };
     kit.scheduleCaseReview = function(caseId, signature, afterDays, matterId) {
       var api = TM.Timeline;
       if (!api || typeof api.scheduleCaseReview !== 'function') return { ok: false, reason: '复核期限落账器未装上' };
@@ -905,7 +990,7 @@
     return out;
   }
   // 结一件：对得上才结；对不上当场退回这一件，回执列出哪几样、该调哪个写口补；退回到上限还不符，标未成，以回执为准
-  function closeMatter(ctx, id, done, book) {
+  function closeMatter(ctx, id, done, book, intake) {
     var docket = ctx && ctx.docket;
     if (!docket) throw new Error('结案要在推演的对话里：ctx 缺 docket');
     done = done || {};
@@ -921,6 +1006,10 @@
       return { ok: false, reason: item.id + ' 标未成：' + whySlip + '。这几笔已落、账上记不全（写口的毛病，不是你写错了），这件结不了正常的案。以回执为准，经过不收，不用再办' };
     }
     var account = str(done.account), problems = audit(account, item.id, book);
+    if (intake) {
+      var reason=Referee.Intake.check(intake,ctx,item,done,book.of(item.id));
+      if(reason)problems.push({text:reason,tool:''});
+    }
     if (!problems.length) {
       var shut = docket.close(item.id, { account: account, result: done.result });
       return shut.ok ? { ok: true, text: item.id + '「' + item.title + '」已结' } : { ok: false, reason: shut.reason };
@@ -959,20 +1048,23 @@
    */
   function create(opts) {
     opts = opts || {};
-    var book = makeBook(), names = KINDS.map(function(k) { return k.name; }), closed = Object.create(null);
+    // 势力待办属于行动账，不冒充 SC1 的收支或官职字段。仅专用案单装这两个工具。
+    var intake=opts.intake;
+    var kinds=intake?Referee.Pending.kinds(intake):KINDS;
+    var book = makeBook(), names = kinds.map(function(k) { return k.name; }), closed = Object.create(null);
     Object.keys(opts.closed || {}).forEach(function(from) {
       var list = opts.closed[from];
       if (!Array.isArray(list)) throw new Error('写前闸关「' + from + '」要写成写口名的列表');
       list.forEach(function(name) { if (names.indexOf(name) < 0) throw new Error('写前闸要关的写口没有登记：' + name); });
       closed[from] = list.slice();
     });
-    var tools = KINDS.map(function(kind) {
+    var tools = kinds.map(function(kind) {
       return {
         name: kind.name, description: kind.description, parameters: kind.parameters, effect: 'runtime-write',
         handler: function(input, ctx) { return run(kind, input || {}, ctx, book, closed); }
       };
     });
-    return { tools: tools, book: book, closeMatter: function(ctx, id, done) { return closeMatter(ctx, id, done, book); } };
+    return { tools: tools, book: book, closeMatter: function(ctx, id, done) { return closeMatter(ctx, id, done, book, intake); } };
   }
   /** 登记了哪些写口、各折成哪个字段（普查表对它，推2b-1） @returns {{name:string, field:string}[]} */
   function kinds() {
@@ -1021,6 +1113,21 @@
     else Object.keys(ah||{}).forEach(function(k){var root=ah[k];if(root)walk(root.divisions||root.children);});
     return !cycle&&count===1;
   }
+  // 驿路、户籍、项目与京内收件共用现属口径。initialOwner 只用来解当前方自己的短码。
+  function mapAuthority(tile,map,f) {
+    if (!tile||!map||!f||tile.occupiedBy||!tile.owner||!tile.currentOwner||!tile.controller) return null;
+    var refs=[tile.owner,tile.currentOwner,tile.controller,tile.factionId,tile.ownerFactionId,
+      tile.controllerFactionId,tile.sovereignFactionId];
+    if (!refs.every(function(v){return v==null||v===''||v===f.id||v===f.name;})) return null;
+    var api=Referee.Territory;
+    if (!api||typeof api.conflictingMapAlias!=='function'||api.conflictingMapAlias(tile,world(),map,f)) return null;
+    var aliases=[tile.ownerKey,tile.currentOwnerKey,tile.controllerKey,tile.stableFactionId,
+      tile.stableOwnerKey,tile.factionName,tile.ownerName];
+    var valid=[f.id,f.name,f.key];
+    if (tile.initialOwner===f.id||tile.initialOwner===f.name) valid.push(tile.initialOwnerKey);
+    if (aliases.some(function(v){return v!=null&&v!==''&&valid.indexOf(v)<0;})) return null;
+    return {refs:refs,aliases:aliases};
+  }
   function placeOwnership(d,f) {
     if (!d||!f||d.occupiedBy||!f.id||!f.name||find('fac',f.id).it!==f||find('fac',f.name).it!==f||
         f.extinct||f._extinct||f.dissolved||f.destroyed||f.status==='extinct'||f.status==='dissolved') return null;
@@ -1035,7 +1142,7 @@
         regionId=acct.logicalRegionId;
       } else if (!regionId||map.sourceBudgetModel==='source-partition-v1') return null;
       var cells=map.regions.filter(function(r){return r&&r.id===regionId;}), tile=cells[0];
-      if (cells.length!==1||tile.occupiedBy||!tile.owner||!tile.currentOwner||!tile.controller) return null;
+      if (cells.length!==1) return null;
       if (acct) {
         if (!Array.isArray(tile.accountingLeafIds)||tile.accountingLeafIds.filter(function(id){return id===d.id;}).length!==1) return null;
       } else {
@@ -1043,21 +1150,15 @@
         if (tile.adminBinding!==d.id||map.regions.some(function(r){return r&&r!==tile&&r.adminBinding===d.id;})||
             places().some(function(n){return n!==d&&n.mapRegionId===regionId;})) return null;
       }
-      var api=Referee.Territory;
-      if (!api||typeof api.conflictingMapAlias!=='function'||api.conflictingMapAlias(tile,world(),map,f)) return null;
-      aliases=[tile.ownerKey,tile.currentOwnerKey,tile.controllerKey,tile.stableFactionId,
-        tile.stableOwnerKey,tile.factionName,tile.ownerName];
-      var valid=[f.id,f.name,f.key];
-      // 兼容天启的稳定短码；易主后初始方的短码不再证明现属。
-      if (tile.initialOwner===f.id||tile.initialOwner===f.name) valid.push(tile.initialOwnerKey);
-      if (aliases.some(function(v){return v!=null&&v!==''&&valid.indexOf(v)<0;})) return null;
-      refs.push(tile.owner,tile.currentOwner,tile.controller,tile.factionId,tile.ownerFactionId,
-        tile.controllerFactionId,tile.sovereignFactionId);
+      var current=mapAuthority(tile,map,f);
+      if (!current) return null;
+      refs=refs.concat(current.refs);
+      aliases=current.aliases;
     }
     if (!refs.every(function(v){return v==null||v===''||v===f.id||v===f.name;})) return null;
     return refs.concat([regionId,acct&&acct.schema],aliases);
   }
 
-  Referee.Writes = { placeLookup:placeLookup, localLedgerOwner:localLedgerOwner, placeOwnership:placeOwnership, regionStatusTarget: regionStatusTarget, goalNumbers: goalNumbers, affinityPair: affinityPair, define: define, create: create, kinds: kinds, now: now, show: show, find: find, missText: missText, degree: degreeOf, DEGREES: Object.keys(DEGREE),
+  Referee.Writes = { placeOwner:function(d){return placeOf(d).fac;}, placeLookup:placeLookup, localLedgerOwner:localLedgerOwner, placeOwnership:placeOwnership, mapAuthority:mapAuthority, regionStatusTarget: regionStatusTarget, goalNumbers: goalNumbers, affinityPair: affinityPair, define: define, create: create, kinds: kinds, now: now, show: show, find: find, missText: missText, degree: degreeOf, DEGREES: Object.keys(DEGREE),
     ARMY_STATS: ARMY_STATS.map(function(st) { return st.label; }), PERSON_STATS: PERSON_STATS.map(function(st) { return st.label; }) };
 })(typeof window !== 'undefined' ? window : globalThis);

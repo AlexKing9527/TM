@@ -1039,6 +1039,128 @@
   }
   ns.landAffinityChange = _tmLandAffinityChange;
   // 原回写仍发党争消息、可另带影响力；单笔只写议程不发邸报。
+  // 旧整批先按编号或题名找；单笔严核原号与现状后只借这一段，不能触发整册出期或发旁报。
+  function _tmLandCourtFeedback(_cr,fb,silent) {
+    var _st = fb.status;
+    if (_st === 'resolved' || _st === 'completed' || _st === 'done') {
+      _cr.status = 'resolved'; _cr.resolvedTurn = GM.turn;
+      if (fb.note) _cr.followupNote = String(fb.note).slice(0, 80);
+      if (!silent && typeof addEB === 'function') addEB('朝议·落实', String(_cr.topic || '').slice(0, 30) + '·' + String(fb.note || _cr.decision || '').slice(0, 40));
+    } else if (_st === 'stalled' || _st === 'obstructed' || _st === 'blocked') {
+      _cr.status = 'stalled'; _cr.lastUpdateTurn = GM.turn;
+      if (fb.note) _cr.followupNote = String(fb.note).slice(0, 80);
+      if (!silent && typeof addEB === 'function') addEB('朝议·梗阻', String(_cr.topic || '').slice(0, 30) + '·' + String(fb.note || '').slice(0, 40));
+    }
+  }
+  ns.landCourtFeedback = _tmLandCourtFeedback;
+  // 两条管线共用原国策移除动作；消息、记忆、事件仍由旧批负责。
+  function _tmLandPolicyRemoval(g,name,expected) {
+    var i=g.customPolicies.findIndex(function(cp){return cp.name===name||cp.id===name;});
+    if (i<0||expected&&g.customPolicies[i]!==expected) return false;
+    g.customPolicies.splice(i,1);
+    return true;
+  }
+  ns.landPolicyRemoval = _tmLandPolicyRemoval;
+  // 每科取士名额。沿用绝对值优先、旧增减与原上下限；单笔落账期间不发报。
+  function _tmLandExamPlaces(p1, silent) {
+    if (p1.keju_quota_change && typeof p1.keju_quota_change === 'object' && typeof P !== 'undefined' && P && P.keju) {
+      var _kq = p1.keju_quota_change, _kcur = Number(P.keju.quotaPerExam) || 0;
+      var _knv = (_kq.value != null) ? Number(_kq.value) : (_kcur + (Number(_kq.delta) || 0));
+      if (isFinite(_knv)) {
+        _knv = Math.max(50, Math.min(1500, Math.round(_knv)));
+        if (_knv !== _kcur) {
+          // 制度册只由原写主落一次；裁判单笔的防重回合与数值同时入册。
+          var quotaChange = {quotaPerExam: _knv};
+          if (silent) quotaChange._lastQuotaRuling = GM.turn;
+          Object.assign(P.keju, quotaChange);
+          if (!silent && typeof addEB === 'function') addEB('科举', '诏调科举名额 ' + _kcur + '→' + _knv + (_kq.reason ? '·' + _kq.reason : '') + (_knv < _kcur ? '（取士益严·恐激士林怨望）' : '（广开取士·然稀清流增优免）'));
+        }
+      }
+    }
+  }
+  ns.landExamPlaces = _tmLandExamPlaces;
+  function _tmLandEraDelta(p1) {
+    if (p1.era_state_delta && GM.eraState) {
+      ['socialStability','economicProsperity','centralControl','militaryProfessionalism','culturalVibrancy','bureaucracyStrength'].forEach(function(key) {
+        var dk = key + '_delta';
+        if (p1.era_state_delta[dk]) {
+          var d = parseFloat(p1.era_state_delta[dk]) || 0;
+          d = Math.max(-0.1, Math.min(0.1, d)); // 每回合最大±10%
+          var oldV = GM.eraState[key] || 0.5;
+          GM.eraState[key] = Math.max(0, Math.min(1, oldV + d));
+        }
+      });
+      // 朝代阶段可由AI直接调整
+      if (p1.era_state_delta.dynastyPhase) GM.eraState.dynastyPhase = p1.era_state_delta.dynastyPhase;
+    }
+  }
+  ns.landEraDelta = _tmLandEraDelta;
+  function _tmLandGlobalDelta(p1) {
+    if (p1.global_state_delta) {
+      var gsd = p1.global_state_delta;
+      if (gsd.taxPressure_delta) GM.taxPressure = clamp((GM.taxPressure||50) + clamp(parseInt(gsd.taxPressure_delta)||0, -15, 15), 0, 100);
+    }
+  }
+  ns.landGlobalDelta = _tmLandGlobalDelta;
+
+  // 更新既有要务的字段段。旧批保留原归一与连边；单笔只带旧文和一段未核续析。
+  function _tmLandIssueUpdate(_ui,iu,_updatedMeta,supplement) {
+    // 专写把续析放到原文旁边。普通更新没有第四参，不能新建或重置已用的续析槽。
+    if (supplement) _ui._refereeAnalysis = supplement;
+    if (iu.description) _ui.description = iu.description;
+    if (iu.title) _ui.title = iu.title;
+    if (iu.category) _ui.category = iu.category;
+    _ui.sourceType = _updatedMeta.sourceType;
+    _ui.authorityLevel = _updatedMeta.authorityLevel;
+    _ui.confidence = _updatedMeta.confidence;
+    if (Array.isArray(iu.evidenceRefs) || Array.isArray(iu.basisRefs) || !_ui.evidenceRefs || !_ui.evidenceRefs.length) _ui.evidenceRefs = _updatedMeta.evidenceRefs;
+    _ui.basisRefs = _updatedMeta.basisRefs;
+    if (iu.factStatus || !_ui.factStatus || _updatedMeta.factStatus === 'advisory_unverified') _ui.factStatus = _updatedMeta.factStatus;
+  }
+  ns.landIssueUpdate = _tmLandIssueUpdate;
+
+  // 普通推演仍逐行清理十五轮旧账并发报；专写口只共享追加与本阶层的原阈值算法。
+  function _tmEnsurePrecursorBook(GM) {
+    if (!Array.isArray(GM._revoltPrecursors)) GM._revoltPrecursors = [];
+  }
+  function _tmAppendPrecursor(GM,pc) {
+    GM._revoltPrecursors.push({
+      turn: GM.turn, class: pc.class, region: pc.region || '',
+      indicator: pc.indicator, severity: pc.severity || 'mild',
+      detail: pc.detail || '', couldLeadTo: pc.couldLeadTo || ''
+    });
+  }
+  function _tmApplyPrecursorLevel(_cObj,pc) {
+    if (_cObj) {
+      if (!_cObj.unrestLevels) _cObj.unrestLevels = { grievance: 60, petition: 70, strike: 80, revolt: 90 };
+      var _drop = pc.severity === 'critical' ? 10 : pc.severity === 'severe' ? 5 : 2;
+      _cObj.unrestLevels.grievance = Math.max(0, (_cObj.unrestLevels.grievance||60) - _drop);
+      if (pc.severity !== 'mild') _cObj.unrestLevels.petition = Math.max(0, (_cObj.unrestLevels.petition||70) - _drop * 0.7);
+      if (pc.severity === 'critical') _cObj.unrestLevels.revolt = Math.max(0, (_cObj.unrestLevels.revolt||90) - _drop * 0.5);
+    }
+  }
+  ns.appendPrecursor = function(GM,pc) {
+    // 专写仍由本写主建缺册；旧册若有而不明，绝不借旧批清空。
+    if (GM._revoltPrecursors===undefined) _tmEnsurePrecursorBook(GM);
+    _tmAppendPrecursor(GM,pc);
+  };
+  ns.applyPrecursorLevel = _tmApplyPrecursorLevel;
+
+  // 只共享原有阶段追加。原有建档、改革、效果、完成核验与播报仍留在旧批。
+  function _tmAppendEdictStage(entry,u) {
+    var stageEntry = {
+      turn: GM.turn,
+      stage: u.stage || 'execution',
+      progress: u.stageProgress || 0,
+      executor: u.executor || '',
+      executorEffectiveness: u.executorEffectiveness || 0.5,
+      resistanceDescription: u.resistanceDescription || '',
+      narrativeSnippet: u.narrativeSnippet || ''
+    };
+    entry.stages.push(stageEntry);
+  }
+  ns.appendEdictStage = _tmAppendEdictStage;
+
   function _tmLandPartyAgenda(sh,silent) {
     if (!sh || !sh.party) return;
     var pObj = GM.parties.find(function(p){return p.name === sh.party;});
@@ -1226,6 +1348,27 @@
     if (_act.indexOf('朝贡') >= 0) return 'tribute requires vassal_changes';
   }
   ns.routeFactionEventWar = _tmRouteFactionEventWar;
+  // 确定性到期任务的共同账头。旧模式用原先次序；试验先按同一事实立案，再把其余原待办交旧写主。
+  ns.advancePoliticalLedger = function(strict) {
+    var ledger = global.TM && global.TM.NPC && global.TM.NPC.ActionLedger;
+    if (strict && (!ledger || !TM.PoliticalActions)) throw Error('原行动账或政治账未装载');
+    if (ledger) {
+      var advanced = ledger.advance(GM);
+      if (strict && (!advanced || advanced.ok !== true)) throw Error(advanced && advanced.reason || '原行动账未能结转');
+      ledger.flushDeferred();
+    }
+    if (global.TM && TM.PoliticalActions) {
+      var migrated = TM.PoliticalActions.migrate(GM);
+      if (!migrated.ok) throw Error(migrated.reason || 'political-migration-failed');
+    }
+  };
+  ns.settlePoliticalLedger = function(intake) {
+    if (global.TM && TM.PoliticalActions) {
+      if (intake) TM.PoliticalActions.flushUnreviewed(intake);
+      else TM.PoliticalActions.flush();
+      if (TM.FactionDiplomacy) TM.FactionDiplomacy.advance();
+    }
+  };
   ns.writeBack = async function(ctx) {
     ensureGroups(ctx);
     var checkMain = TM.Endturn.Validity && TM.Endturn.Validity.assertMainOwner;
@@ -1233,9 +1376,8 @@
     var _applyStart = Date.now();
     var p1 = ctx.results.sc1 || null;
     var submittedBattle = p1 && p1.battleResult; // 即使预检剔掉战果，也不从同批改军偷扣。
-    var _npcLedger = global.TM && global.TM.NPC && global.TM.NPC.ActionLedger;
-    if (_npcLedger) { _npcLedger.advance(GM); _npcLedger.flushDeferred(); }
-    if(global.TM&&global.TM.PoliticalActions){var pm=global.TM.PoliticalActions.migrate(GM);if(!pm.ok)throw Error(pm.reason||'political-migration-failed');global.TM.PoliticalActions.flush();if(global.TM.FactionDiplomacy)global.TM.FactionDiplomacy.advance();}
+    ns.advancePoliticalLedger();
+    ns.settlePoliticalLedger();
     if (global.TM && TM.AIResultContract) { TM.AIResultContract.normalizeOutput(p1); TM.AIResultContract.normalizeRecord(ctx.record); }
     var sc = ctx.prompt.sc;
     var shizhengji = ctx.record.shizhengji || "";
@@ -1983,15 +2125,7 @@
               var _ui = GM.currentIssues.find(function(i) { return i.id === iu.id; });
               if (_ui) {
                 var _updatedMeta = _normalizeIssueUpdate(iu, _ui);
-                if (iu.description) _ui.description = iu.description;
-                if (iu.title) _ui.title = iu.title;
-                if (iu.category) _ui.category = iu.category;
-                _ui.sourceType = _updatedMeta.sourceType;
-                _ui.authorityLevel = _updatedMeta.authorityLevel;
-                _ui.confidence = _updatedMeta.confidence;
-                if (Array.isArray(iu.evidenceRefs) || Array.isArray(iu.basisRefs) || !_ui.evidenceRefs || !_ui.evidenceRefs.length) _ui.evidenceRefs = _updatedMeta.evidenceRefs;
-                _ui.basisRefs = _updatedMeta.basisRefs;
-                if (iu.factStatus || !_ui.factStatus || _updatedMeta.factStatus === 'advisory_unverified') _ui.factStatus = _updatedMeta.factStatus;
+                _tmLandIssueUpdate(_ui,iu,_updatedMeta);
                 if (iu.supersedes || iu.replacesId) {
                   _recordIssueEdge({ type: 'supersedes', src: _ui.id, dst: iu.supersedes || iu.replacesId, reason: iu.reason || iu.edgeReason || 'current issue update' });
                 }
@@ -2270,25 +2404,10 @@
         if (p1.item_changes && Array.isArray(p1.item_changes)) p1.item_changes.forEach(function(ic) { _tmLandItemChange(ic); });
 
         // 处理时代状态变动
-        if (p1.era_state_delta && GM.eraState) {
-          ['socialStability','economicProsperity','centralControl','militaryProfessionalism','culturalVibrancy','bureaucracyStrength'].forEach(function(key) {
-            var dk = key + '_delta';
-            if (p1.era_state_delta[dk]) {
-              var d = parseFloat(p1.era_state_delta[dk]) || 0;
-              d = Math.max(-0.1, Math.min(0.1, d)); // 每回合最大±10%
-              var oldV = GM.eraState[key] || 0.5;
-              GM.eraState[key] = Math.max(0, Math.min(1, oldV + d));
-            }
-          });
-          // 朝代阶段可由AI直接调整
-          if (p1.era_state_delta.dynastyPhase) GM.eraState.dynastyPhase = p1.era_state_delta.dynastyPhase;
-        }
+        _tmLandEraDelta(p1);
 
         // 处理全局状态指标变动（税压）
-        if (p1.global_state_delta) {
-          var gsd = p1.global_state_delta;
-          if (gsd.taxPressure_delta) GM.taxPressure = clamp((GM.taxPressure||50) + clamp(parseInt(gsd.taxPressure_delta)||0, -15, 15), 0, 100);
-        }
+        _tmLandGlobalDelta(p1);
 
         // 处理官制占位实体化（将 generated:false 占位变成真角色）
         if (p1.office_spawn && Array.isArray(p1.office_spawn) && GM.officeTree) {
@@ -2510,7 +2629,7 @@
             _q2Res.forEach(function(r) {
               if (!r || !r.topic || !r.decision) return;
               if (GM._courtResolutions.some(function(e){ return e && e.turn === _q2T && e.topic === String(r.topic).slice(0, 60); })) return;   // 同回合同议题去重(Codex修·MED:比存储的截断版·否则>60字议题一回合重复入两条)
-              GM._courtResolutions.push({
+              var _projection = {
                 id: 'cr_' + _q2T + '_' + GM._courtResolutions.length,   // 【Q2闭环】稳定 id·供下回合 court_resolution_feedback 匹配
                 topic: String(r.topic).slice(0, 60),
                 forum: String(r.forum || '').slice(0, 12),
@@ -2519,7 +2638,15 @@
                 requiredActions: Array.isArray(r.required_actions) ? r.required_actions.slice(0, 6).map(function(a){ return String(a).slice(0, 60); }) : [],
                 turn: _q2T,
                 status: 'pending'
-              });
+              };
+              // 只为带正式号与真布尔的输入保存来源，旧摘要仍照旧；专写还须反查原公开议事正册。
+              if (r.adopted_by_emperor===true && r.topic===_projection.topic && r.forum===_projection.forum &&
+                  r.decision===_projection.decision && Array.isArray(r.required_actions) &&
+                  r.required_actions.length===1 && r.required_actions[0]===_projection.requiredActions[0] &&
+                  typeof r.source_court_id==='string' && /^cc3_[0-9]+_[0-9]+$/.test(r.source_court_id)) {
+                _projection.sourceCourtId=r.source_court_id;
+              }
+              GM._courtResolutions.push(_projection);
             });
             if (GM._courtResolutions.length > 40) GM._courtResolutions = GM._courtResolutions.slice(-40);
             _dbg('[sc1q·Q2] 持久化 ' + _q2Res.length + ' 条朝议决议进 GM._courtResolutions');
@@ -2538,16 +2665,7 @@
                 _cr = GM._courtResolutions.find(function(e){ return e && (e.status === 'pending' || e.status === 'stalled') && e.topic && (e.topic.indexOf(_ft) >= 0 || String(fb.topic).indexOf(e.topic.slice(0, 10)) >= 0); });
               }
               if (!_cr || (_cr.status !== 'pending' && _cr.status !== 'stalled')) return;
-              var _st = fb.status;
-              if (_st === 'resolved' || _st === 'completed' || _st === 'done') {
-                _cr.status = 'resolved'; _cr.resolvedTurn = GM.turn;
-                if (fb.note) _cr.followupNote = String(fb.note).slice(0, 80);
-                if (typeof addEB === 'function') addEB('朝议·落实', String(_cr.topic || '').slice(0, 30) + '·' + String(fb.note || _cr.decision || '').slice(0, 40));
-              } else if (_st === 'stalled' || _st === 'obstructed' || _st === 'blocked') {
-                _cr.status = 'stalled'; _cr.lastUpdateTurn = GM.turn;
-                if (fb.note) _cr.followupNote = String(fb.note).slice(0, 80);
-                if (typeof addEB === 'function') addEB('朝议·梗阻', String(_cr.topic || '').slice(0, 30) + '·' + String(fb.note || '').slice(0, 40));
-              }
+              _tmLandCourtFeedback(_cr,fb);
             });
           }
         } catch(_crfE) { _dbg('[sc1q·Q2 feedback] fail:', _crfE); }
@@ -2569,25 +2687,15 @@
 
         // ── 起义前兆（酝酿期） ──
         if (p1.revolt_precursor && Array.isArray(p1.revolt_precursor)) {
-          if (!Array.isArray(GM._revoltPrecursors)) GM._revoltPrecursors = [];
+          _tmEnsurePrecursorBook(GM);
           p1.revolt_precursor.forEach(function(pc) {
             if (!pc || !pc.class || !pc.indicator) return;
-            GM._revoltPrecursors.push({
-              turn: GM.turn, class: pc.class, region: pc.region || '',
-              indicator: pc.indicator, severity: pc.severity || 'mild',
-              detail: pc.detail || '', couldLeadTo: pc.couldLeadTo || ''
-            });
+            _tmAppendPrecursor(GM,pc);
             // 老前兆自动过期（>15 回合）
             GM._revoltPrecursors = GM._revoltPrecursors.filter(function(p){return GM.turn - p.turn < 15;});
             // 推动 unrestLevels 下降（对应阶层）
             var _cObj = (GM.classes||[]).find(function(c){return c.name === pc.class;});
-            if (_cObj) {
-              if (!_cObj.unrestLevels) _cObj.unrestLevels = { grievance: 60, petition: 70, strike: 80, revolt: 90 };
-              var _drop = pc.severity === 'critical' ? 10 : pc.severity === 'severe' ? 5 : 2;
-              _cObj.unrestLevels.grievance = Math.max(0, (_cObj.unrestLevels.grievance||60) - _drop);
-              if (pc.severity !== 'mild') _cObj.unrestLevels.petition = Math.max(0, (_cObj.unrestLevels.petition||70) - _drop * 0.7);
-              if (pc.severity === 'critical') _cObj.unrestLevels.revolt = Math.max(0, (_cObj.unrestLevels.revolt||90) - _drop * 0.5);
-            }
+            _tmApplyPrecursorLevel(_cObj,pc);
             var _indLbl = {famine:'饥荒',landConcentration:'土地兼并',heavyTax:'苛税',corvee:'繁役',officialCorruption:'吏治腐败',propheticOmen:'谶纬异象',secretSociety:'教门密谋'}[pc.indicator] || pc.indicator;
             addEB('\u524D\u5146', '\u3010' + (pc.region||'') + '\u3011' + pc.class + '——' + _indLbl + '(' + (pc.severity||'') + ')' + (pc.detail?'：' + pc.detail.slice(0,80):''));
           });
@@ -4229,16 +4337,7 @@
               GM._edictLifecycle.push(entry);
             }
             // 推进阶段
-            var stageEntry = {
-              turn: GM.turn,
-              stage: u.stage || 'execution',
-              progress: u.stageProgress || 0,
-              executor: u.executor || '',
-              executorEffectiveness: u.executorEffectiveness || 0.5,
-              resistanceDescription: u.resistanceDescription || '',
-              narrativeSnippet: u.narrativeSnippet || ''
-            };
-            entry.stages.push(stageEntry);
+            _tmAppendEdictStage(entry,u);
             if (u.reformPhase) entry.reformPhase = u.reformPhase;
             if (u.pilotRegion && !entry.pilotRegion) entry.pilotRegion = u.pilotRegion;
             if (Array.isArray(u.expansionRegions)) {
@@ -4382,8 +4481,8 @@
         }
 
 
-        // ④·G 名额杠杆（AI keju_quota_change→调 quotaPerExam·夹50-1500·下一科 _kejuMobilityFlow 据此 throttle 士人受阻·单行避混 CRLF）
-        if (p1.keju_quota_change && typeof p1.keju_quota_change === 'object' && typeof P !== 'undefined' && P && P.keju) { var _kq = p1.keju_quota_change, _kcur = Number(P.keju.quotaPerExam) || 0, _knv = (_kq.value != null) ? Number(_kq.value) : (_kcur + (Number(_kq.delta) || 0)); if (isFinite(_knv)) { _knv = Math.max(50, Math.min(1500, Math.round(_knv))); if (_knv !== _kcur) { P.keju.quotaPerExam = _knv; if (typeof addEB === 'function') addEB('科举', '诏调科举名额 ' + _kcur + '→' + _knv + (_kq.reason ? '·' + _kq.reason : '') + (_knv < _kcur ? '（取士益严·恐激士林怨望）' : '（广开取士·然稀清流增优免）')); } } }
+        // ④·G 名额杠杆（AI keju_quota_change→调 quotaPerExam·夹50-1500·下一科 _kejuMobilityFlow 据此 throttle 士人受阻）
+        _tmLandExamPlaces(p1);
 
         // 处理 AI 功名升降（立功涨/失职减·失败全表由 AI 按情节报责任人·激活既有 FAILURE_DELTA 全表）；逐条调落法 landMeritChange（推演两分·推2b-3 人物六抽出）
         if (p1.merit_changes && Array.isArray(p1.merit_changes) && p1.merit_changes.length > 0 && window.CharEconEngine) {
@@ -4813,9 +4912,7 @@
                 if (typeof GameEventBus !== 'undefined') GameEventBus.emit('policy:enacted', { name: pc.name, reason: pc.reason });
               }
             } else if (pc.action === 'remove') {
-              var _idx = GM.customPolicies.findIndex(function(cp) { return cp.name === pc.name || cp.id === pc.name; });
-              if (_idx >= 0) {
-                GM.customPolicies.splice(_idx, 1);
+              if (_tmLandPolicyRemoval(GM, pc.name)) {
                 addEB('国策', '废除国策：' + pc.name + (pc.reason ? '（' + pc.reason + '）' : ''));
                 // NPC记忆：在朝NPC记住国策废除
                 if (typeof NpcMemorySystem !== 'undefined') {

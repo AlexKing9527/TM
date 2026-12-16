@@ -62,7 +62,7 @@ const ROWS = [
   ['armory_procurement', '军', { note: '采买军备（银换军械入武库）' }],
 
   // —— 地方 ——
-  ['region_updates', '地方'],
+  ['region_updates', '地方', { kind:'regionProsperity', note:'州县繁荣度' }],
   ['region_status_changes', '地方', { kind: 'regionStatus', note: '既有区划状态：裁判只立/消解灾异风云；其它来源仍走各自旧路' }],
   ['regions', '地方', { note: '旧格式' }],
   ['admin_division_updates', '地方', { kind:'territory', note:'裁判只接可互证、正式分账的单格易主；结构改制等仍不收' }],
@@ -90,7 +90,7 @@ const ROWS = [
 
   // —— 党派与阶层（认现局名册；党派近账仍以唯一名为键）——
   ['party_changes', '党派与阶层', { kind:'partyFortune', note:'裁判只接影响力与凝聚力；首领、状态等仍走旧路；议程单列' }],
-  ['party_updates', '党派与阶层'],
+  ['party_updates', '党派与阶层', { kind:'partyChief', note:'在局内形成、名册互证的本方党派改推一位成员为首，不改党籍' }],
   ['party_create', '党派与阶层'],
   ['party_dissolve', '党派与阶层'],
   ['party_merge', '党派与阶层'],
@@ -98,45 +98,45 @@ const ROWS = [
   ['party_agenda_shift', '党派与阶层', { kind:'partyAgenda', note:'已有议程的一党转向，并由原目标册复读；不调影响力' }],
   ['party_relation_changes', '党派与阶层', { kind:'partyBond', note:'现成同方两党盟敌，对称核正册与近账' }],
   ['class_changes', '党派与阶层', { kind:'classDemand', note:'只接原 new_demands 补充槽，不动阶层数值、状态与联动' }],
-  ['class_updates', '党派与阶层'],
+  ['class_updates', '党派与阶层', { kind:'classInfluence', note:'阶层影响力' }],
   ['class_emerge', '党派与阶层'],
   ['class_dissolve', '党派与阶层'],
   ['class_revolt', '党派与阶层'],
   ['class_alert_responses', '党派与阶层', { kind:'classAlert', note:'只答一条现有未答临界警报，不销警、不跑整批漏答结算' }],
-  ['revolt_precursor', '党派与阶层'],
+  ['revolt_precursor', '党派与阶层', { kind:'famineSignal', note:'只据原州灾异、近账与阶层地域分账首记轻档饥荒，怨阈减二' }],
   ['revolt_suppress', '党派与阶层'],
   ['revolt_amnesty', '党派与阶层'],
   ['revolt_transform', '党派与阶层'],
 
   // —— 制度 ——
-  ['policy_changes', '制度', { note: '只认玩家那一方（国策只有一份）' }],
+  ['policy_changes', '制度', { kind:'policyRepeal', note: '文教国策勾销；只认玩家那一方（国策只有一份）' }],
   ['institution_changes', '制度'],
   ['institutions', '制度', { note: '旧格式' }],
   ['tech_civic_unlocks', '制度', { note: '只认玩家那一方（科技民政只有一份，扣的是剧本变量）' }],
   ['reform_verdicts', '制度', { note: '改制的廷议裁定' }],
-  ['keju_quota_change', '制度', { note: '只认玩家那一方' }],
+  ['keju_quota_change', '制度', { kind:'examPlaces', note: '只照本轮起居注与原诏互证的原数、新数调整，不开科；只认玩家那一方' }],
 
   // —— 诏令 ——
-  ['edict_feedback', '诏令'],
-  ['edict_lifecycle_update', '诏令'],
-  ['directive_compliance', '诏令'],
-  ['dialogue_commitment_feedback', '诏令', { note: '对话里许下的承诺' }],
+  ['edict_feedback', '诏令', { kind:'edictTransit', note:'异地乡学诏在途' }],
+  ['edict_lifecycle_update', '诏令', { kind:'edictExecution', note:'本地直达文教查核，核颁行稿、原交办及执行首报后只接下一阶段' }],
+  ['directive_compliance', '诏令', { kind:'ruleMiss', note:'只认本人问天已确认叙事规则，单报本轮未遵守' }],
+  ['dialogue_commitment_feedback', '诏令', { kind:'dialogueDelay', note: '本方上轮公开问对的查办或撰拟，只记本轮本人原话受阻；对话里许下的承诺' }],
   ['commitment_update', '诏令', { kind:'orderProgress', note:'只接面谕查办与撰拟的未核自报进度，不发复命或验收' }],
-  ['court_resolution_feedback', '诏令', { note: '朝议的决议' }],
-  ['reissue_topics', '诏令', { note: '留中的议题起复再议' }],
+  ['court_resolution_feedback', '诏令', { kind:'courtStall', note:'只收原跟进摘要中的已采纳公开决议，不代结案' }],
+  ['reissue_topics', '诏令', { kind:'heldReissue', note: '公议封驳重提；留中的议题起复再议' }],
   ['regent_decisions', '诏令', { note: '摄政时替君主决断' }],
   ['edict_relations', '诏令', { note: '诏令之间的关系，推演阶段收进 GM._edictRelations，回写不读' }],
 
   // —— 事件 ——
   ['events', '事件'],
   ['event', '事件', { note: '单个事件，推演阶段并进 events' }],
-  ['current_issues_update', '事件', { note: '时局要务' }],
+  ['current_issues_update', '事件', { kind:'issueAnalysis', note:'只给原 SC1 未核要务追加一段分析，不升格或结案' }],
 
   // —— 排未来、势、发消息、任意改 ——
   ['timeline_triggers', '排未来', { note: '触发剧本预设事件，不是未来排期' }],
   ['timeline_schedules', '排未来', { kind: 'case_review', note: '时钟管线读通用排期；裁判写口只接真实待决弹章的复核期限' }],
-  ['era_state_delta', '势'],
-  ['global_state_delta', '势'],
+  ['era_state_delta', '势', { kind:'eraStability', note:'只记全局社会稳定一步，不改朝代阶段' }],
+  ['global_state_delta', '势', { kind:'taxPressure', note:'只认全局税压一步，不改赋税或钱粮' }],
   ['fengwen_snippets', '发消息', { why: '只收专项推演（sc1c）那份，推演阶段就进了风闻录事' }],
   ['anyPathChanges', '任意改'],
   ['changes', '任意改', { note: '旧格式的通用变化，按路径落' }],
