@@ -2,7 +2,11 @@
 (function(root){
 'use strict';
 if(root.__tmNativePreparation)return; // The opaque startup validator uses the original SVG, not interactive scenery.
-const BASE=new URL('vendor/shanhe25d/',document.currentScript.src), DEG=Math.PI/180, TILT=42;
+// TILT：俯视角。42°时地面纵向投影被 cos(42°)≈0.74 压缩，叠加等距圆柱投影在中纬度
+// 把东西向放大约 1/cos(35°)≈1.22，东亚版图整体显得又宽又扁。降到 26°
+// (cos≈0.90) 让纵向回弹约 22%，版图纵横比接近真实比例，仍保留 2.5D 立体起伏。
+// TILT 是全局单一来源：shader(uTilt)、projectGeo、unprojectScreen、panDelta、zoomAt 全跟随，改一处即同步。
+const BASE=new URL('vendor/shanhe25d/',document.currentScript.src), DEG=Math.PI/180, TILT=26;
 const apply=(m,p)=>[m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5]];
 function inverse(m){const d=m[0]*m[3]-m[1]*m[2];if(!Number.isFinite(d)||Math.abs(d)<1e-12)throw Error('底图配准不可逆');return [m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d];}
 const finitePoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
