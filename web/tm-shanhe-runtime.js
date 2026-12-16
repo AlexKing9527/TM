@@ -14,12 +14,12 @@ const RETRY_DELAYS=[1000,3000,8000];
 let retryTimer=0,retryCount=0,loading='idle',suspended=false,lastMap=null;
 let frame=0,dirty=true,labelStamp='',records=new WeakMap(),labelRecords=new WeakMap(),restores=new Map(),loadEpoch=0,lastRendered='';
 const timings=[],errors=[],profiles=new WeakMap();const picker=document.createElement('canvas').getContext('2d');
-// 拖拽降载（治「地图挪移很卡」）：运动帧把光栅分辨率压到 1x。
+// 拖拽/缩放降载（治「地图挪移/缩放很卡」）：运动帧（state.drag 拖拽 或 state.viewMotion 滚轮/捏合/按钮缩放）把光栅分辨率压到 1x。
 // dpr 不参与 engine 的 _grid/_instances 缓存键（见 engine.js:418/496），所以降它只影响
 // canvas 像素尺寸与海岸/政区/focus 三张纹理的重绘量，绝不触发网格或定居点实例重建；
 // 落定后 configure 再抬回原值，正好回到一次精确重绘。dpr2 时填充量约降 4 倍。
 const MOTION_DPR_CAP=1;
-function frameDpr(state){return state&&state.drag?Math.min(MOTION_DPR_CAP,devicePixelRatio||1):(devicePixelRatio||1);}
+function frameDpr(state){const moving=!!(state&&(state.drag||state.viewMotion));return moving?Math.min(MOTION_DPR_CAP,devicePixelRatio||1):(devicePixelRatio||1);}
 function refresh(){root.TMPhase8FormalBridge?.map?.renderFormalMapSoon();}
 function remember(node,name){let attrs=restores.get(node);if(!attrs){attrs=new Map();restores.set(node,attrs);}if(!attrs.has(name))attrs.set(name,node.getAttribute(name));}
 function restore(keepCanvas=false){if(focusRaf){cancelAnimationFrame(focusRaf);focusRaf=0;}if(svgWatch){svgWatch.disconnect();svgWatch=null;}for(const [node,attrs]of restores)for(const [name,value]of attrs){if(value===null)node.removeAttribute(name);else node.setAttribute(name,value);}restores.clear();if(activeStage)activeStage.classList.remove('tmf-shanhe-active');activeStage=null;if(canvas){if(keepCanvas)canvas.style.visibility='hidden';else canvas.remove();}labelStamp='';lastRendered='';}
@@ -149,25 +149,35 @@ function applyFrame(stage,map,v,state){
   if((activeStage&&activeStage!==stage)||(current&&current.rec!==rec))restore();activeStage=stage;if(canvas.parentNode!==parent)parent.insertBefore(canvas,parent.firstChild);canvas.style.visibility='';stage.classList.add('tmf-shanhe-active');if(!svgWatch){svgWatch=new MutationObserver(changes=>{if(changes.some(c=>c.attributeName!=='class')){records.delete(rec.svg);dirty=true;refresh();}setSelected(rec.svg.querySelector('.tmf-region.selected')?.dataset.regionId||null);});svgWatch.observe(rec.svg,{subtree:true,attributes:true,attributeFilter:['fill','d','class','style']});}
   const changedMap=!current||current.map!==map;if(changedMap){selectedId=null;hoveredId=null;focusDirty=true;renderer._defer=true;try{renderer.setScenario(nativeScenario(map,p));}finally{renderer._defer=false;}dirty=true;}
   if(reattached){selectedId=rec.svg.querySelector('.tmf-region.selected')?.dataset.regionId||null;hoveredId=null;focusDirty=true;}const cartChanged=renderer.nativeCartography!==rec;renderer.nativeCartography=rec;renderer.overlayOpacity=1;if(cartChanged){focusDirty=true;const selected=rec.svg.querySelector('.tmf-region.selected');if(selected)selectedId=selected.dataset.regionId;}current={map,p,v:{...v},state,size,rec,view,labelSvg:current?.labelSvg,visibleLabels:current?.visibleLabels};
-  const dpr=frameDpr(state),stamp=JSON.stringify([map.id,view,size.w,size.h,dpr,state.mapScale,state.mapMode]);if(!dirty&&!cartChanged&&stamp===lastRendered){layoutLabels(stage);return true;}
-  const start=performance.now(),uploads=renderer.work.overlayUploads;renderer.configure({view,size:{width:size.w,height:size.h,dpr}});if(cartChanged&&renderer.work.overlayUploads===uploads)renderer._uploadOverlay();uploadFocus(renderer);const stats=renderer.render();frame++;dirty=false;lastRendered=stamp;layoutLabels(stage);loading='ready';retryCount=0;cancelRetry();timings.push({frame,updateMs:performance.now()-start,submitMs:stats.submitMs,triangles:stats.triangles,drawCalls:stats.drawCalls,gridRevision:stats.gridRevision,dpr,motion:!!(state&&state.drag),work:stats.work});if(timings.length>600)timings.shift();
+  const dpr=frameDpr(state),moving=!!(state&&(state.drag||state.viewMotion)),stamp=JSON.stringify([map.id,view,size.w,size.h,dpr,state.mapScale,state.mapMode]);if(!dirty&&!cartChanged&&stamp===lastRendered){if(moving)followLabels(view,size);layoutLabels(stage);return true;}
+  const start=performance.now(),uploads=renderer.work.overlayUploads;renderer.configure({view,size:{width:size.w,height:size.h,dpr}});if(cartChanged&&renderer.work.overlayUploads===uploads)renderer._uploadOverlay();if(moving)focusDirty=true;else uploadFocus(renderer);const stats=renderer.render();frame++;dirty=false;lastRendered=stamp;if(moving)followLabels(view,size);layoutLabels(stage);loading='ready';retryCount=0;cancelRetry();timings.push({frame,updateMs:performance.now()-start,submitMs:stats.submitMs,triangles:stats.triangles,drawCalls:stats.drawCalls,gridRevision:stats.gridRevision,dpr,motion:moving,work:stats.work});if(timings.length>600)timings.shift();
   const readout=document.querySelector('[data-map-zoom-value]');if(readout)readout.textContent=(v.scale<10?v.scale.toFixed(1):v.scale.toFixed(0))+'×';stage.classList.toggle('zoomed',v.scale>1.35);updateButton();return true;
  }catch(e){fail(e,true);return false;}
 }
 function labelData(svg){let list=labelRecords.get(svg);if(list)return list;list=[];for(const node of svg.querySelectorAll('.tmf-territory-fit,.tmf-faction-label:not(.tmf-territory-fit),.tmf-region-label:not(.tmf-territory-fit),.tmf-sentinel')){const tr=node.transform.baseVal.consolidate()?.matrix;const x=Number(node.dataset.ax??tr?.e),y=Number(node.dataset.ay??tr?.f);if(!Number.isFinite(x+y))continue;const fs=Number(node.dataset.fs)||18,lw=Number(node.dataset.lw)||24,lh=Number(node.dataset.lh)||24;list.push({node,point:[x,y],fs,lw,lh,angle:tr?Math.atan2(tr.b,tr.a)/DEG:0,priority:Number(node.dataset.pr)||1});}list.sort((a,b)=>b.priority-a.priority);labelRecords.set(svg,list);return list;}
+// 运动帧标签跟随：标签坐标是屏幕坐标，平移/缩放期间整层只需一个相似变换 translate∘scale，
+// 比逐标签重写便宜得多；落定后 layoutLabels 会精确重排并去掉这个 transform。
+let followText='',previewBase=null;
+function followLabels(view,size){
+ const pb=previewBase;if(!pb||!current.labelSvg)return;
+ const k=(size.w/(view.span*20))/pb.s, cw=geoWorld(view.center);
+ const tx=size.w*.5*(1-k)+k*pb.s*(pb.wc[0]-cw[0]), ty=size.h*.5*(1-k)+k*pb.s*(pb.wc[1]-cw[1]);
+ const text='translate('+tx.toFixed(2)+' '+ty.toFixed(2)+') scale('+k.toFixed(5)+')';if(text===followText)return;followText=text;
+ const world=current.labelSvg.querySelector('#tmf-label-world');if(world)world.setAttribute('transform',text);
+}
 function layoutLabels(stage){if(!activeStage||activeStage!==stage||!current||!renderer||renderer.lost)return false;const svg=stage.querySelector('#tmf-map-labels');if(!svg)return true;const {map,p,v,size,state}=current;
  // 运动帧跳过排版：拖拽期间整体平移、标签相对关系不变，每帧全量碰撞(O(n²))+逐标签 DOM 写是纯浪费。
  // 清空 labelStamp 让落定后的第一帧必定重排一次。
- if(state&&state.drag){labelStamp='';return true;}
+ if(state&&(state.drag||state.viewMotion)){labelStamp='';return true;}
  const stamp=[frame,state.mapScale,svg===current.labelSvg].join(':');if(labelStamp===stamp)return true;current.labelSvg=svg;
- remember(svg,'viewBox');remember(svg,'preserveAspectRatio');remember(svg,'style');svg.style.setProperty('width',renderer.width+'px','important');svg.style.setProperty('height',renderer.height+'px','important');svg.setAttribute('viewBox','0 0 '+size.w+' '+size.h);svg.setAttribute('preserveAspectRatio','none');const world=svg.querySelector('#tmf-label-world');if(world){remember(world,'transform');world.removeAttribute('transform');}
+ remember(svg,'viewBox');remember(svg,'preserveAspectRatio');remember(svg,'style');svg.style.setProperty('width',renderer.width+'px','important');svg.style.setProperty('height',renderer.height+'px','important');svg.setAttribute('viewBox','0 0 '+size.w+' '+size.h);svg.setAttribute('preserveAspectRatio','none');const world=svg.querySelector('#tmf-label-world');if(world){remember(world,'transform');world.removeAttribute('transform');}followText='';
  const taken=[];let visible=0;for(const item of labelData(svg)){const n=item.node,g=apply(p.back,item.point),q=renderer.projectGeo(g);const base=size.ratio*v.scale;const ceiling=state.mapScale==='realm'?58:24,sc=Math.min(base,ceiling/item.fs),font=sc*item.fs;const bw=item.lw*sc,bh=item.lh*sc;const box=[q[0]-bw/2,q[1]-bh/2,q[0]+bw/2,q[1]+bh/2];
   let show=font>=3&&box[2]>=0&&box[0]<=size.w&&box[3]>=0&&box[1]<=size.h&&g[0]>=55&&g[0]<=160&&g[1]>=-10&&g[1]<=67;
   if(show&&taken.some(b=>box[0]<b[2]+2&&box[2]>b[0]-2&&box[1]<b[3]+2&&box[3]>b[1]-2))show=false;
   if(show){const back=renderer.unprojectScreen(q);show=Math.hypot(back[0]-g[0],back[1]-g[1])<.001;}
   for(const attr of ['transform','style','aria-hidden','class','tabindex'])remember(n,attr);n.classList.toggle('tmf-collide-hidden',!show);n.style.setProperty('display',show?'':'none','important');n.setAttribute('aria-hidden',String(!show));if(n.hasAttribute('data-faction-key'))n.setAttribute('tabindex',show?'0':'-1');
   if(show){n.setAttribute('transform','translate('+q[0]+' '+q[1]+') rotate('+item.angle+') scale('+sc+')');taken.push(box);visible++;}
- }current.visibleLabels=visible;labelStamp=stamp;return true;
+ }current.visibleLabels=visible;labelStamp=stamp;previewBase={s:renderer.width/(renderer.view.span*20),wc:geoWorld(renderer.view.center)};return true;
 }
 function active(stage){return !!(enabled&&!lastError&&renderer&&!renderer.lost&&activeStage&&(!stage||stage===activeStage)&&canvas?.isConnected);}
 function screenToGame(screen){if(!active())return null;const g=renderer.unprojectScreen(screen),p=apply(current.p.forward,g);return p[0]>=0&&p[1]>=0&&p[0]<=current.map.width&&p[1]<=current.map.height?p:null;}

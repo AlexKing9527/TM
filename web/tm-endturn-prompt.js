@@ -4258,13 +4258,14 @@
       if (typeof DebugLog !== 'undefined') DebugLog.log('ai', '[sysBlocks] 分块回退(失配) recon=' + _recon.length + ' sysP=' + sysP.length);
     }
     // [1B·sysBlocks·2026-06-02] sysPFor(scId)：按 profile 选段拼接(代码序)。FULL/缺省/无分块/未知 → 整条 sysP(安全)。
-    // [sysP分级·2026-07-02] 总闸 sysPTieringEnabled(默认关=恒返整条=零行为变更)·开后按 SYS_PROFILE_OF 分级省流。
+    // [sysP分级·2026-07-02] 总闸 sysPTieringEnabled·现默认开(仅显式 false 才关)：按 SYS_PROFILE_OF 分级省流。
+    // [省流默认开·2026-12-16] 实测全回合 18 个调用重复携带 54.8K sysP=输入 69%；显式 false 仍可退回整条。
     ctx.prompt.sysPFor = function(scId){
       var _segsL = ctx.prompt._segs;
       if (!_segsL) return ctx.prompt.sysP;
-      var _tierOn = false;
-      try { var _Pf = global.P || {}; _tierOn = !!((_Pf.conf && _Pf.conf.sysPTieringEnabled) || (_Pf.ai && _Pf.ai.sysPTieringEnabled)); } catch (_te) {}
-      if (!_tierOn) return ctx.prompt.sysP;
+      var _tierOff = false;
+      try { var _Pf = global.P || {}; _tierOff = ((_Pf.conf && _Pf.conf.sysPTieringEnabled === false) || (_Pf.ai && _Pf.ai.sysPTieringEnabled === false)); } catch (_te) {}
+      if (_tierOff) return ctx.prompt.sysP;
       var _prof = (global.TM.Endturn.AI.prompt.SYS_PROFILE_OF || {})[scId] || 'FULL';
       if (_prof === 'FULL') return ctx.prompt.sysP;
       var _keep = (global.TM.Endturn.AI.prompt.SYS_PROFILES || {})[_prof];

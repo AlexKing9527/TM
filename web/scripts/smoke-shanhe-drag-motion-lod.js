@@ -21,10 +21,11 @@ let passed = 0;
   assert.equal(ctx.frameDpr(undefined), 2, '无 state 时按静止处理');
   ctx.devicePixelRatio = 1.5;
   assert.equal(ctx.frameDpr({ drag: { id: 7 } }), cap, '1.5x 屏拖动中同样压到 MOTION_DPR_CAP');
+  assert.equal(ctx.frameDpr({ viewMotion: true }), cap, '滚轮/捏合缩放运动中同样压到 MOTION_DPR_CAP');
   assert.equal(ctx.frameDpr({}), 1.5, '静止沿用 1.5x');
   ctx.devicePixelRatio = 1;
   assert.equal(ctx.frameDpr({ drag: { id: 2 } }), cap, '1x 屏无额外损失');
-  passed += 6;
+  passed += 7;
 }
 
 // ② layoutLabels：运动帧只做一次 #tmf-map-labels 查询，不碰任何标签节点。
@@ -55,6 +56,13 @@ function makeCtx(state) {
   assert.equal(moving.ctx.layoutLabels(moving.stage), true, '运动帧直接短路返回 true');
   assert.deepEqual(moving.writes, [], '运动帧不得写任何标签节点');
   assert.equal(moving.ctx.labelStamp, '', '运动帧必须清空 labelStamp 以便落定后重排');
+  passed += 3;
+
+  // 缩放运动（无 drag、仅 viewMotion）同样跳过标签排版
+  const zooming = makeCtx({ viewMotion: true });
+  assert.equal(zooming.ctx.layoutLabels(zooming.stage), true, '缩放运动帧直接短路返回 true');
+  assert.deepEqual(zooming.writes, [], '缩放运动帧不得写任何标签节点');
+  assert.equal(zooming.ctx.labelStamp, '', '缩放运动帧清空 labelStamp 以便落定后重排');
   passed += 3;
 
   // 非运动帧不得被误短路：拿掉 drag 后应走到真实排版路径（这里让它显式抛错以证明没被拦）。

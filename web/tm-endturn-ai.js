@@ -3556,7 +3556,7 @@
       ns.recordSc1FinalDiagnostics(_sc1Finalized.diagnostics);
       var _sc1Limit = typeof _aiTotalResponseTimeout==='function' ? _aiTotalResponseTimeout({tier:'primary'}) : 0;
       ctx.meta.sc1RecoveryDeadline = _sc1Limit>0 ? Date.now()+_sc1Limit : Infinity;
-      var _streamSC1 = !!(P.ai && P.ai.stream_sc1 === true);  // Phase 0 D-1·默认关·需 P.ai.stream_sc1=true 显式开 (stream 用于进度条不打 JSON 抢救)
+      var _streamSC1 = !(P.ai && P.ai.stream_sc1 === false);  // 流式默认开（P.ai.stream_sc1=false 可退回整包）；流式首字预览进加载层，失败仍按 400/422 条件回退 fetch
       var c1 = "";
       var data1 = null;
       var _sc1Call = null;
@@ -3574,6 +3574,7 @@
               // 按字数大致估算进度：5K字约 55%·10K约 60%·15K约 65%
               var _approx = 50 + Math.min(15, Math.floor(text.length / 1500));
               showLoading('AI\u63A8\u6F14\u4E2D\u00B7\u5DF2\u751F\u6210' + Math.round(text.length/100)/10 + 'k\u5B57', _approx);
+              try { if (TM.Endturn && TM.Endturn.Loading && TM.Endturn.Loading.previewText) TM.Endturn.Loading.previewText(text); } catch (_pv) {}
             }
           });
           data1 = { choices: [{ message: { content: c1 } }] };

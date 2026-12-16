@@ -3,7 +3,7 @@
 本目录从本对话已审核的《天命·山河境 B5》离线 HTML 拆分，不加载旧剧本审核轮廓，也不安装审核页交互外壳。
 原 HTML SHA256：`9f8abf8dd6e85333e7e702ece4dc1f1a223f90f2b8e1d11029d6fcf19772dbcc`。
 
-`height.png`、`albedo.webp`、`water.png`、`fallback.webp` 与原审核资源相同；`environment.js` 保存原环境几何。`engine.js` 保留原渲染源码，本地接入扩大镜头跨度的有效范围，但不增加地理素材精度。
+`height.png`、`albedo.webp`、`water.png`、`fallback.webp` 与原审核资源相同；`environment.js` 保存原环境几何。`engine.js` 保留原渲染源码，本地接入扩大镜头跨度的有效范围，但不增加地理素材精度。为改善平移/缩放流畅度，本地将地形网格复用边距由 0.14 视口提高到 0.30 视口（同一分辨率档位内与约 0.3 视口宽的平移不再重建网格，每帧三角形约 +25%）。
 
 继承素材包含 Basemap Data 2.0.0 的物理岸线、河湖等派生数据。其元信息记录 GSHHG 2.3.6 / GMT 5.x 来源；保留 `licenses/COPYING`、`COPYING.LESSER`、`LICENSE.mit`、`LICENSE.epsg`，不得把整包派生数据标成公有领域。
 四份原许可文件从 Basemap v2.0.0 的固定版本地址恢复，并逐一核对 B5 随附文件的 SHA256。恢复脚本在 `docs/shanhe-25d-integration-20260919/restore-asset-licenses.mjs`。

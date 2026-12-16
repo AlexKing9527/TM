@@ -416,7 +416,11 @@ class Renderer{
   step=Math.max(step,Math.sqrt((ww*1.42+60)*(hh*1.42+60)/300000),ww/640,hh/640);
   const old=this.bounds;
   if(old&&Math.abs(this._gridStep-step)<1e-9&&this._gridQuality===this.options.quality&&req[0]>=old[0]&&req[1]>=old[1]&&req[2]<=old[2]&&req[3]<=old[3])return false;
-  const quantum=step*16,px=Math.max(ww*.14,step*24),py=Math.max(hh*.14,step*24);
+  // 本地接入（性能）：网格复用边距从 .14 提到 .30 倍视口。step 不变但需求矩形随平移/缩小
+  // 外扩时，旧逻辑几乎每帧判超出而全量重建（平移约 186~270px 一次、zoom-out 每帧一次）；
+  // 加大边距后同一 step 档位内（span 跨度 √2 倍）与约 0.3 视口宽的平移都不再重建，
+  // 代价是每帧三角形约 +25%。step 跨档时仍会重建（分辨率本就该变）。
+  const quantum=step*16,px=Math.max(ww*.30,step*24),py=Math.max(hh*.30,step*24);
   const b=[Math.floor((req[0]-px)/quantum)*quantum,Math.floor((req[1]-py)/quantum)*quantum,Math.ceil((req[2]+px)/quantum)*quantum,Math.ceil((req[3]+py)/quantum)*quantum];
   const nx=Math.round((b[2]-b[0])/step),ny=Math.round((b[3]-b[1])/step);
   this.bounds=b;this._gridStep=step;this._gridQuality=this.options.quality;this.gridRevision++;this.work.gridBuilds++;

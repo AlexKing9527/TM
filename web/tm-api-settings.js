@@ -55,7 +55,7 @@
       try {
         var wire = TM.APIModels.endpoint(config).mode;
         TM.AIOptions.apply({ model:config.model, max_tokens:4000 }, config, wire);
-        hint.textContent = (check.checked ? '当前：请求开启思考。' : '当前：请求关闭思考。') + '保存后生效；需服务商支持所选协议。不会缩减游戏提示词或输出上限。';
+        hint.textContent = (check.checked ? '当前：请求开启思考（首响应最长可等 240 秒）。' : '当前：请求关闭思考。') + '保存后生效；需服务商支持所选协议。不会缩减游戏提示词或输出上限。';
       } catch(e) { hint.textContent = e.message; }
     }
     function cancel() {

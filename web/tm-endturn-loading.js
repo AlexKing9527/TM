@@ -117,6 +117,8 @@
     '#tm-etl.is-finishing{transition:opacity 650ms ease;opacity:0;}',
     '#tm-etl.is-court-hidden{visibility:hidden;}',
     '.loading.tm-etl-suppress{display:none!important;}',
+    '.tm-etl-cancel{position:absolute;right:clamp(18px,3vw,42px);bottom:clamp(18px,3vw,42px);z-index:20;pointer-events:auto;cursor:pointer;background:rgba(26,18,12,.72);color:#f2e2c2;border:1px solid rgba(223,205,166,.45);border-radius:999px;padding:.5rem 1rem;font-size:.78rem;letter-spacing:.08em;font-family:var(--etl-narr);}',
+    '.tm-etl-cancel:hover{background:rgba(120,32,24,.78);border-color:rgba(255,220,160,.7);}',
     /* 背景影像双缓冲 */
     '.tm-etl-bg,.tm-etl-bg-next{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;',
     '  filter:saturate(.86) contrast(1.08) brightness(.72);transform:scale(1.055);transform-origin:58% 46%;',
@@ -308,7 +310,7 @@
   var finishTimer = 0;
   var annalsCount = 0;
   var curGroup = '';
-  var lastBeatIdx = -1;
+  var lastBeatIdx = -1, basePhase = '', lastWaitText = null;
   var groupKeys = [];
 
   function courtBlocked() {
@@ -380,6 +382,7 @@
           '<div class="tm-etl-flow" style="--fc:' + groupKeys.length + ';">' + chips + '</div>' +
         '</div>' +
       '</div></div>' +
+      '<button type="button" class="tm-etl-cancel" id="tm-etl-cancel" aria-label="中止本次推演">中止推演</button>' +
       '<div class="tm-etl-ink"></div>' +
       '<div class="tm-etl-seal">御览</div>';
     document.body.appendChild(root);
@@ -537,6 +540,8 @@
         if (!isFinite(v)) return;
         els.fill.style.width = v + '%';
         els.pct.textContent = (Math.round(v * 10) / 10) + '%';
+        var _ws = waitStatus();
+        if (_ws !== lastWaitText) { lastWaitText = _ws; els.phase.textContent = basePhase + _ws; }
       } catch (e) {}
     }, 220);
   }
@@ -589,11 +594,20 @@
     els.glyph.textContent = GROUP_GLYPHS.entry;
     els.line.textContent = META['core-start'].line;
     els.phase.textContent = META['core-start'].name;
+    basePhase = els.phase.textContent; lastWaitText = '';
     els.qn.textContent = '正：时移事去';
     els.qx.textContent = '候：' + (META[BEATS[1].id] || {}).name;
     els.qi.textContent = '推演项 1/' + BEATS.length;
     deck = shuffle(SCENES.length);
     setScene(nextSceneIndex(), true);
+    var _cancelBtn = document.getElementById('tm-etl-cancel');
+    if (_cancelBtn) _cancelBtn.onclick = function (e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      try {
+        if (typeof window._aiCancelPendingWaits === 'function') window._aiCancelPendingWaits();
+        if (typeof window.toast === 'function') window.toast('已请求取消正在等待的 AI 请求');
+      } catch (_ce) {}
+    };
     startMirror();                       // 哨兵常开：朝会窗口期开闸时由它延迟上屏
     if (!courtBlocked()) reveal();
   }
@@ -632,6 +646,7 @@
       setTitle(curGroup);
     }
     els.phase.textContent = meta.name || beat.match;
+    basePhase = els.phase.textContent; lastWaitText = null;
     els.line.textContent = meta.line || '';
     var next = BEATS[p.index + 1];
     els.qx.textContent = next ? ('候：' + ((META[next.id] || {}).name || next.match)) : '候：御览成卷';
@@ -650,6 +665,42 @@
   function onLabel(p) {
     if (!root || !p.label) return;
     els.qn.textContent = '正：' + p.label;   // 横插事项（科举/廷推等）只更新现行事，不动拍
+  }
+
+  // 等待阶段：把 _aiWaitSnapshot 的 phase 显示成可读文案（网络/模型慢 vs 前端编排慢一眼可分）
+  function waitStatus() {
+    try {
+      if (typeof window._aiWaitSnapshot !== 'function') return '';
+      var rows = window._aiWaitSnapshot();
+      if (!rows || !rows.length) return '';
+      var row = rows[rows.length - 1], sec = Math.max(0, Math.round((Number(row.elapsedMs) || 0) / 1000));
+      if (row.phase === 'body' || row.phase === 'native-buffered') return ' · 已收响应·等待完整正文 ' + sec + 's';
+      if (row.phase === 'headers') return ' · 等待首响应 ' + sec + 's';
+      return '';
+    } catch (e) { return ''; }
+  }
+  // 首字预览：流式正文（SC1 输出是 JSON）里抽中文片段末段写进现行事文字，节流 90ms
+  var previewPending = null, previewLastAt = 0, previewTimer = 0;
+  function previewTail(text) {
+    var runs = String(text || '').match(/[\u4e00-\u9fff，。！？；：、「」『』（）—…]{2,}/g) || [];
+    var tail = runs.slice(-14).join(' ').replace(/\s+/g, ' ').trim();
+    if (tail.length > 120) tail = '…' + tail.slice(-120);
+    return tail;
+  }
+  function flushPreview() {
+    previewLastAt = Date.now();
+    if (!previewPending || !root || !els || !els.line || !root.classList.contains('show')) return;
+    var t = previewTail(previewPending);
+    if (t && els.line.textContent !== t) els.line.textContent = t;
+  }
+  function previewText(text) {
+    if (!root) return;
+    previewPending = text;
+    if (Date.now() - previewLastAt < 90) {
+      if (!previewTimer) previewTimer = window.setTimeout(function () { previewTimer = 0; flushPreview(); }, 120);
+      return;
+    }
+    flushPreview();
   }
 
   function unsuppress() {
@@ -703,6 +754,7 @@
   });
 
   TM.Endturn.Loading = {
-    isShown: function() { return !!(root && root.classList.contains('show')); }
+    isShown: function() { return !!(root && root.classList.contains('show')); },
+    previewText: previewText
   };
 })();

@@ -8,5 +8,6 @@ vm.createContext(c);vm.runInContext(code,c);c.scheduleMapTransform();assert(clas
 function tick(){const [key,fn]=timers.entries().next().value;timers.delete(key);fn();}
 tick();assert(classes.has('tmf-map-moving'),'held pointer retains moving mode');assert.equal(timers.size,1);assert(stage.__phase8ViewportRect);
 c.state.drag=null;tick();assert(!classes.has('tmf-map-moving'));assert.equal(stage.__phase8ViewportRect,null);assert.equal(timers.size,0);
-c.scheduleMapTransform();c.scheduleMapTransform();assert.equal(timers.size,1,'movement replaces the idle timer');c.frame();assert.equal(paints,2,'same-frame inputs coalesce');tick();assert(!classes.has('tmf-map-moving'));
+assert.equal(paints,2,'settle flushes one final camera frame to restore dpr/focus and labels');assert.equal(c.state.viewMotion,false,'settle clears motion flag');
+c.scheduleMapTransform();c.scheduleMapTransform();assert.equal(timers.size,1,'movement replaces the idle timer');assert.equal(c.state.viewMotion,true,'input marks zoom/pan motion');c.frame();assert.equal(paints,3,'same-frame inputs coalesce');tick();assert(!classes.has('tmf-map-moving'));
 console.log('PASS map drag motion lifetime: held input, post-release cleanup and same-frame coalescing');

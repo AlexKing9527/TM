@@ -1808,7 +1808,7 @@
     if (stage && stage.classList.contains('zoomed') !== (v.scale > 1.35)) stage.classList.toggle('zoomed', v.scale > 1.35);
     // 拖拽中推迟标签排版：慢速拖动(帧间隔 >90ms)会让防抖真的在拖动过程中触发，
     // 那是全量碰撞+逐标签 DOM 写；抬手时 pointerup 会再 apply 一次并补排。
-    if (!state.drag) scheduleLabelLayout();      // P1·缩放/平移结束后防抖重算标签防重叠+LOD
+    if (!state.drag && !state.viewMotion) scheduleLabelLayout();      // P1·缩放/平移结束后防抖重算标签防重叠+LOD
   }
 
   function mapViewportMetrics(stage, map){
@@ -1823,12 +1823,13 @@
   function scheduleMapTransform(){
     var stage = mapStage();
     if (stage) {
+      state.viewMotion = true; // 运动态：拖拽(state.drag) 或 滚轮/捏合/按钮缩放(此处)，供降载与标签延后判定
       stage.classList.add('tmf-map-moving'); clearTimeout(_mapMotionTimer);
       // vector-effect:none 只在 >4.2 的直接矢量路径上有意义——那里每帧改 SVG transform，
       // non-scaling-stroke 会逼浏览器逐 path 重算描边。≤4.2 走合成器 transform，描边只在起始
       // CTM 光栅化一次，此刻切 vector-effect 换不来任何好处，只白搭一次全图重排(绍宋 566 地块×3 层)。
       if (((state.mapView && state.mapView.scale) || 1) > 4.2) stage.classList.add('tmf-map-moving-vector'); else stage.classList.remove('tmf-map-moving-vector');
-      _mapMotionTimer = setTimeout(function settleMotion(){ if (state.drag) { _mapMotionTimer = setTimeout(settleMotion, 180); return; } stage.classList.remove('tmf-map-moving'); stage.classList.remove('tmf-map-moving-vector'); stage.__phase8ViewportRect = null; }, 180);
+      _mapMotionTimer = setTimeout(function settleMotion(){ if (state.drag) { _mapMotionTimer = setTimeout(settleMotion, 180); return; } state.viewMotion = false; stage.classList.remove('tmf-map-moving'); stage.classList.remove('tmf-map-moving-vector'); stage.__phase8ViewportRect = null; applyMapTransform(); }, 180);
     }
     if (_mapTransformRaf) return;
     _mapTransformRaf = (window.requestAnimationFrame || function(cb){ return setTimeout(cb, 16); })(function(){
@@ -2024,6 +2025,7 @@
       if (state.drag && state.drag.id === e.pointerId) {
         state.dragSuppressClick = state.drag.moved;
         state.drag = null;
+        state.viewMotion = false; // 抬手即落定：applyMapTransform 里恢复 dpr/焦点纹理并补排标签
         applyMapTransform(); // flush 最终位置（rAF 节流下最后一帧可能尚未应用）
         stage.classList.remove('dragging');
         clearMapSelection();
@@ -2036,7 +2038,8 @@
       TM.attachPinchPan(stage, {
         onGesture: function(g){
           var map = getMapData(); if (!map) return;
-          var rect = stage.getBoundingClientRect();
+          // 视口 rect 由 mapViewportMetrics 统一缓存（pointerdown / 落定时清空），touchmove 不再逐次强制布局读。
+          var rect = stage.__phase8ViewportRect || (stage.__phase8ViewportRect = stage.getBoundingClientRect());
           if (!rect.width || !rect.height) return;
           if (!state.mapView) state.mapView = { scale: 1, tx: 0, ty: 0 };
           var viewport = mapViewportMetrics(stage, map);
@@ -2054,6 +2057,8 @@
         },
         onEnd: function(g){
           if (g && g.moved) { state.dragSuppressClick = true; setTimeout(function(){ state.dragSuppressClick = false; }, 60); }
+          state.viewMotion = false;
+          applyMapTransform(); // 收势即落定：恢复 dpr/focus 并补排标签
         }
       });
     }

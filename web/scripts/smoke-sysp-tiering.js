@@ -2,7 +2,7 @@
 'use strict';
 /* smoke-sysp-tiering — sysP 分级省流(2026-07-02)
  * 背景：实测一回合 18 个调用各重发 54.8K 静态 sysP=69% 输入(docs/ai-relay-fullturn-analysis.md)。
- * 本刀：①总闸 sysPTieringEnabled(默认关=恒返整条=零行为变更) ②补 sc1b/sc1c 漏斗(原绕过 sysPFor)
+ * 本刀：①总闸 sysPTieringEnabled(2026-12-16 起默认开；仅显式 false 才退回整条) ②补 sc1b/sc1c 漏斗(原绕过 sysPFor)
  * ③填 SYS_PROFILE_OF 首批 8 调用+定制档 EDICT/SNAP/COG(修正原计划 sc27/sc07 用 LITE 的丢段坑)。
  * 验法：提取 tm-endturn-prompt.js 里真 sysPFor 闭包与真 profile 表·假 _segs 逐档断言。
  */
@@ -47,13 +47,14 @@ function mkCtx() {
   return { prompt: { sysP: segs.map((s) => s.text).join(''), _segs: segs } };
 }
 function mkGlobal(flagOn) {
-  return { P: { conf: flagOn ? { sysPTieringEnabled: true } : {} }, TM: { Endturn: { AI: { prompt: { SYS_PROFILES: SYS_PROFILES, SYS_PROFILE_OF: SYS_PROFILE_OF } } } } };
+  // 默认开：flagOn=false 写显式 false 表示用户关闭；flagOn=true 留空表示沿用默认
+  return { P: { conf: flagOn ? {} : { sysPTieringEnabled: false } }, TM: { Endturn: { AI: { prompt: { SYS_PROFILES: SYS_PROFILES, SYS_PROFILE_OF: SYS_PROFILE_OF } } } } };
 }
 
-// ① 总闸默认关 → 恒返整条(引用恒等=字节恒等)
+// ① 显式关闭总闸 → 恒返整条(引用恒等=字节恒等)
 let ctx = mkCtx();
 let fn = mkSysPFor(ctx, mkGlobal(false));
-ok(fn('sc17') === ctx.prompt.sysP && fn('sc27') === ctx.prompt.sysP && fn('sc1') === ctx.prompt.sysP, '① 总闸关 → 全部恒返整条 sysP(零行为变更)');
+ok(fn('sc17') === ctx.prompt.sysP && fn('sc27') === ctx.prompt.sysP && fn('sc1') === ctx.prompt.sysP, '① 总闸显式 false → 全部恒返整条 sysP');
 
 // ② 开闸 → 各档裁剪正确
 ctx = mkCtx();

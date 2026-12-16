@@ -1199,7 +1199,7 @@ openSettings=function(){
         ['massAmnestyEnabled','⚖ 恩诏大赦·放归有司（默认关）','开启后，诏书中「大赦天下」「恩赦海内」等全域赦语确定性落地：在押人犯尽数放归田里（谋逆、通敌等重罪与已定罪逆党不在赦列），蒙赦者感念天恩，恩诏入编年与御案时政；否定语（如「不得妄言大赦」）不会被误执行。个体点名赦免（释放某人、起复某人）一直可用，不受此开关影响。关闭则大赦仅由 AI 叙事斟酌，不真放人。'],
         ['clanGrowthEnabled','👑 宗藩世禄·随宗室繁衍（默认关）','开启后，「宗藩世禄」岁支不再是恒定账：凡朝代处于宗室压力时期（如明中后期，由朝代预设驱动），享世禄的王爵宗支数随宗室人口逐年繁衍同步攀升——开国不过数十家，数十年后宗禄渐成财政巨壑，是为宗禄之螺旋（确定性复利，开启时以当前账面为种子不跳变）。宗禄难支另有既有的宗室生计危机联动。关闭则宗藩世禄按恒定王爵数计。'],
         ['zoushuGenEnabled','📜 百官有事·主动上奏（默认关）','开启后，朝中对口衙门主官会就真实国事主动具疏，入常朝「百官奏疏」议程：地方民变由兵事主官奏闻、新罹灾异由钱谷主官请赈、部门积弊与部务逾期由风宪科道纠劾催督。所奏皆取自当下实况（确定性，不掷骰），同一事由六回合内不重奏；对口衙门主官虚悬则此事无人入奏——缺员之弊自见。关闭则常朝议程无百官主动上奏。'],
-        ['sysPTieringEnabled','⚡ AI 省流·分级系统提示（默认关）','开启后，过回合的各专项子推演（财政/军事/势力/诏令/认知/快照）只携带各自任务所需的系统提示段落，而非整份剧本大提示——一回合可省大量输入 token（省钱且提速），主推演与对话不受影响。若开启后出现人名地名错乱等异常，请关闭并反馈。'],
+        ['sysPTieringEnabled','⚡ AI 省流·分级系统提示（默认开启）','过回合的各专项子推演（财政/军事/势力/诏令/认知/快照）只携带各自任务所需的系统提示段落，而非整份剧本大提示——一回合可省大量输入 token（省钱且提速），主推演与对话不受影响。关闭则每次调用仍带整份系统提示；若开启后出现人名地名错乱等异常，请关闭并反馈。'],
         ['reportedViewEnabled','🕯 奏报失真·据奏与实情（默认开启·仅严格史实模式生效）','开启后（且开局选了「严格史实」模式），朝廷数值面板所见渐为有司上报的「据奏值」——吏治愈坏、经手之臣愈离心，粉饰愈甚（同一回合数字恒定不乱跳，确定性推导不掷骰）；实情须经厂卫密奏、诏狱推问、派员核查方得掀见，掀开后若干回合内显实情。凡失真数字均标「据奏」徽以示口径。此为地基开关：各数值面板分波接入中（财政→民心→户口→军额→吏治），未接入的面板暂仍显实情。关闭或非严格史实模式则一切照旧。']
       ];
       var _mh = '<div class="settings-section"><h4>玩法机制·深化</h4>' +
@@ -1207,7 +1207,7 @@ openSettings=function(){
       for (var _mi = 0; _mi < _mechs.length; _mi++) {
         var _m = _mechs[_mi];
         // 勾选态反映引擎默认值、历史偏好及剧本限制。
-        var _mon = ['worldReactorBattleEnabled', 'negotiationSessionsEnabled', 'conspiracyResolutionEnabled', 'marchSystemEnabled', 'disasterSimEnabled', 'agencyWatchEnabled', 'reportedViewEnabled'].indexOf(_m[0]) >= 0 ? !(P && P.conf && P.conf[_m[0]] === false) : !!(P && P.conf && P.conf[_m[0]]);
+        var _mon = ['worldReactorBattleEnabled', 'negotiationSessionsEnabled', 'conspiracyResolutionEnabled', 'marchSystemEnabled', 'disasterSimEnabled', 'agencyWatchEnabled', 'reportedViewEnabled', 'sysPTieringEnabled'].indexOf(_m[0]) >= 0 ? !(P && P.conf && P.conf[_m[0]] === false) : !!(P && P.conf && P.conf[_m[0]]);
         if (_m[0] === 'agencyWatchEnabled' && !(P.conf && typeof P.conf.agencyWatchEnabled === 'boolean') && P.ai && typeof P.ai.agencyWatchEnabled === 'boolean') _mon = P.ai.agencyWatchEnabled;
         if (_m[0] === 'marchSystemEnabled' && !(P.conf && typeof P.conf.marchSystemEnabled === 'boolean')) _mon = !(P.battleConfig && P.battleConfig.marchConfig && P.battleConfig.marchConfig.enabled === false);
         _mh += '<label style="display:flex;align-items:flex-start;gap:0.5rem;padding:0.4rem 0;cursor:pointer;border-top:1px dotted var(--bdr);">' +
@@ -1358,7 +1358,7 @@ openSettings=function(){
     // Phase 7.5 A\u00B79 \u4E2A\u65B0 P.ai opt-in toggle \u66B4\u9732\u00B7user \u53EF\u52FE\u9009\u5207\u6362
     "<details class=\"fd tm-settings-adv\"><summary>AI \u7BA1\u7EBF\u5F00\u5173 \u00B7 \u9AD8\u7EA7\uFF08\u5185\u90E8\u5B50\u8C03\u7528\u65CB\u94AE\u00B7\u4E00\u822C\u65E0\u9700\u6539\u52A8\uFF09</summary>"+
     "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:0.25rem;font-size:0.78rem;width:100%;\">"+
-    "<label><input type=\"checkbox\" "+(P.ai && P.ai.stream_sc1===true?'checked':'')+" onchange=\"if(!P.ai)P.ai={};P.ai.stream_sc1=this.checked;saveP();\"> SC1 stream</label>"+
+    "<label><input type=\"checkbox\" "+(!(P.ai && P.ai.stream_sc1===false)?'checked':'')+" onchange=\"if(!P.ai)P.ai={};P.ai.stream_sc1=this.checked;saveP();\"> SC1 stream</label>"+
     "<label><input type=\"checkbox\" "+(P.ai && P.ai.openaiStrict===true?'checked':'')+" onchange=\"if(!P.ai)P.ai={};P.ai.openaiStrict=this.checked;P.conf.strictSchemaEnabled=this.checked;saveP();\"> OpenAI strict</label>"+
     "<label><input type=\"checkbox\" "+(!(P.ai && P.ai.sc1OwnedBySc1b===false)?'checked':'')+" onchange=\"if(!P.ai)P.ai={};P.ai.sc1OwnedBySc1b=this.checked;saveP();\"> SC1 \u8BA9 sc1b</label>"+
     "<label><input type=\"checkbox\" "+(!(P.ai && P.ai.sc1OwnedBySc1c===false)?'checked':'')+" onchange=\"if(!P.ai)P.ai={};P.ai.sc1OwnedBySc1c=this.checked;saveP();\"> SC1 \u8BA9 sc1c</label>"+
