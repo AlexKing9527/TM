@@ -9,6 +9,7 @@
   async function check() {
     var job = active; if (!job || job.checking) return status();
     if (!current(job)) { if (job.dispose) job.dispose(); active = null; last = { state: 'stale' }; return status(); }
+    var media=root.TM?.RefereeRehearsalStorage?.scopedStorage?.()||root.localStorage;
     var db = root.TM_SaveDB, outcome = job.confirmedOutcome || db && db.writeOutcome && db.writeOutcome(job.id);
     if (!outcome || outcome.outcome === 'unconfirmed') return status();
     job.confirmedOutcome = outcome;
@@ -20,10 +21,10 @@
           var pre = await db.load('pre_endturn'), click = job.txn.captureSession.preEndturnState;
           if (!current(job) || !pre || !click || !click._preEndturn || click._preEndturn.snapshotId !== job.pre ||
               JSON.stringify(pre.gameState) !== JSON.stringify(click)) throw new Error('恢复点与本次点击不一致');
-          var marker = JSON.parse(root.localStorage.getItem('tm_pre_endturn_mark') || 'null');
+          var marker = JSON.parse(media.getItem('tm_pre_endturn_mark') || 'null');
           if (marker && marker.snapshotId === job.pre && marker.turn === job.turn) {
             marker.commitState = 'committed'; marker.committedAt = Date.now();
-            root.localStorage.setItem('tm_pre_endturn_mark', JSON.stringify(marker));
+            media.setItem('tm_pre_endturn_mark', JSON.stringify(marker));
           }
         }
         if (!job.acknowledged && !db.acknowledgeWriteOutcome(job.id)) throw new Error('还有其他未确认写入，不能解除保护');
@@ -58,7 +59,14 @@
         if (typeof root._tmRefreshEndTurnButtonState === 'function') root._tmRefreshEndTurnButtonState();
       }
       if (job.dispose) job.dispose(); active = null;
-      try { if (typeof root.toast === 'function') root.toast(last.state === 'committed' ? '已核对完整双槽，原回合已安全完成，无需重新推演。' : job.pre ? '已核对恢复点，尚未推演。可重新发起回合。' : '已确认写事务中止并恢复原世界，可以重试。'); } catch (_) {}
+      try {
+        if (job.txn.offlineRefereePresentation) {
+          // The active preview sheet owns presentation; never fall back to a global toast.
+          if (last.restored && typeof job.txn.onRefereeRestore === 'function') job.txn.onRefereeRestore(last.state);
+        } else if (typeof root.toast === 'function') {
+          root.toast(last.state === 'committed' ? '已核对完整双槽，原回合已安全完成，无需重新推演。' : job.pre ? '已核对恢复点，尚未推演。可重新发起回合。' : '已确认写事务中止并恢复原世界，可以重试。');
+        }
+      } catch (_) {}
     } catch (e) {
       if (job.txn.committed) { if (job.dispose) job.dispose(); active = null; last = { state: 'committed-display-pending', verifiedSlots: 2 }; return status(); }
       if (!job.txn.canonicalSaveReceipt && !job.txn.rolledBack) { job.txn.saveWriteUnconfirmed = true; job.ctx.meta.saveWriteUnconfirmed = true; }

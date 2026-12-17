@@ -201,7 +201,8 @@ function view({ l, out }) {
   const suspects = g._letterSuspects || [];
   const replied = out && replyIn(l);
   const received = !out && (l.status === 'returned' || l.status === 'delivered') && !!l._npcInitiated;
-  const canReply = received && !l._playerReplied && !l._localActivity;
+  const canReply = received && !l._playerReplied && !l._localActivity &&
+    w.TM?.NPC?.ActionLedger?.playerOfficeLetterReplyable?.(l) !== false;
   const st = fn('_ltGetStatusText');
   const showStatus = ['traveling', 'delivered', 'replying', 'blocked', 'intercepted', 'intercepted_forging', 'recalled'].includes(l.status);
   return {
@@ -319,6 +320,7 @@ export function planChoices(id) {
   if (!row || row.out || !row.l.npcPlanId) return null;
   const { l } = row;
   const ledger = w.TM && w.TM.NPC && w.TM.NPC.ActionLedger;
+  if (ledger?.playerOfficeLetterReplyable?.(l) === false) return null;
   const plan = (g._npcPlans || []).find((p) => p && p.id === l.npcPlanId);
   const me = player(g);
   const v = plan && me && ledger && typeof ledger.planView === 'function' ? ledger.planView(plan, me) : null;
@@ -353,7 +355,7 @@ function readStore(g = G()) {
     return memStore;
   }
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const raw = JSON.parse((globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).getItem(KEY) || 'null');
     if (raw && raw.stamp === st) {
       if (raw.byChar && typeof raw.byChar === 'object') {
         memStore = raw;
@@ -372,8 +374,8 @@ function readStore(g = G()) {
 function writeStore(store) {
   memStore = store;
   try {
-    if (!store.byChar || Object.keys(store.byChar).length === 0) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify(store));
+    if (!store.byChar || Object.keys(store.byChar).length === 0) (globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).removeItem(KEY);
+    else (globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).setItem(KEY, JSON.stringify(store));
   } catch (_e) { /* 存不下就留在 memStore 内存 */ }
 }
 

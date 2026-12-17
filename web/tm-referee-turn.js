@@ -52,24 +52,42 @@
       if(el&&typeof el.value==='string')el.value=text;
     }
   }
-  function assertNoDrafts(g) {
-    let snapshot;
-    try{
-      snapshot=captureDrafts(g);
-    }catch(_){
-      throw message('REFEREE_OPEN_DRAFT','不能核定有无未提交草稿，本次裁判未执行');
-    }
+  const draftKinds=['order','conduct','letter','reply','activity','other'];
+  const legacyOrder=['edict-pol','edict-mil','edict-dip','edict-eco','edict-oth'];
+  const legacyConduct=['xinglu','xinglu-pub','xinglu-prv'];
+  const formalOrder=['political','military','diplomatic','economic','other'];
+  function categories(g,snapshot){
+    const found=new Set();
     const present=x=>typeof x==='string'?!!x.trim():x!==null&&typeof x==='object'?Object.values(x).some(present):!!x;
-    const formal=snapshot.data._phase8FormalDrafts||{};
-    if(present(snapshot.fields)||present(snapshot.formalEditor)||present(g._savedTyrantSelected)||
-       draftPorts.some(([,k])=>present(snapshot.data[k]))||
-       ['edictDraft','edictDrafts','playerAction','memorialReplies','letterDraft'].some(k=>present(formal[k]))||
-       global.TyrantActivitySystem?.selectedActivities?.length)
-      throw message('REFEREE_OPEN_DRAFT','裁判试验不核办未提交诏书、行止、信件或批语；草稿保留');
+    function mixed(x,orders,conducts){
+      if(!present(x))return;
+      if(!x||typeof x!=='object'||Array.isArray(x)){found.add('other');return;}
+      for(const [k,value] of Object.entries(x))if(present(value))
+        found.add(orders.includes(k)?'order':conducts.includes(k)?'conduct':'other');
+    }
+    const data=snapshot.data,formal=data._phase8FormalDrafts||{};
+    mixed(snapshot.fields,legacyOrder,legacyConduct);
+    mixed(data._savedEdictDrafts,legacyOrder,legacyConduct);
+    mixed(snapshot.formalEditor,formalOrder,['xingluPub']);
+    if(present(formal.edictDraft)||present(formal.edictDrafts))found.add('order');
+    if(present(formal.playerAction))found.add('conduct');
+    if(present(data._savedLetterDrafts)||present(formal.letterDraft))found.add('letter');
+    if(present(data._memorialDrafts)||present(formal.memorialReplies))found.add('reply');
+    if(present(g._savedTyrantSelected)||global.TyrantActivitySystem?.selectedActivities?.length)found.add('activity');
+    return draftKinds.filter(k=>found.has(k));
+  }
+  function assertNoDrafts(g,includeKinds=false) {
+    let kinds;
+    try{kinds=categories(g,captureDrafts(g));}
+    catch(_){throw message('REFEREE_OPEN_DRAFT','不能核定有无未提交草稿，本次裁判未执行');}
+    if(!kinds.length)return;
+    const error=message('REFEREE_OPEN_DRAFT','裁判试验不核办未提交诏书、行止、信件或批语；草稿保留');
+    if(includeKinds)error.draftKinds=kinds;
+    throw error;
   }
   function current(ctx, settling) {
     const s = controls.get(ctx), txn = ctx && ctx.meta && ctx.meta.transaction;
-    if (s && s.signal && s.signal.aborted) throw abort();
+    if (s && (s.signal && s.signal.aborted || s.offline && !s.offline.valid())) throw abort();
     if (!s || !lease(s) || txn !== s.txn || !global._tmEndTurnTransactionCurrent(txn) ||
         !settling && s.g.turn !== s.turn || txn.saveWriteUnconfirmed || txn.canonicalSaveReceipt)
       throw message('AI_STALE_WORLD', '裁判凭据不再属于当前世界、身份或回合');
@@ -78,33 +96,52 @@
       throw message('AI_STALE_WORLD','裁判办案或成史时的视角身份已改变');
     return s;
   }
-  // 可供隔离验收显式调用；设置、时钟自动推演、恢复旧响应、普通按钮均不启用它。
-  async function start(options) {
-    options = options || {};
-    const g = global.GM, p = global.P, signal = options.signal, existing = global.endTurn;
-    if (!g || g.running !== true || !p || !p.ai || !String(p.ai.key || '').trim() ||
-        !TM.Endturn || !TM.Endturn.ModeContract || TM.Endturn.ModeContract.selectedMode(p) !== 'llm')
-      return { ok:false, state:'blocked', reason:'裁判试验须在正常传统回合与已配置 AI 的世界单独发起' };
-    if ((g.clock && g.clock.enabled !== false) || g.busy || g._endTurnBusy || g._endTurnCommitPending || existing && existing._preSubmitInFlight ||
+  function readiness(g,p,offline,signal){
+    const existing = global.endTurn;
+    if (!g || g.running !== true || !p || !offline && !String(p.ai?.key || '').trim() ||
+        !TM.Endturn?.ModeContract || TM.Endturn.ModeContract.selectedMode(p) !== 'llm')
+      return {ok:false,state:'blocked',reason:'裁判试验须在正常传统回合单独发起；在线调用须配置 AI。'};
+    if (g.clock && g.clock.enabled !== false || g.busy || g._endTurnBusy || g._endTurnCommitPending || existing?._preSubmitInFlight ||
         g._pendingShijiModal && g._pendingShijiModal.courtDone === false ||
         TM.TurnRecorder?.active() || TM.TurnRecorder?.replayReport() ||
         signal && (signal.aborted || typeof signal.addEventListener !== 'function'))
-      return { ok:false, state:'blocked', reason:'该世界已有推演、后朝或无效取消信号，未发问' };
-    try { assertNoDrafts(g); }
-    catch(e){ return {ok:false,state:'blocked',reason:e.message}; }
+      return {ok:false,state:'blocked',reason:'该世界已有日钟、推演、后朝或无效取消信号，未发问'};
+    try {
+      assertNoDrafts(g,offline===true);
+      if(offline){
+        if(TM.NPC?.Meetings?.pendingPlayerChoice?.())return {ok:false,state:'blocked',reason:'现场交流仍在等你作答。'};
+        global.TM_SaveDB?.assertWritable();
+      }
+    }catch(e){
+      const result={ok:false,state:'blocked',reason:offline&&e.code!=='REFEREE_OPEN_DRAFT'?'此窗口的存档架暂不可写。':e.message};
+      // The category list belongs only to the live isolated viewpoint and is never an execution input.
+      if(offline===true&&e.draftKinds&&R.Rehearsal?.ownsView?.(g,p)===true)result.draftKinds=e.draftKinds;
+      return result;
+    }
     const live = R.Pending.playerSeat(g);
     if (!live) return {ok:false,state:'blocked',reason:'裁判尚不能核定当前在局角色'};
-    const s = { g, p, signal, gen:generation(), sid:g.sid, campaign:g._campaignId, timeline:g._timelineId,
+    return {ok:true};
+  }
+  // Isolated test calls still use the existing configured entry; the explicit
+  // offline port never looks up a credential or uses callAIConversation.
+  async function start(options,offline) {
+    options = options || {};
+    const g = global.GM, p = global.P, signal = options.signal;
+    const ready=readiness(g,p,!!offline,signal);
+    if(!ready.ok)return ready;
+    const live=R.Pending.playerSeat(g);
+    const s = { g, p, signal, offline, gen:generation(), sid:g.sid, campaign:g._campaignId, timeline:g._timelineId,
       actor:live.a.id, faction:live.f.id, ruler:live.ruler, turn:g.turn }, token = {};
     offers.set(token, s);
     try {
-      await global._endTurnInternal({refereeTrial:token});
+      await global._endTurnInternal({refereeTrial:token,onCommitted:offline?.committed});
     } finally { offers.delete(token); }
     const txn = s.txn;
     if (txn && txn.committed) return {ok:true, state:'committed', turn:s.turn};
     if (txn && txn.saveWriteUnconfirmed) return {ok:false, state:'unconfirmed', turn:s.turn};
     // 原恢复已复原两份对象并提升加载代次。明确回滚优先于过期的执行租约。
-    if (txn && txn.rolledBack) return {ok:false, state:'rolled-back', turn:s.turn};
+    if (txn && txn.rolledBack) return {ok:false, state:'rolled-back', turn:s.turn,
+      ...(offline&&signal?.aborted&&txn.offlineRefereeStopped===true?{cancelled:true}:{})};
     if (!lease(s)) return {ok:false, state:'world-changed', turn:s.turn};
     return {ok:false, state:'blocked', turn:s.turn};
   }
@@ -172,7 +209,9 @@
           throw message('AI_STALE_WORLD','原案或可见范围改变，本次不再发送历史回执');
       }
       beforeWire();
-      const reply = await global.callAIConversation(conv,{...opts,_beforeWire:beforeWire});
+      ref.offline?.progress?.(expected ? 'chronicle' : 'judge');
+      const reply = ref.offline ? await ref.offline.model(conv,opts) :
+        await global.callAIConversation(conv,{...opts,_beforeWire:beforeWire});
       if(reply?.error?.code!=='stale-world')beforeWire();
       return reply;
     };
@@ -206,6 +245,7 @@
     tag.result = ctx.results.aiResult;
     tag.rows = summary.rows;
     tag.publicRefs = [];
+    ref.offline?.progress?.('settling');
     return ctx;
   }
   function attested(ctx) {
@@ -238,6 +278,10 @@
     }
   }
 
-  R.Turn = {start, claim, bind, isTrial, current, run, mainResult, publicRefs, assertCommit,
+  function startOffline(signal,port){
+    if(R.Rehearsal?.authorized?.(port)!==true)return {ok:false,state:'blocked'};
+    return start({signal},port);
+  }
+  R.Turn = {start:options=>start(options),startOffline,readiness,claim, bind, isTrial, current, run, mainResult, publicRefs, assertCommit,
     captureDrafts, restoreDraftFields, assertNoDrafts};
 })(typeof window !== 'undefined' ? window : globalThis);

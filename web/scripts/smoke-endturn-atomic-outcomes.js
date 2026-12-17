@@ -235,6 +235,9 @@ for(const source of ['tail','marker','role']) test('retain click drafts and repe
 const flush=async()=>{ for(let i=0;i<4;i++)await tick(); };
 async function late(pre=false){
   const x=await world({holdWrites:true,abortThrows:true});
+  require('./lib-referee-rehearsal-storage').originalFeedback(x.c,x.c.bus);
+  x.c.bus.on('game:turn-result',()=>x.events.push('bridge:turn-result'));
+  x.c.bus.on('kernel:toast',notice=>x.events.push('bridge:toast:'+notice.text));
   const run=x.game.advance();await flush();
   if(!pre){ x.pending().complete();await flush(); }
   const tx=x.pending();assert(tx);assert.equal(x.db.fire(60000),1);assert.equal(x.db.fire(5000),1);
@@ -264,6 +267,10 @@ for(const pre of [false,true])for(const commit of [true,false]){
       assert.equal(x.events.filter(e=>e.startsWith('flush:')).length,1);
     }
     assert.equal(x.events.filter(e=>e==='model').length,pre?0:1);
+    if(commit&&!pre)assert.equal(x.events.filter(e=>e==='bridge:turn-result').length,1);
+    else assert.equal(x.events.filter(e=>e==='bridge:turn-result').length,0);
+    assert(x.events.some(e=>e.startsWith('bridge:toast:')&&e.includes(
+      commit&&!pre?'已核对完整双槽':pre?'已核对恢复点':'已确认写事务中止并恢复原世界')));
     x.db.options.holdWrites=false;
     await x.game.advance();assert.equal(x.c.GM.turn,commit&&!pre?5:4);
   });
@@ -542,6 +549,74 @@ for (const key of ['slot:0','pre','desk:test','deskauto']) for (const newer of [
     if(newer==='world')assert.equal(c.GM.turn,88);
   });
 }
+for(const key of ['pre','slot:0','desk:fixture','deskauto'])for(const replace of [false,true]){
+  test('isolated archive '+key+' claims only its own entry '+(replace?'after replacement':'when completing'),async()=>{
+    const gate=latch(),events=[];
+    const desktop=async()=>{await gate.promise;return {success:true,data:{gameState:{GM:{running:true,turn:3},P:{}}}};};
+    const x=await world({desktop:{isDesktop:true,loadAutoSave:desktop,loadProject:desktop}}),{c}=x;
+    c.TM.Referee={Rehearsal:{partition:()=>true,changed(){}}};
+    x.db.seed('slot_2',9);
+    const prior=c.TM_SaveDB.load;
+    c.TM_SaveDB.load=async k=>{
+      const record=await prior(k==='pre_endturn'?'slot_0':k);
+      if(k==='pre_endturn'||k==='slot_0')await gate.promise;
+      return record;
+    };
+    c._validatePreEndturnSnapshot=()=>({ok:true});
+    let owns;
+    // Storage selection/claim and the new UI adapter are real. This only
+    // stubs the full world hydrator at the original active-transaction entry signal.
+    c.fullLoadGame=async({gameState})=>{
+      c._tmActiveLoadTransaction={GM:c.GM,P:c.P};
+      c.GM=gameState.GM;c.P=gameState.P;
+      c.bus.emit('game:entered',{});
+      c._tmActiveLoadTransaction=null;
+      return true;
+    };
+    x.game.on('game:entered',()=>events.push([c.GM.turn,owns()]));
+    const result=x.game.saves.load(key,{current:()=>true,watch(fn){owns=fn;}}).then(()=>true,()=>false);
+    await flush();
+    assert.equal(owns(),false,'waiting for storage does not own entry');
+    if(replace)assert.equal(await x.game.saves.load('slot:2'),true);
+    gate.release();
+    assert.equal(await result,!replace);
+    assert.deepEqual(events,replace?[[9,false]]:[[3,true]]);
+    assert.equal(owns(),false,'completed or superseded reader cannot own a later entry');
+  });
+}
+test('isolated archive replaced during adapter boot must not start reading',async()=>{
+  const x=await world(),{c}=x;
+  c.TM.Referee={Rehearsal:{partition:()=>true,changed(){}}};
+  let live=true, reads=0;
+  const prior=c.SaveManager.pendingRead;
+  c.TM_SaveDB.load=async()=>{reads++;return null;};
+  const result=x.game.saves.load('pre',{current:()=>live,watch(){assert.fail('obsolete read received ownership');}});
+  live=false;
+  await assert.rejects(result,/隔离案卷确认已失效/);
+  assert.equal(c.SaveManager.pendingRead,prior);
+  assert.equal(reads,0);
+});
+test('new office acknowledgment button cannot reuse its offer after a view or archive change',async()=>{
+  const x=await world(),{c,game}=x;
+  c.select.perspective=ref=>({previewing:!!ref});
+  let calls=0;
+  c.TM.NPC={ActionLedger:{offerOfficeReceiptAcknowledgement:()=>({}),acknowledgeOfficeReceipt:()=>{calls++;return 'sent';}}};
+  const A=game.act;
+  const first=A.offerOfficeReceiptAcknowledgement();assert(first);
+  game.setViewAs('other');assert.equal(A.offerOfficeReceiptAcknowledgement(),null);
+  game.setViewAs(null);assert.equal(A.acknowledgeOfficeReceipt(first),null);
+  for(const event of ['game:entered','game:left']){
+    const next=A.offerOfficeReceiptAcknowledgement();assert(next);c.bus.emit(event,{});
+    assert.equal(A.acknowledgeOfficeReceipt(next),null);
+  }
+  c.TM.Referee={Rehearsal:{partition:()=>true}};
+  assert.equal(A.offerOfficeReceiptAcknowledgement(),null);delete c.TM.Referee;
+  assert.equal(A.acknowledgeOfficeReceipt({}),null);
+  assert.equal(calls,0);
+  const live=A.offerOfficeReceiptAcknowledgement();assert(live);
+  assert.equal(A.acknowledgeOfficeReceipt(live),'sent');assert.equal(A.acknowledgeOfficeReceipt(live),null);
+  assert.equal(calls,1);
+});
 test('retire the old scroll selection at confirmation rather than starting a delayed stale load',async()=>{
   const x=await world(),{c}=x,gate=latch(),applied=[];
   const load=c.TM_SaveDB.load;

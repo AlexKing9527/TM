@@ -65,6 +65,7 @@ import * as ceming from './ceming.js';
 import { standing as standingOf } from './standing.js';
 
 const w = window;
+const rehearse = () => w.TM?.Referee?.Rehearsal;
 let ready = null;
 
 async function boot() {
@@ -78,10 +79,11 @@ async function boot() {
       docket.installBridge();
       clock.installClockBridge(bus);
       // 换局、读档或离局时先复原「观」借视角（在外部 ?as= 监听之前执行，保留开发借视角）
-      bus.on('game:entered', () => { viewAs = null; });
-      bus.on('game:left', () => { viewAs = null; });
+      bus.on('game:entered', () => { viewAs = null; rehearse()?.changed(); });
+      bus.on('game:left', () => { viewAs = null; rehearse()?.retire(); });
       if (w.GameEventBus && typeof w.GameEventBus.on === 'function') {
         w.GameEventBus.on('player:possessed', (payload) => {
+          rehearse()?.retire();
           edict.syncFromPossess();
           letters.syncFromPossess();
           docket.syncFromPossess();
@@ -126,8 +128,12 @@ function until(event, { timeoutMs = 120000, failOn = null } = {}) {
 
 // 开新局。opts：difficulty、useMap（用剧本地图，默认是）、gameMode（yanyi 演义 / strict_hist 严格史实）、refText、saveName。
 // 与老界面开局弹窗一样先把选项放进内核约定的几处，再调内核 startGame；进入游戏（enterGame 之后）时兑现
-async function newGame(sid, { difficulty, useMap = true, gameMode = 'yanyi', refText = '', saveName } = {}) {
+async function newGame(sid, { difficulty, useMap = true, gameMode = 'yanyi', refText = '', saveName, rehearsal = false } = {}) {
   await boot();
+  if (!rehearsal && rehearse()?.partition()) throw new Error('此窗口只供独立离线预演。普通开卷请用正常窗口。');
+  const rehearsalLease = rehearsal ? await rehearse()?.begin(sid) : null;
+  if (rehearsal && !rehearsalLease) throw new Error('未获得隔离的官方离线预演资格。');
+  if (!rehearsal) rehearse()?.retire();
   if (difficulty !== undefined) w._pendingDifficulty = difficulty;
   w._pendingUseMap = useMap;
   w._pendingMapModeSid = sid;
@@ -138,12 +144,21 @@ async function newGame(sid, { difficulty, useMap = true, gameMode = 'yanyi', ref
   const sc = typeof w.findScenarioById === 'function' ? w.findScenarioById(sid) : null;
   const d = new Date();
   const pad = (n) => (n < 10 ? '0' + n : n);
-  const name = saveName || `${(sc && sc.name) || '新纪元'}·${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const name = (rehearsal ? '离线裁判预演·'+sid : saveName) || `${(sc && sc.name) || '新纪元'}·${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
   if (w.GM) w.GM.saveName = name;
   w._pendingSaveName = name;
+  if (rehearsal && !rehearse()?.expect(rehearsalLease)) throw new Error('预演开卷资格已失效。');
   const entered = until('game:entered', { timeoutMs: 600000, failOn: /未找到|剧本错误|剧本加载失败|剧本校验失败|已取消/ });
-  await w.startGame(sid);
-  return entered;
+  try {
+    await w.startGame(sid);
+    const result = await entered;
+    if (rehearsal && (perspective().previewing || !await rehearse()?.bind(rehearsalLease)))
+      throw new Error('已开卷，但未能核定隔离的传统回合与本位，裁判预演未开启。');
+    return result;
+  } catch (e) {
+    if (rehearsal) rehearse()?.cancelLaunch(rehearsalLease);
+    throw e;
+  }
 }
 
 // 过回合（推演）。court：推演后是否召集朝会（老界面在此弹「召集朝会／静候有司」）
@@ -151,6 +166,7 @@ async function advance({ court = false } = {}) {
   await boot();
   const g = w.GM;
   if (!g || !g.running) throw new Error('尚未开局');
+  if (rehearse()?.partition()) throw new Error('此卷是隔离的离线预演，请使用裁判预演入口。');
   if (g.busy) throw new Error('推演进行中');
   if (!(w.P && w.P.ai && w.P.ai.key)) {
     bus.emit('kernel:toast', { text: '未设置 AI 密钥，不能推演' });
@@ -222,7 +238,7 @@ function readMemStore(g = w.GM || {}) {
     return memDraftStore;
   }
   try {
-    const raw = JSON.parse(localStorage.getItem(MEM_KEY) || 'null');
+    const raw = JSON.parse((globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).getItem(MEM_KEY) || 'null');
     if (raw && raw.stamp === st && raw.byChar && typeof raw.byChar === 'object') {
       memDraftStore = raw;
       return raw;
@@ -234,8 +250,8 @@ function readMemStore(g = w.GM || {}) {
 function writeMemStore(store) {
   memDraftStore = store;
   try {
-    if (!store.byChar || Object.keys(store.byChar).length === 0) localStorage.removeItem(MEM_KEY);
-    else localStorage.setItem(MEM_KEY, JSON.stringify(store));
+    if (!store.byChar || Object.keys(store.byChar).length === 0) (globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).removeItem(MEM_KEY);
+    else (globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).setItem(MEM_KEY, JSON.stringify(store));
   } catch (_e) { /* 本机存不下就留在 memDraftStore 内存里 */ }
 }
 function memMatchesLive(targetGM) {
@@ -390,16 +406,25 @@ const saves = {
     }
     return sm.saveToSlot(target, String(name));
   },
-  async load(key) {
+  async load(key, archiveView) {
     await boot();
     // 这些入口都已等待各自的 fullLoadGame。不能再借用其他开局或读档的 game:entered 事件。
     if (w.GM && (w.GM._endTurnBusy || w.GM._endTurnCommitPending)) throw new Error('回合尚未提交，请稍候再读档');
+    const view = rehearse()?.partition?.() ? archiveView : null;
+    if (view && !view.current()) throw new Error('隔离案卷确认已失效');
+    const manager = w.SaveManager, originalGM = w.GM, originalP = w.P;
+    const watchRead = (read) => view?.watch(() => {
+      const applying = w._tmActiveLoadTransaction;
+      return !!read && manager === w.SaveManager && manager.pendingRead === read &&
+        read.applying === true && !!applying && applying.GM === originalGM && applying.P === originalP && w.GM !== originalGM;
+    });
     const k = String(key);
     let loaded;
     if (k === 'pre') {
       const read = w.SaveManager.beginRead('pre_endturn');
       if (!read) throw new Error('已有读档正在进行');
       try {
+        watchRead(read);
         const rec = await w.TM_SaveDB.load('pre_endturn');
         if (!read.current()) throw new Error('已切换卷宗，本次读档取消');
         const chk = typeof w._validatePreEndturnSnapshot === 'function' ? w._validatePreEndturnSnapshot(rec, null, false) : { ok: false, reason: 'validator-missing' };
@@ -407,13 +432,21 @@ const saves = {
         if (!read.claim()) throw new Error('已切换卷宗，本次读档取消');
         loaded = await w.fullLoadGame({ gameState: rec.gameState }, { source: 'pre-endturn' });
         if (loaded !== false) {
-          try { localStorage.removeItem('tm_pre_endturn_mark'); } catch (_e) { /* 标记清不掉不碍 */ }
+          try { (globalThis.TM?.RefereeRehearsalStorage?.scopedStorage?.()||globalThis.localStorage).removeItem('tm_pre_endturn_mark'); } catch (_e) { /* 标记清不掉不碍 */ }
         }
       } finally { read.finish(); }
-    } else if (k.startsWith('desk:')) loaded = await w.desktopLoadSave(k.slice(5));
-    else if (k === 'deskauto') loaded = await w.desktopLoadAutoSave();
-    else loaded = await w.SaveManager.loadFromSlot(+(k.startsWith('slot:') ? k.slice(5) : k));
+    } else {
+      // Slot/desktop readers acquire their original SaveManager lease before
+      // awaiting bytes. Do not claim an existing lease if this attempt was rejected.
+      const before = view ? manager?.pendingRead : null;
+      const pending = k.startsWith('desk:') ? w.desktopLoadSave(k.slice(5))
+        : k === 'deskauto' ? w.desktopLoadAutoSave()
+        : w.SaveManager.loadFromSlot(+(k.startsWith('slot:') ? k.slice(5) : k));
+      if (view && manager?.pendingRead !== before) watchRead(manager.pendingRead);
+      loaded = await pending;
+    }
     if (loaded === false) throw new Error('未能读入该存档。请检查是否已切换卷宗或存档损坏。');
+    rehearse()?.changed();
     return true;
   },
   async remove(slot) {
@@ -436,7 +469,28 @@ const saves = {
 };
 
 // ---------- 动作 ----------
+let officeReceiptEpoch = 0;
+const officeReceiptOffers = new WeakMap();
+for (const event of ['view:changed','game:entered','game:left']) bus.on(event, () => { officeReceiptEpoch++; });
+function currentOfficeReceiptView() {
+  return perspective().previewing === false && !rehearse()?.partition?.();
+}
 const act = {
+  offerOfficeReceiptAcknowledgement() {
+    if (!currentOfficeReceiptView()) return null;
+    const token = w.TM?.NPC?.ActionLedger?.offerOfficeReceiptAcknowledgement?.();
+    if (token) officeReceiptOffers.set(token, officeReceiptEpoch);
+    return token || null;
+  },
+  acknowledgeOfficeReceipt(token) {
+    const epoch = officeReceiptOffers.get(token);
+    officeReceiptOffers.delete(token);
+    if (epoch == null || epoch !== officeReceiptEpoch || !currentOfficeReceiptView()) return null;
+    const result = w.TM?.NPC?.ActionLedger?.acknowledgeOfficeReceipt?.(token);
+    if (result !== 'sent') return null;
+    bus.emit('game:changed', { what:'office-receipt' });
+    return epoch === officeReceiptEpoch && currentOfficeReceiptView() ? result : null;
+  },
   // 奏疏批复：approved 准 / rejected 驳 / annotated 批（附朱批）/ referred 交部议（extra._referredTo 人名）/ court_debate 付廷议 / held 留中。
   // 只改奏疏状态，后果在过回合推演前由内核 _commitMemorialDecisions 落地。
   // 付廷议、留中、交部议走老面板同名函数（它们另有排廷议议题、改留中状态等），批语经接缝参数直接给
@@ -539,6 +593,7 @@ function standing(as) {
   return standingOf(as || viewAs || undefined);
 }
 function setViewAs(ref) {
+  if ((ref || null) !== viewAs && rehearse()?.isWorld()) rehearse().retire();
   viewAs = ref || null;
   bus.emit('view:changed', perspective());
 }
@@ -561,6 +616,7 @@ function possess(target, opts) {
   if (typeof fn !== 'function') return { ok: false, reason: 'possess-unavailable' };
   const res = fn(target, opts);
   if (res && res.ok && !res.noop && !(w.GameEventBus && typeof w.GameEventBus.emit === 'function')) {
+    rehearse()?.retire();
     viewAs = null;
     bus.emit('view:changed', perspective());
     bus.emit('game:changed', { what: 'possess', fromId: res.fromId, toId: res.toId });
@@ -599,8 +655,35 @@ const custody = {
   }
 };
 
+const refereeTrial = {
+  offered(sid) { return rehearse()?.offered(sid) === true; },
+  isWorld() { return !!rehearse()?.partition(); },
+  worldIdentity() { return w.GM?._campaignId+':'+w.GM?._timelineId; },
+  request() { return perspective().previewing ? {visible:this.isWorld(),ready:false,reason:'借观时不能启动裁判。'} : rehearse()?.request() || {visible:false}; },
+  async advance(ticket, { onCommitted, onRestored, onProgress } = {}) {
+    if (perspective().previewing) return {ok:false,state:'blocked'};
+    return await rehearse()?.run(ticket, {
+      onCommitted: (turn, locate) => {
+        if (perspective().previewing) return;
+        bus.emit('game:advanced', {turn});
+        if (!perspective().previewing && typeof onCommitted === 'function') {
+          const find = typeof locate === 'function' ? () => perspective().previewing ? null : locate() : null;
+          try { onCommitted(turn,find); } catch (error) { console.warn('[referee-rehearsal] commit notice unavailable', error); }
+        }
+      },
+      onProgress: stage => {
+        if (!perspective().previewing && typeof onProgress === 'function') onProgress(stage);
+      },
+      onRestored: kind => {
+        if (!perspective().previewing && typeof onRestored === 'function') onRestored(kind);
+      }
+    }) || {ok:false,state:'blocked'};
+  },
+  cancel(ticket) { return !!ticket && rehearse()?.stop(ticket) === true; }
+};
+
 export const game = {
-  boot, scenarios, newGame, advance, leave, saves, act, select, custody, clock, config, edict, docket, letters, audience, offices, fiscal, court, army, guoshi, realm, social, archive, bio, mizhao, prison, endgame, fangzhi, yingzao, ceming, wenyuan, keju, gaizhi, turn, battle, keyi, wentian, gongwei, help, perspective, seat, standing, setViewAs, observe, stopObserving, possess, canPossess,
+  boot, scenarios, newGame, advance, leave, saves, act, select, custody, refereeTrial, clock, config, edict, docket, letters, audience, offices, fiscal, court, army, guoshi, realm, social, archive, bio, mizhao, prison, endgame, fangzhi, yingzao, ceming, wenyuan, keju, gaizhi, turn, battle, keyi, wentian, gongwei, help, perspective, seat, standing, setViewAs, observe, stopObserving, possess, canPossess,
   // 书案显隐时告知内核「是否在局中的案前」（内核的 Esc 暂停、Ctrl+S 案卷等快捷键据此生效）
   setSurface: setGameSurface,
   get viewAs() { return viewAs; },

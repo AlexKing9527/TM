@@ -2,10 +2,10 @@
   "config": {
     "marker": "design-ok"
   },
-  "updatedAt": "2026-12-16T09:03:42.829Z",
+  "updatedAt": "2026-12-17T08:53:50.687Z",
   "totals": {
     "colors": 10707,
-    "fontSizes": 4501
+    "fontSizes": 4496
   },
   "files": {
     "editor-details.js": {
@@ -58,7 +58,7 @@
     },
     "phase8-formal-map-dossier.js": {
       "colors": 12,
-      "fontSizes": 6
+      "fontSizes": 1
     },
     "phase8-formal-map.js": {
       "colors": 52,

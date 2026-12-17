@@ -21,13 +21,14 @@ const BOARD = [
 export function createTitle({ root, stage, study, game, onEnter }) {
   const board = h('nav.q-qi.board', { 'aria-label': '卷目' });
   const foot = h('div.foot', h('span', '传世诸卷'));
-  const demoNote = demoBuild() ? h('p.demo-note', '新界面试看版。只为看看界面，不是正式更新，存档与正式版各归各。') : null;
+  const preview = game.refereeTrial?.isWorld() === true;
+  const demoNote = preview ? h('p.demo-note', '隔离的离线预演窗。存档与普通游戏分开，读回不恢复预演资格。') : demoBuild() ? h('p.demo-note', '新界面试看版。只为看看界面，不是正式更新，存档与正式版各归各。') : null;
   const el = h('section.scr.scr-title', h('div.shade'), board, foot, demoNote);
   root.append(el);
   let busy = false;
 
-  const items = BOARD.filter((b) => !(demoBuild() && b.key === 'author'));
-  items.push({ key: 'classic', label: '舊版', note: '切回旧界面' });
+  const items = BOARD.filter((b) => !((preview||demoBuild()) && b.key === 'author') && !(preview && b.key === 'rules'));
+  if (!preview) items.push({ key: 'classic', label: '舊版', note: '切回旧界面' });
   if (fullscreenSupported()) items.push({ key: 'fullscreen', label: '全屏', note: '全屏显示' });
   if (game.config.canQuit()) items.push({ key: 'quit', label: '掩卷', note: '退出游戏' });
   let fsLabel = null;
@@ -35,7 +36,7 @@ export function createTitle({ root, stage, study, game, onEnter }) {
   let fsBtn = null;
   for (const b of items) {
     const lbl = h('b.q-gold', b.label);
-    const note = h('small', b.note);
+    const note = h('small', preview && b.key === 'load' ? '读本窗存档，不恢复预演' : b.note);
     const btn = h('button' + (b.primary ? '.primary' : ''), { type: 'button', dataset: b.key === 'fullscreen' ? { fullscreenToggle: '1' } : null, onclick: () => act(b.key) }, lbl, note);
     if (b.key === 'fullscreen') { fsBtn = btn; fsLabel = lbl; fsNote = note; }
     board.append(btn);
@@ -78,7 +79,12 @@ export function createTitle({ root, stage, study, game, onEnter }) {
 
   // ---------- 開卷：选卷 ----------
   function pickScenario(preset) {
-    const list = game.scenarios();
+    const all = game.scenarios();
+    const list = preview ? all.filter(s => s.official && (!preset || preset === s.id) && game.refereeTrial.offered(s.id)) : all;
+    if (preview && !list.length) {
+      return juan({ title: '開卷', note: '本窗暂无开卷许可', width: '34rem',
+        content: h('p', '这里不能开普通新局。可从「續卷」读本窗已有存档，读回不会恢复预演资格。开启新的离线预演须另有官方卷许可。') });
+    }
     let chosen = preset || (list.find((s) => s.official) || list[0])?.id;
     let mode = 'yanyi';
     const items = list.map((s) => {
@@ -90,14 +96,22 @@ export function createTitle({ root, stage, study, game, onEnter }) {
     const modes = qianzi([{ value: 'yanyi', label: '演义' }, { value: 'strict_hist', label: '史实' }], { value: mode, onchange: (v) => { mode = v; } });
     const j = juan({
       title: '開卷', note: '择一段时日入其世', width: '52rem', height: 'min(44rem, 80vh)',
-      content: h('div', h('div.pick-list', items), h('div.pick-opts', h('span', '推演之法'), modes, h('small', { style: { color: 'var(--ink-faint)' } }, '演义任 AI 铺陈；史实依史料约束推演'))),
-      actions: [{ label: '展卷', onclick: ({ close }) => { close('ok'); startNew(chosen, mode); } }]
+      content: h('div', h('div.pick-list', items), h('div.pick-opts', h('span', '推演之法'), modes,
+        h('small', { style: { color: 'var(--ink-faint)' } }, preview ? '本窗只用离线固定答复，不连模型。' : '演义任 AI 铺陈；史实依史料约束推演'))),
+      actions: preview ? [{ label:'隔离的离线裁判预演', onclick:({close})=>{
+        if(j.closing)return;
+        if(!game.refereeTrial.offered(chosen)){
+          close('expired');pickScenario(chosen);
+          return;
+        }
+        close('ok');startNew(chosen,mode,true);
+      }}] : [{ label: '展卷', onclick: ({ close }) => { close('ok'); startNew(chosen, mode); } }]
     });
     return j;
   }
 
   // 开新局：开场白由内核在开局途中交来（game:opening），演完调 begin() 继续
-  async function startNew(sid, gameMode) {
+  async function startNew(sid, gameMode, rehearsal = false) {
     if (!sid || busy) return;
     busy = true;
     el.classList.remove('on');
@@ -105,7 +119,7 @@ export function createTitle({ root, stage, study, game, onEnter }) {
     await cov.painted;
     const off = game.once('game:opening', (o) => { cov.done(); showOpening(o, (v) => { cov = v; }); });
     try {
-      await game.newGame(sid, { gameMode });
+      await game.newGame(sid, { gameMode, rehearsal });
       await enterDesk(cov);
     } catch (err) {
       off();
