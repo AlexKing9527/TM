@@ -5,7 +5,7 @@
   const official=new Set(['sc-tianqi7-1627','sc-tang840-840','sc-jianyan1-1127-shaosong']);
   const worlds=new WeakMap(), launchLeases=new WeakMap(), turnLeases=new WeakMap();
   let staged=null,session=null,busy=null,opening=false,launching=null,epochId=0;
-  const driverPorts=new WeakSet();
+  const driverPorts=new WeakMap();
   const gen=()=>Number(w._tmLoadGen||0);
   const startEpoch=()=>Number(w._tmStartRequestEpoch||0);
   const emptyShelf=async db=>(await db?.isolationShelf?.())===true;
@@ -96,6 +96,7 @@
     const live=R.Pending.playerSeat(s.g);
     return !!live&&live.a.id===s.actor&&live.f.id===s.faction&&live.ruler===s.ruler;
   }
+  const ownsView=(g,p)=>session?.g===g&&session?.p===p&&same(session);
   function cancelLaunch(token){
     const s=launchLeases.get(token);
     launchLeases.delete(token);
@@ -110,28 +111,48 @@
     if(!same(session))return {visible:true,ready:false,reason:'原预演资格已结束；不会代切普通推演。'};
     if(busy||session.pendingCommit)return {visible:true,ready:false,reason:'本回合仍在核账或等待存盘确认。'};
     const r=R.Turn.readiness(session.g,session.p,true);
-    return {visible:true,ready:r.ok,reason:r.reason||''};
+    return {visible:true,ready:r.ok,reason:r.reason||'',...(r.draftKinds?{draftKinds:r.draftKinds}:{})};
   }
   function request(){
-    const st=state();
-    if(!st.ready)return st;
+    const st=state(),s=session;
+    if(!st.ready&&!st.draftKinds?.length)return st;
+    if(!same(s))return state();
+    // Due-custody review does not need a turn lease. A positively identified
+    // open draft still blocks proceeding, but not checking authorized cases.
+    let custodyReview=false;
+    try{custodyReview=R.Custody?.needsReview()===true;}catch(_){/* no reminder if the current viewer cannot be confirmed */}
+    if(!same(s))return state();
+    if(!st.ready)return custodyReview?{...st,custodyReview}:st;
+    // 此结果只供当前玩家的确认卷展示；不随回合许可、案单、模型或存档发出。
+    let appointment='unverified';
+    try{appointment=R.Pending.appointmentPreflight(s.g);}catch(_){/* read-only evidence may be incomplete */}
+    if(!same(s))return state();
     const ticket={};
-    turnLeases.set(ticket,{session,turn:session.g.turn});
-    return {...st,ticket};
+    turnLeases.set(ticket,{session:s,turn:s.g.turn});
+    return {...st,ticket,appointment,custodyReview};
   }
-  async function run(ticket,{onCommitted}={}){
+  function publicRecord(g,turn){
+    const rule=R.PublicHistory;
+    if(!rule||!Array.isArray(g.shijiHistory))return null;
+    const rows=g.shijiHistory.filter(row=>row?.turn===turn);
+    return rows.length===1&&rows[0].generatedBy===rule.tag&&rows[0].refereeHistory===rule.copyTag?rows[0]:null;
+  }
+  async function run(ticket,{onCommitted,onRestored,onProgress}={}){
     const check=turnLeases.get(ticket);turnLeases.delete(ticket);
     const s=check?.session;
     if(!same(s)||busy||check.turn!==s.g.turn)return {ok:false,state:'blocked',sameView:same(s)};
     const r=state();if(!r.ready)return {ok:false,state:'blocked',sameView:same(s)};
     const controller=new AbortController(), turn=check.turn;
-    const job={controller};busy=job;
-    let stopNotice=false;
+    const job={controller,ticket};busy=job;
+    // Use the requested turn only before entering inference. The canonical
+    // commit advances that turn, so the in-transaction view lease stays separate.
+    const currentStart=()=>busy===job&&!controller.signal.aborted&&same(s)&&s.g.turn===turn;
+    let stopNotice=false,restoredView=false,progressStage=-1;
     try{
-      if(await w.TM_SaveDB.isolationShelf(storageIdentity())!==true||!same(s)||controller.signal.aborted)
+      if(await w.TM_SaveDB.isolationShelf(storageIdentity())!==true||!currentStart())
         return {ok:false,state:'blocked',sameView:same(s),reason:'此存档架不再属于本预演。'};
       const reply=s.factory({turn,sid:s.sid});
-      if(typeof reply!=='function'||!same(s))return {ok:false,state:'blocked',sameView:same(s)};
+      if(typeof reply!=='function'||!currentStart())return {ok:false,state:'blocked',sameView:same(s)};
       const port={
         model:(conv,opt)=>{
           if(!same(s)||controller.signal.aborted||s.g.turn!==turn)
@@ -139,29 +160,59 @@
           return waitReply(()=>reply(conv,opt),controller.signal);
         },
         valid:()=>same(s),
+        progress:stage=>{
+          const n=['judge','chronicle','settling'].indexOf(stage);
+          if(n!==progressStage+1||!currentStart())return;
+          progressStage=n;
+          // Presentation is never part of the commit or cancellation decision.
+          try{onProgress?.(stage);}catch(_){/* no visible progress if the UI port fails */}
+        },
         committed:()=>{
           if(stopNotice||!same(s)||s.g.turn!==turn+1)return;
-          s.pendingCommit=false;stopNotice=true;onCommitted?.(s.g.turn);
+          s.pendingCommit=false;stopNotice=true;
+          // Return a read-only locator, not a copy of a scroll or a reusable turn id.
+          const original=publicRecord(s.g,turn);
+          const locate=()=>{
+            if(!original||!same(s)||s.g.turn!==turn+1||publicRecord(s.g,turn)!==original)return null;
+            return s.g.shijiHistory.indexOf(original);
+          };
+          onCommitted?.(s.g.turn,locate);
+        },
+        restored:kind=>{
+          if(restoredView||stopNotice||!['prepared-only','aborted'].includes(kind)||session!==s||
+              w.GM!==s.g||w.P!==s.p||gen()!==s.gen+1||s.g.turn!==turn||s.g.sid!==s.sid||
+              s.g._campaignId!==s.campaign||s.g._timelineId!==s.timeline||!isolated())return;
+          const live=R.Pending.playerSeat(s.g);
+          if(!live||live.a.id!==s.actor||live.f.id!==s.faction||live.ruler!==s.ruler)return;
+          session=null;s.pendingCommit=false;restoredView=true;
+          onRestored?.(kind);
         }
       };
-      driverPorts.add(port);
+      driverPorts.set(port,currentStart);
       const result=await R.Turn.startOffline(controller.signal,port);
-      if(result.state==='unconfirmed'&&!stopNotice)s.pendingCommit=true;
+      if(result.state==='unconfirmed'&&!stopNotice&&!restoredView)s.pendingCommit=true;
       // The original rollback restores GM in place, revokes its old load generation,
       // and never makes the branded volume eligible for ordinary play in this tab.
       // Separate objects (including reads of the same timeline) inherit no grant.
       const live=result.state==='rolled-back'&&w.GM===s.g&&w.P===s.p&&R.Pending.playerSeat(s.g);
       const restore=session===s&&live&&live.a.id===s.actor&&live.f.id===s.faction&&live.ruler===s.ruler;
       if(result.state==='rolled-back'&&session===s)session=null;
-      return {...result,sameView:!!restore||same(s)};
+      const {cancelled,...outcome}=result;
+      return {...outcome,...(cancelled&&job.stopRequested&&restore?{stopped:true}:{}),sameView:restoredView||!!restore||same(s)};
     }catch(_){return {ok:false,state:'blocked',sameView:same(s)};}
     finally{if(busy===job)busy=null;}
   }
-  function stop(){
-    if(!busy)return false;
+  function stop(ticket){
+    // Explicit presentation controls can only stop their own wait.
+    // The original no-argument developer cleanup remains internal to the runtime.
+    if(!busy||(arguments.length&&busy.ticket!==ticket))return false;
+    if(arguments.length)busy.stopRequested=true;
     busy.controller.abort();return true;
   }
-  const authorized=port=>driverPorts.delete(port)&&!!busy&&same(session);
+  function authorized(port){
+    const current=driverPorts.get(port);driverPorts.delete(port);
+    return typeof current==='function'&&current();
+  }
   const changed=()=>{if(session&&!same(session))retire();};
-  R.Rehearsal={authorized,changed,stage,offered,begin,expect,constructed,bind,cancelLaunch,isWorld,storageIdentity,partition:()=>partition,state,request,run,stop,retire};
+  R.Rehearsal={authorized,changed,ownsView,stage,offered,begin,expect,constructed,bind,cancelLaunch,isWorld,storageIdentity,partition:()=>partition,state,request,run,stop,retire};
 })(typeof window!=='undefined'?window:globalThis);
