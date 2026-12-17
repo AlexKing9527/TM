@@ -3701,8 +3701,8 @@
     },
     {
       "path": "phase8-formal-bridge-styles.js",
-      "sha256": "cae1cab1ee57cb55a55954595fe6502e320bbfa9d6c75502f5344313defff2a0",
-      "size": 327127
+      "sha256": "6de5b62646ffa8d75d1907205f05ad17585d0c5e9b4f2cfd4984113a127bc3f4",
+      "size": 327396
     },
     {
       "path": "phase8-formal-bridge.js",
@@ -3721,8 +3721,8 @@
     },
     {
       "path": "phase8-formal-map-dossier.js",
-      "sha256": "af516cdf67c0dac3360b6baeb5b7a1b2e92b9352e77316c64ef574476d934d78",
-      "size": 170632
+      "sha256": "3756735cea328bedffbc04fc20021741f58847d5e9638a40a4768cc395cff7ad",
+      "size": 170877
     },
     {
       "path": "phase8-formal-map.js",
@@ -6376,7 +6376,7 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "e2d1999dacc3eefefb288105f1902eee3b625ea856f3d8b07f5404d289f3654e",
+      "sha256": "687dd26e7d045433a623e6589591e01c0758fce96196732ea2a290fc2347e61a",
       "size": 172454
     },
     {
