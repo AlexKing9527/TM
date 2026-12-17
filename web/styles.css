@@ -55,6 +55,8 @@
   /* 字体 */
   --font-serif:"STKaiti","KaiTi","楷体","Noto Serif SC","Source Han Serif CN","SimSun","STSong",serif;
   --font-mono:"LXGW WenKai Mono","Noto Sans Mono",monospace;
+  /* 详情面板字号系数：左侧方志册页/浮签/右键菜单/全屏详情统一入口，改这一处即可整体缩放 */
+  --tm-panel-font-scale:1.18;
 }
 /* 小薇字库外科（2026-07-03）：所携 TTF 有九个绕向损坏的实心字形（回圃圄圊崮徊愀淋蛔·内框填死成墨块·
    全游戏正文凡「回合」皆成豆腐）。unicode-range 白名单剔除九字·坏字自然回退楷体（cmap 有映射浏览器不回退·
