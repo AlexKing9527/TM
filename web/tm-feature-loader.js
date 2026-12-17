@@ -5,7 +5,7 @@
 
   root.TM = root.TM || {};
 
-  var MANIFEST_SRC = 'feature-manifest.js?v=tm1353fix';
+  var MANIFEST_SRC = 'feature-manifest.js?v=tm1353';
   var DEFAULT_TIMEOUT_MS = 15000;
   var definitions = Object.create(null);
   var runtime = Object.create(null);
