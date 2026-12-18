@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-18T06:46:18.891Z",
+  "generatedAt": "2026-12-18T07:49:45.553Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -3966,8 +3966,8 @@
     },
     {
       "path": "startup-script-phases.json",
-      "sha256": "4bed850546e10dac1ed199194fa5ae6e8e08a22bfa5478864d90c683acb1110f",
-      "size": 419475
+      "sha256": "1f118c55cfe2033a337e360010358e8efdb7fe2708f010380efc0dbb76365277",
+      "size": 419561
     },
     {
       "path": "styles.css",
@@ -5481,8 +5481,8 @@
     },
     {
       "path": "tm-memorials.js",
-      "sha256": "0ed0d79e44c8aa2701cf95d65fbf498fc458ae656d24aab80ae868772aa1dd42",
-      "size": 84708
+      "sha256": "fc71514b3c5893bf3694042df34d87d526721f83520e4bf532fc72106392d9be",
+      "size": 100531
     },
     {
       "path": "tm-memory-adapter.js",
@@ -6376,8 +6376,8 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "5779c3996afb09243385c4be8f81ec091d1d2ac22803d3ec7088068c15710653",
-      "size": 172455
+      "sha256": "24aaa1c566b1911df16afe6170f0d2673a2465d1e1ec6b11f1fd12ef56994a0a",
+      "size": 172456
     },
     {
       "path": "tm-start-selector.js",
@@ -6726,8 +6726,8 @@
     },
     {
       "path": "ui/adapter/game.js",
-      "sha256": "9d739a494f152917d9989f2c977b7a407ea0504adbc2eaf9196ad4f7451b7a4c",
-      "size": 35258
+      "sha256": "77bd9b715c27b29561e2c7327c7b84479134b6a5c1bfd40e70a71fa754a76768",
+      "size": 36865
     },
     {
       "path": "ui/adapter/gongwei.js",
@@ -7401,8 +7401,8 @@
     },
     {
       "path": "ui/screens/docket.js",
-      "sha256": "62b2a4b875b71a84043273eb142a3a73b25ecec3bc3272ae12093ac87454ac29",
-      "size": 18952
+      "sha256": "0f06f4e1c2523000c323f8a7750e1792baf4889515a48c9d62750368ef8a063a",
+      "size": 23398
     },
     {
       "path": "ui/screens/edict.css",
