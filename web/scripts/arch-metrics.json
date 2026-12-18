@@ -17,12 +17,12 @@
     "scriptSrcCount": 529,
     "inlineScriptCount": 15,
     "jsFileCount": 2282,
-    "totalLines": 979095,
+    "totalLines": 979100,
     "gmReads": 27714,
     "daCalls": 239,
     "windowGlobals": 1294,
     "duplicateGlobals": 195,
     "emptyCatch": 3360,
-    "eagerBytes": 23769361
+    "eagerBytes": 23769861
   }
 }

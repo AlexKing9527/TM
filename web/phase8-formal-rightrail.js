@@ -1051,7 +1051,7 @@
         (armyAlerts.length > 5 ? '<div class="tmrp-meta">另有 ' + esc(armyAlerts.length - 5) + ' 部待察。</div>' : '') + '</section>'
       : '<section class="tmrp-card"><div class="tmrp-card-title"><span>军情概览</span><small>诸军态势</small></div><div class="tmrp-meta">诸军暂无士气、粮饷或兵变之虞，边防大体安稳。点名册中部队，可于左侧展开军情明细。</div></section>';
     // 页签分栏(2026-07-11·玩家反馈行12——名册压在概览下方要滑动·不够明显)：概览/部队名册两页·镜像 issue-tab 惯例
-    var rosterCard = '<section class="tmrp-card" data-army-search-owner="' + attr(search.token) + '"><div class="tmrp-card-title"><span>部队名册</span><small>点部队·左侧展开军情</small></div>' +
+    var rosterCard = '<section class="tmrp-card tmrp-roster-card" data-army-search-owner="' + attr(search.token) + '"><div class="tmrp-card-title"><span>部队名册</span><small>点部队·左侧展开军情</small></div>' +
       '<div style="display:flex;gap:6px;align-items:center;margin:4px 0 7px"><input type="search" data-army-search aria-label="搜索部队名称、统帅、驻地或兵种" placeholder="搜索部队 / 统帅 / 驻地 / 兵种" value="' + attr(search.query) + '" style="min-width:0;flex:1;width:100%;padding:8px 10px;border:1px solid #8e7547;border-radius:3px;background:#1e1810;color:#f3e5bf;font:inherit;font-size:13px"><button type="button" class="tmrp-btn" data-army-search-clear' + (search.query ? '' : ' disabled') + '>清除</button></div>' +
       '<div class="tmrp-meta" data-army-search-count role="status" aria-live="polite">显示 ' + esc(found.length) + ' / ' + esc(rows.length) + ' 支</div>' +
       '<div class="tmrp-scroll compact tmrp-army-list" data-army-list-token="' + attr(listToken) + '">' + (found.length ? rightArmyGroupsHtml(syncGroups, selectedKey) + (deferredList ? '<div class="tmrp-meta">余下部队正在载入...</div>' : '') : '<div class="tmrp-empty">' + (rows.length ? '未找到匹配部队，请换个搜索词。' : '麾下暂无军队。') + '</div>') + '</div>' +
