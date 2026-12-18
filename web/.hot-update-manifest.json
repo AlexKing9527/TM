@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-18T02:20:04.701Z",
+  "generatedAt": "2026-12-18T03:27:30.472Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -211,13 +211,13 @@
     },
     {
       "path": "assets/fonts/LongCang-Regular.ttf",
-      "sha256": "aa4560dd8fe5645745fed3ffa301c3ca4d6c03cbd738145b613303961ba733b8",
-      "size": 9753388
+      "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+      "size": 5162508
     },
     {
       "path": "assets/fonts/MaShanZheng-Regular.ttf",
-      "sha256": "aa4560dd8fe5645745fed3ffa301c3ca4d6c03cbd738145b613303961ba733b8",
-      "size": 9753388
+      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "size": 5857936
     },
     {
       "path": "assets/fonts/README.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf",
-      "sha256": "aa4560dd8fe5645745fed3ffa301c3ca4d6c03cbd738145b613303961ba733b8",
-      "size": 9753388
+      "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+      "size": 8328684
     },
     {
       "path": "assets/fonts/ZCOOLXiaoWei-Regular.ttf",
-      "sha256": "aa4560dd8fe5645745fed3ffa301c3ca4d6c03cbd738145b613303961ba733b8",
-      "size": 9753388
+      "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+      "size": 6313808
     },
     {
       "path": "assets/portraits/shaosong/俺巴孩.png",
@@ -2781,8 +2781,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-4k.webp",
-      "sha256": "6ed02fbb891159422dd6c19dfcefeb032d55354c3902f6fa87fea9f0803e83d5",
-      "size": 333118
+      "sha256": "c7ddcba8e0bf41f86ec0eceea3746d3402cbb3212425b84201c5e52f2f7cf990",
+      "size": 918322
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-thumb.webp",
@@ -2791,8 +2791,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-4k.webp",
-      "sha256": "96a3594ad4d676f75d5f17d317c3eee209f7c291d636f493759042a4ab30dd00",
-      "size": 412224
+      "sha256": "33cd81cc6fc98b8159bb042781c15b7eb525ec0800163f498253f335f14601d8",
+      "size": 1145108
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-thumb.webp",
@@ -2801,8 +2801,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-4k.webp",
-      "sha256": "2ccbb39e08922c18e5e7179364aa42eca794cf20297b62a17485741816db3a8e",
-      "size": 366370
+      "sha256": "80091a0fc54706bbd4c8ba7a1dde2e20145b33f6fff08954728e08c02d1377a8",
+      "size": 965320
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-thumb.webp",
@@ -4726,8 +4726,8 @@
     },
     {
       "path": "tm-endturn-prompt.js",
-      "sha256": "07392e292f70f027d6c2cf9e41d7328183e63b5b599ff7c45e541773d62a05da",
-      "size": 375284
+      "sha256": "03625bb7e4a21df262bafc7f2873f20a719064522decba233b8aa5ec4dd97ebd",
+      "size": 375285
     },
     {
       "path": "tm-endturn-province.js",
@@ -5081,13 +5081,13 @@
     },
     {
       "path": "tm-home-ui.css",
-      "sha256": "a236be353dec2bb9bbe1c23c0bf2d27e478a603620fb09e91e0f6cab09ca9d12",
-      "size": 16633
+      "sha256": "6f908b1876ab4dc063bea86e1ace3310674b382e220f11dc622159ab7903c1e6",
+      "size": 18715
     },
     {
       "path": "tm-home-ui.js",
-      "sha256": "3890e2a6db062b386e11daad5208fe1b393943d949abf3d69bdab695403370e0",
-      "size": 21591
+      "sha256": "db4263f5b40bf17fd2ee402489c6650747a5ab9bcfa3ffccd5b9a0c1243cdf31",
+      "size": 21481
     },
     {
       "path": "tm-hongyan-edict-ui.js",
@@ -6376,7 +6376,7 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "529197719f917abb617001088691807dab61d868e4204aee4d671e419e56bb10",
+      "sha256": "5779c3996afb09243385c4be8f81ec091d1d2ac22803d3ec7088068c15710653",
       "size": 172455
     },
     {

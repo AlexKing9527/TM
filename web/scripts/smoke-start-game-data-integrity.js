@@ -428,6 +428,10 @@ async function runDeepReadStaleCallCase() {
       };
     };
     fetch = function(url, opts){
+      // 本用例只统计深读补全请求；开局 5 秒后语义召回会本机探测模型资源（HEAD/相对路径），不应计入队列断言
+      if (String(url).indexOf('/chat/completions') < 0) {
+        return Promise.resolve({ ok: false, status: 404, headers: { get: function(){ return ''; } }, text: function(){ return Promise.resolve(''); } });
+      }
       window.__staleDeepReadFetchCalls += 1;
       window.__staleDeepReadSignals.push(opts.signal);
       return new Promise(function(resolve, reject){

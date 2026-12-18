@@ -1,10 +1,10 @@
 (function (root) {
   'use strict';
 
-  // 2026-12-10：本机无美术源件，三案 4k 图是带水印占位图且未绘制按钮（皮肤会把按钮透明化→按钮不可见）。
-  // 强制回退原始主页：按钮/存档/版本一律用 styles.css + index.html 的原生实现（稳定、不会崩），
-  // 键盘快捷键与方向键导航照常绑定。需要恢复三案皮肤时改回 false 并重建真实美术资产。
-  var FORCE_CLASSIC = true;
+  // 2026-12-18：本机三案 4K 母图已替换为真实美术（3840×2160），且底图无预绘题字，
+  // 主入口与案具已在 tm-home-ui.css 补可见题签，故恢复正常三案皮肤。
+  // 仅当美术资源再次缺失、需要强制回退原始主页时改回 true。
+  var FORCE_CLASSIC = false;
 
   var STORAGE_KEY = 'tm.homeUI';
   var DEFAULT_THEME = 'desk';

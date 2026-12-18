@@ -18,7 +18,16 @@ html[data-tm-home-ui="gate"] {
   --tm-home-focus: rgba(241, 202, 116, 0.98);
 }
 
-html[data-tm-home-ui] { --tm-home-view-h: 100vh; }
+html[data-tm-home-ui] {
+  --tm-home-view-h: 100vh;
+  --tm-home-plate-top: rgba(18, 11, 6, 0.54);
+  --tm-home-plate-bottom: rgba(9, 6, 4, 0.66);
+  --tm-home-plate-top-hover: rgba(36, 22, 11, 0.66);
+  --tm-home-plate-bottom-hover: rgba(15, 10, 6, 0.78);
+  --tm-home-plate-border: rgba(236, 202, 115, 0.24);
+  --tm-home-plate-shadow: rgba(10, 6, 3, 0.52);
+  --tm-home-text-shadow: rgba(0, 0, 0, 0.9);
+}
 @supports (height: 100dvh) {
   html[data-tm-home-ui] { --tm-home-view-h: 100dvh; }
 }
@@ -169,6 +178,47 @@ html[data-tm-home-ui] .home-card::after { display: none; }
 html[data-tm-home-ui] .home-tools > button {
   font-size: 0;
   letter-spacing: 0;
+}
+/* 2026-12-18：本机三案底图无预绘菜单题字，透明热区无处可寻；主入口与案具改以题签呈现。 */
+html[data-tm-home-ui] .home-card,
+html[data-tm-home-ui] .home-card.c-new,
+html[data-tm-home-ui] .home-tools > button:not(.tm-home-newui-btn) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--tm-home-plate-border);
+  background: linear-gradient(180deg, var(--tm-home-plate-top), var(--tm-home-plate-bottom));
+  box-shadow: inset 0 0 22px var(--tm-home-plate-shadow);
+  color: var(--tm-home-focus);
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  font-size: clamp(11px, 0.95vw, 16px);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px var(--tm-home-text-shadow);
+}
+html[data-tm-home-ui] .home-card > .home-card-copy {
+  display: flex;
+  opacity: 1 !important;
+  align-items: center;
+  justify-content: center;
+}
+html[data-tm-home-ui] .home-card .home-card-cn {
+  color: var(--tm-home-focus);
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  font-size: clamp(15px, 1.8vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+}
+html[data-tm-home-ui] .home-card .home-card-icon,
+html[data-tm-home-ui] .home-card .home-card-ti,
+html[data-tm-home-ui] .home-card .home-card-desc,
+html[data-tm-home-ui] .home-card .home-card-key { display: none; }
+html[data-tm-home-ui] .home-card:hover,
+html[data-tm-home-ui] .home-card:focus-visible,
+html[data-tm-home-ui] .home-tools > button:not(.tm-home-newui-btn):hover,
+html[data-tm-home-ui] .home-tools > button:not(.tm-home-newui-btn):focus-visible {
+  border-color: var(--tm-home-ring);
+  background: linear-gradient(180deg, var(--tm-home-plate-top-hover), var(--tm-home-plate-bottom-hover));
 }
 html[data-tm-home-ui] .home-tools > button.tm-home-newui-btn {
   left: auto;

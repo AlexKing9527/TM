@@ -26,9 +26,12 @@ const response=data=>({ok:true,status:200,json:async()=>data});
  await test('known always-thinking and nonreasoning models give an explicit configuration error',()=>{
   for(const [model,on]of [['o3',false],['gpt-6-astra',false],['gpt-4o',true]])assert.throws(()=>A.apply({...body,model},{...cfg,model,thinking:on}),e=>e.code==='AI_THINKING_CONFIG'&&e.status===400);
  });
- await test('opaque relay model aliases require a protocol instead of silently ignoring the checkbox',()=>{
-  const c={...cfg,model:'ep-secret-alias',thinking:false};assert.throws(()=>A.apply({...body,model:c.model},c),/协议/);
-  assert.equal(A.apply({...body,model:c.model},{...c,thinkingProtocol:'deepseek'}).thinking.type,'disabled');
+ await test('opaque relay model aliases keep provider default on OpenAI-compatible wire and honor explicit protocol',()=>{
+  const c={...cfg,model:'ep-secret-alias',thinking:false},raw={...body,model:c.model};
+  // 本地定制 9191152f：腾讯混元/TokenHub 等 hy4-*/hunyuan-* 中转模型无法从 ID 推断协议时，
+  // OpenAI 兼容 wire 下不注入思考参数、保留服务商默认；显式 thinkingProtocol 仍按指定协议生效。
+  assert.equal(A.apply(raw,c),raw);
+  assert.equal(A.apply(raw,{...c,thinkingProtocol:'deepseek'}).thinking.type,'disabled');
  });
  await test('Gemini native and compatible config use the respective real wire shape',()=>{
   const c={...cfg,model:'gemini-2.5-flash',thinking:false},b={contents:[{parts:[{text:'test'}]}],generationConfig:{maxOutputTokens:8000}};

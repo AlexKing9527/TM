@@ -10,14 +10,22 @@ function createWorkshopTransactions(d) {
   const lockFile = path.join(root, '.transaction.lock');
   const lock = createWorkshopLock({ fs, path, crypto, root, safe });
   let active = false;
+  // Ancestor inspections already proven for the current exclusive lease. Cleared when the
+  // lease ends so a symlink swapped between transactions is still rejected.
+  let inspected = null;
   function safe(target) {
     const full = path.resolve(target);
-    for (let cursor = full; ; cursor = path.dirname(cursor)) {
+    let cursor = full;
+    for (;;) {
+      if (inspected && inspected.has(cursor)) break;
+      let stat = null;
       // Inspect once, without an existsSync+stat race/double filesystem walk.
       // Only ENOENT means absent; access failures and broken symlinks stay closed.
-      try { if (fs.lstatSync(cursor).isSymbolicLink()) throw new Error('workshop-symlink-rejected'); }
+      try { stat = fs.lstatSync(cursor); if (stat.isSymbolicLink()) throw new Error('workshop-symlink-rejected'); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
+      if (stat && inspected) inspected.add(cursor);
       if (cursor === path.dirname(cursor)) break;
+      cursor = path.dirname(cursor);
     }
     return full;
   }
@@ -47,16 +55,23 @@ function createWorkshopTransactions(d) {
   }
   function exclusive(fn) {
     if (active) throw new Error('workshop-operation-in-progress');
-    safe(root); safe(packsRoot);
-    fs.mkdirSync(root, { recursive: true });
-    const lease = lock.acquire();
-    active = true;
+    const outerInspected = inspected;
+    inspected = new Set();
+    let lease = null;
     let result, failure, cleanupError;
-    try { safe(lockFile); safe(journalFile); safe(indexFile); recoverLocked(); result = fn(); }
-    catch (error) { failure = error; }
-    finally {
-      active = false;
-      try { lease.release(); } catch (error) { cleanupError = error; }
+    try {
+      safe(root); safe(packsRoot);
+      if (!fs.existsSync(root)) fs.mkdirSync(root, { recursive: true });
+      lease = lock.acquire();
+      active = true;
+      try { safe(lockFile); safe(journalFile); safe(indexFile); recoverLocked(); result = fn(); }
+      catch (error) { failure = error; }
+      finally {
+        active = false;
+        try { lease.release(); } catch (error) { cleanupError = error; }
+      }
+    } finally {
+      inspected = outerInspected;
     }
     if (failure) { if (cleanupError) failure.cleanupError = cleanupError.message; throw failure; }
     if (cleanupError) result.warning = [result.warning, '工坊操作已完成，锁文件清理失败：' + cleanupError.message].filter(Boolean).join('; ');
@@ -85,10 +100,19 @@ function createWorkshopTransactions(d) {
       }
       if (!id || normalizeId(id) !== id) throw new Error('workshop-id-invalid');
       const j = { tx: crypto.randomUUID(), id, op, hadTarget: fs.existsSync(path.join(packsRoot, id)) };
-      const p = paths(j); const next = index();
+      const next = index();
       const old = next.packs.find(item => item.id === id);
       if (op === 'install' && j.hadTarget && !options.overwrite) return { success: false, exists: true, error: '已存在同 ID 工坊包：' + id };
       if (op === 'enable' && (!old || !j.hadTarget)) throw new Error('workshop-pack-not-found');
+      if (op === 'enable') {
+        // 启用只改共享索引，不改任何工坊目录：索引原子写本身即提交点，
+        // 无需日志/恢复阶段（未提交即无变更，已提交即生效）。
+        old.enabled = !!options.enabled;
+        next._transactionId = j.tx; next.updatedAt = new Date().toISOString();
+        writeJsonAtomic(indexFile, next);
+        return { success: true, pack: next.packs.find(item => item.id === id), warning: undefined };
+      }
+      const p = paths(j);
       writeJsonAtomic(journalFile, j);
       let committed = false;
       try {
@@ -99,12 +123,9 @@ function createWorkshopTransactions(d) {
           next.packs = next.packs.filter(item => item.id !== id);
           next.packs.push(Object.assign(publicInfo(pack, p.target, true), { installedAt: new Date().toISOString(), source: options.source || '' }));
         } else if (op === 'remove') next.packs = next.packs.filter(item => item.id !== id);
-        else old.enabled = !!options.enabled;
-        if (op !== 'enable') {
-          fs.mkdirSync(packsRoot, { recursive: true });
-          if (j.hadTarget) fs.renameSync(p.target, p.backup);
-          if (op === 'install') fs.renameSync(p.stage, p.target);
-        }
+        if (!fs.existsSync(packsRoot)) fs.mkdirSync(packsRoot, { recursive: true });
+        if (j.hadTarget) fs.renameSync(p.target, p.backup);
+        if (op === 'install') fs.renameSync(p.stage, p.target);
         next._transactionId = j.tx; next.updatedAt = new Date().toISOString();
         writeJsonAtomic(indexFile, next);
         committed = true;

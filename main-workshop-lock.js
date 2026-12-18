@@ -17,7 +17,19 @@ function createWorkshopLock({ fs, path, crypto, root, safe }) {
     catch (error) { if (error.code === 'ESRCH') return true; throw error; }
   }
   function removeClaim(dir) {
-    try { safe(dir); fs.rmSync(dir, { recursive: true }); } catch (error) { if (!absent(error)) throw error; }
+    try {
+      safe(dir);
+      // 先清空内容再删除，Windows 上递归删除含条目的目录远比删除空目录昂贵；
+      // 最终仍走 rmSync 删除目录本身，保持统一的移除入口与故障注入点。
+      try {
+        for (const name of fs.readdirSync(dir)) {
+          const entry = path.join(dir, name);
+          if (!fs.lstatSync(entry).isDirectory()) fs.unlinkSync(entry);
+          else { try { fs.rmdirSync(entry); } catch (error) { if (error.code !== 'ENOTEMPTY') throw error; fs.rmSync(entry, { recursive: true }); } }
+        }
+      } catch (error) { if (!absent(error)) throw error; }
+      fs.rmSync(dir, { recursive: true });
+    } catch (error) { if (!absent(error)) throw error; }
   }
   function participants() {
     const rows = [];
@@ -60,7 +72,15 @@ function createWorkshopLock({ fs, path, crypto, root, safe }) {
     return record;
   }
   function acquire() {
-    safe(owners); fs.mkdirSync(owners, { recursive: true });
+    safe(owners);
+    if (!fs.existsSync(owners)) fs.mkdirSync(owners, { recursive: true });
+    // 已在位且存活的所有者先直接判忙：争用时不再创建/删除自己的占位目录，
+    // 避免高频重试放大目录创建与删除开销（协议与接替逻辑不变，见下方完整校验）。
+    if (fs.existsSync(lockFile)) {
+      const held = readFixed();
+      const mine = held && [...finished.values()].includes(held.token);
+      if (held && !mine && !dead(held.pid)) throw new Error('workshop-operation-in-progress');
+    }
     const token = crypto.randomUUID(), name = 'owner-' + process.pid + '-' + token;
     const dir = path.join(owners, name), record = { version: 2, pid: process.pid, token };
     // Identity exists at the first externally visible operation, even if killed here.
