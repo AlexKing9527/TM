@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-18T03:27:30.472Z",
+  "generatedAt": "2026-12-18T06:46:18.891Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -1191,8 +1191,8 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_steppe_scribe_envoy.png",
-      "sha256": "3ece13f4267a3bca925586d1bfe1be31169e1723c60609bebc2cb4ae0a70cee2",
-      "size": 310993
+      "sha256": "b9016e4a84132c66596682e4da7958983ed6f380a2576d1025db2d141bd3fcfa",
+      "size": 310199
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_steppe_shaman.png",
@@ -1226,13 +1226,13 @@
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_xixia_frontier_officer.png",
-      "sha256": "c0dd57efd4fdefc21d76ff6f1d9a98ec3b24dfe5d60a4556319766da4a3d4d85",
-      "size": 299922
+      "sha256": "a7f6058b2036b6bad1c1958d7f69fbd35ee2cb4d3a28d9a65a34e9c5c3598d6e",
+      "size": 303090
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_xixia_official.png",
-      "sha256": "0469633c7f47cb34718bdd32376255c366e7b143e206636f66e8b0bbd991ff4f",
-      "size": 272000
+      "sha256": "2b49577c4603b78909a493b2d955865441a83a4ff55df57eb3e9ce6e80e88502",
+      "size": 286860
     },
     {
       "path": "assets/portraits/shaosong/generic/generic_young_noble_male.png",
@@ -1716,8 +1716,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/cham_female_01.png",
-      "sha256": "2b3504f07015a514394439d474e02a74665ca990002b972130162f064418c6c0",
-      "size": 294556
+      "sha256": "adc64ee8c4623c6befe47a4e8983743dfda7178e7a9de76426d5b350842b1eb1",
+      "size": 291118
     },
     {
       "path": "assets/portraits/tang840/generic/cham_male_01.png",
@@ -1771,8 +1771,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/india_male_01.png",
-      "sha256": "ab55575205f5b3b7af15ab7a1482a7520fba9a93666c232694c013959fe9154d",
-      "size": 303169
+      "sha256": "6e024afd93b202d80821578c989aaeecbf84d1275e73ca89cf0e0e0e1f36f9e3",
+      "size": 305869
     },
     {
       "path": "assets/portraits/tang840/generic/india_male_02.png",
@@ -1786,8 +1786,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/japan_male_01.png",
-      "sha256": "5d43d00be38a320ef6400e94a32144a9c1cf1d724e2d99f6a0f4a25e9161d2f5",
-      "size": 289677
+      "sha256": "1f4532459d97935514e7685eceda3278dab03740328858b9e829f8f665ef67a2",
+      "size": 287225
     },
     {
       "path": "assets/portraits/tang840/generic/kashmir_female_01.png",
@@ -1806,13 +1806,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/korea_male_01.png",
-      "sha256": "e4f41cc36cd76fda7f353ce75a13198d05b6bee5def39f4f906a72dde9b3de9f",
-      "size": 290060
+      "sha256": "7ca102bab5176a4b13dc64abceb079e9b4599a3decc5a849cac51846ef4d9845",
+      "size": 300965
     },
     {
       "path": "assets/portraits/tang840/generic/korea_male_02.png",
-      "sha256": "34c96ae4272df9c5cd3ad740cc88e10759bbf1400867cbda1186c0e9f2fdb19c",
-      "size": 283266
+      "sha256": "fcbbf6086ff309612d7f1b3227b7fac6128bbbb5738297700467d0873cb9a917",
+      "size": 303382
     },
     {
       "path": "assets/portraits/tang840/generic/luzon_female_01.png",
@@ -1931,13 +1931,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/steppe_male_01.png",
-      "sha256": "c0dd57efd4fdefc21d76ff6f1d9a98ec3b24dfe5d60a4556319766da4a3d4d85",
-      "size": 299922
+      "sha256": "5c8493b02cf6f08efc8ed9ec9c0d61ee4fdb094a7338b8fa800bf1403473de98",
+      "size": 301531
     },
     {
       "path": "assets/portraits/tang840/generic/steppe_male_02.png",
-      "sha256": "c0dd57efd4fdefc21d76ff6f1d9a98ec3b24dfe5d60a4556319766da4a3d4d85",
-      "size": 299922
+      "sha256": "cc5bd6151c7f740fd5db2df6bc7965f5e0d4f3537c678bff99d81813ca4d404a",
+      "size": 298668
     },
     {
       "path": "assets/portraits/tang840/generic/taiwan_female_01.png",
@@ -1956,8 +1956,8 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tang_civil_old_01.png",
-      "sha256": "c0dd57efd4fdefc21d76ff6f1d9a98ec3b24dfe5d60a4556319766da4a3d4d85",
-      "size": 299922
+      "sha256": "687b4e116e7c2a8912c569bc9b039b84a363cd72eb058d0cb9078c2b5b01ab77",
+      "size": 296851
     },
     {
       "path": "assets/portraits/tang840/generic/tang_civil_young_01.png",
@@ -1966,53 +1966,53 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tang_civil_young_02.png",
-      "sha256": "ad504e05f1170c6afae7402c8b1c89b50912b2b230f6493aa75be9ea77e7176e",
-      "size": 274230
+      "sha256": "3517a5800fb35a6898286f6a4981e24fb0b89e47f94a4ff9685852428d982aed",
+      "size": 287341
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_mature_01.png",
-      "sha256": "2b3504f07015a514394439d474e02a74665ca990002b972130162f064418c6c0",
-      "size": 294556
+      "sha256": "427112b9500e2af4bb8973a1e6e717f41aa32fa40e05d51c9df5c9051be4680d",
+      "size": 299106
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_mature_02.png",
-      "sha256": "2b3504f07015a514394439d474e02a74665ca990002b972130162f064418c6c0",
-      "size": 294556
+      "sha256": "e66f842765749404bac96831dcbc7300554692ed500f6b4f870fc0a38ddc12ad",
+      "size": 295390
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_young_01.png",
-      "sha256": "973ded597646cab6858d21acc5ee87c1b2ec02320b135dd238fd123f82e25463",
-      "size": 294706
+      "sha256": "b4aa6674ad09271e7ab546428dcc086d581c01e5a83d80dc2eb17fe945b173bb",
+      "size": 305269
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_female_young_02.png",
-      "sha256": "973ded597646cab6858d21acc5ee87c1b2ec02320b135dd238fd123f82e25463",
-      "size": 294706
+      "sha256": "9001ad9e1747b5f234e1823d3ff56744d848c563bfcbc5abd7ac0ca54a19c29b",
+      "size": 298916
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_male_01.png",
-      "sha256": "0469633c7f47cb34718bdd32376255c366e7b143e206636f66e8b0bbd991ff4f",
-      "size": 272000
+      "sha256": "2eb805bdfaa472414cbe9f47fc4218d1b522d844637bf0c19629c91d9b5bc7fe",
+      "size": 300928
     },
     {
       "path": "assets/portraits/tang840/generic/tang_common_male_02.png",
-      "sha256": "ad504e05f1170c6afae7402c8b1c89b50912b2b230f6493aa75be9ea77e7176e",
-      "size": 274230
+      "sha256": "33583464f6a7560acf6656ec527dd55f3d3d16b23a5fe492fc693c3c1b2b774e",
+      "size": 305537
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_mature_01.png",
-      "sha256": "69ed241758f61d3e596ca6891b2307ecb4f463299265a1b6fa96816ba501cbb3",
-      "size": 276271
+      "sha256": "792bbe65ec0ca601238256e6c3a9af6643377dab590913f17c2007a06d2d584b",
+      "size": 318628
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_mature_02.png",
-      "sha256": "95dca5e483c9e6a69c1e91db76985bbf4dd082d46eabdcbf0af2e7c0e0920a1e",
-      "size": 281800
+      "sha256": "c1c7adfac35b276cd8a3ef738d50322c876b3d475b41d713b0bde85f8ed92671",
+      "size": 309086
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_young_01.png",
-      "sha256": "2ac8aad37e554478fdaec662f9ee2d1afa6c6abe63306f4c430e9b875e8c39d0",
-      "size": 298082
+      "sha256": "f28f45e9a33bcfaaf07add81c28d8b929a09bb17f05e070c64c2f80fa291759e",
+      "size": 296859
     },
     {
       "path": "assets/portraits/tang840/generic/tang_military_young_02.png",
@@ -2021,13 +2021,13 @@
     },
     {
       "path": "assets/portraits/tang840/generic/tibetan_female_01.png",
-      "sha256": "3efd850386266977b165c892c15f72a3a89b601ea85b9b903e9056e44186301f",
-      "size": 287100
+      "sha256": "d1ea108c28493a3e0e9ecd6e4e253cf3eb70ee6935cfefcc43fb57007ab6aaf3",
+      "size": 293532
     },
     {
       "path": "assets/portraits/tang840/generic/tibetan_male_01.png",
-      "sha256": "95dca5e483c9e6a69c1e91db76985bbf4dd082d46eabdcbf0af2e7c0e0920a1e",
-      "size": 281800
+      "sha256": "7d239cd3b180964f0ce5c90e9950f4782fc91f7166b461a5fc1fcf4466658633",
+      "size": 306703
     },
     {
       "path": "assets/portraits/tianqi7/阿济格.png",
@@ -2581,13 +2581,13 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-joseon-court-02.png",
-      "sha256": "e4f41cc36cd76fda7f353ce75a13198d05b6bee5def39f4f906a72dde9b3de9f",
-      "size": 290060
+      "sha256": "e6e67f274f597f24e7f434ebde4d1aa68b37a22fa4e3904bbbcecd3dc52b4f84",
+      "size": 296232
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-later-jin-manchu-mongol-01.png",
-      "sha256": "db20a3a8b1c9361b84a37ae5c8334e84c9650ba1c9c05098497123ccd3af805f",
-      "size": 288882
+      "sha256": "a4a1fb62fde8189c0748e8f15d3221d64086a80106167ab7619e144413f6bff1",
+      "size": 287854
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-later-jin-manchu-mongol-02.png",
@@ -2611,8 +2611,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-civil-official-02.png",
-      "sha256": "69ed241758f61d3e596ca6891b2307ecb4f463299265a1b6fa96816ba501cbb3",
-      "size": 276271
+      "sha256": "f18c6d6bcd5c30eaef67a23bafd2e6f58e9c718edf0bf4704dda85be3311c168",
+      "size": 269213
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-eunuch-01.png",
@@ -2621,8 +2621,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-eunuch-02.png",
-      "sha256": "337b3a5dc83c3c814ddd379dc84701a6da520f5f73891df09529cd558cde0977",
-      "size": 281428
+      "sha256": "4f4f1dd8260ed224cf3ec9f05456aa9b26de1880970bbd0402c77de63951bce2",
+      "size": 294251
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-general-01.png",
@@ -2631,8 +2631,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-general-02.png",
-      "sha256": "84aa5c929302de82478e112b23b56b78ff87d01340615c69a00ec00200abcfcb",
-      "size": 306281
+      "sha256": "f69b7a1ddf2c9264be68233015d7511a7949f34348762914e575f0dce6257707",
+      "size": 308066
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-scholar-official-01.png",
@@ -2641,8 +2641,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-scholar-official-02.png",
-      "sha256": "69ed241758f61d3e596ca6891b2307ecb4f463299265a1b6fa96816ba501cbb3",
-      "size": 276271
+      "sha256": "58bc5f4bb00e8a9a47432193f8aea6a0222c0157b559628107070c4b886c71cc",
+      "size": 294667
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-yandang-official-01.png",
@@ -2651,8 +2651,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-ming-yandang-official-02.png",
-      "sha256": "0469633c7f47cb34718bdd32376255c366e7b143e206636f66e8b0bbd991ff4f",
-      "size": 272000
+      "sha256": "f1666aff8138a418c36a61366f21f134705f78ff5f110728ae37cee540c3c6ae",
+      "size": 293103
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-rebel-tusi-bandit-01.png",
@@ -2661,8 +2661,8 @@
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-rebel-tusi-bandit-02.png",
-      "sha256": "01525692cfa44073eb300d9e5b8b2878a5d7c3e64bed781b0b063f260e2156c6",
-      "size": 296905
+      "sha256": "0ae0f4226d80ffc0723058518d600562466dfbf9b911a2aaca99026478268d48",
+      "size": 300577
     },
     {
       "path": "assets/portraits/tianqi7/generic/generic-steppe-khan-noble-01.png",
