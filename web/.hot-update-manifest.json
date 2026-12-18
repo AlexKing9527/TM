@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-18T07:49:45.553Z",
+  "generatedAt": "2026-12-18T11:41:21.676Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -211,13 +211,13 @@
     },
     {
       "path": "assets/fonts/LongCang-Regular.ttf",
-      "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
-      "size": 5162508
+      "sha256": "e5a3a1e2e2cb6fee66d1e7f821b5c04f3ad7792f1e5b3cac545c2e52173e908d",
+      "size": 9223160
     },
     {
       "path": "assets/fonts/MaShanZheng-Regular.ttf",
-      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
-      "size": 5857936
+      "sha256": "a29c99c161fc43ce6aba2d7c152065359c2cb3019be4ae6248171178cb7d04d5",
+      "size": 12736196
     },
     {
       "path": "assets/fonts/README.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf",
-      "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
-      "size": 8328684
+      "sha256": "9dd76f7ab430edd091db24c3f18e71410325c1414141aad5fe67947873ffba06",
+      "size": 11787328
     },
     {
       "path": "assets/fonts/ZCOOLXiaoWei-Regular.ttf",
-      "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
-      "size": 6313808
+      "sha256": "3e2d44b01c9a248a61bedae4f15c8aae501328b1f7adfe6e111a5da5aa5c5104",
+      "size": 10578152
     },
     {
       "path": "assets/portraits/shaosong/俺巴孩.png",
@@ -2781,8 +2781,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-4k.webp",
-      "sha256": "c7ddcba8e0bf41f86ec0eceea3746d3402cbb3212425b84201c5e52f2f7cf990",
-      "size": 918322
+      "sha256": "6ed02fbb891159422dd6c19dfcefeb032d55354c3902f6fa87fea9f0803e83d5",
+      "size": 333118
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-thumb.webp",
@@ -2791,8 +2791,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-4k.webp",
-      "sha256": "33cd81cc6fc98b8159bb042781c15b7eb525ec0800163f498253f335f14601d8",
-      "size": 1145108
+      "sha256": "96a3594ad4d676f75d5f17d317c3eee209f7c291d636f493759042a4ab30dd00",
+      "size": 412224
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-thumb.webp",
@@ -2801,8 +2801,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-4k.webp",
-      "sha256": "80091a0fc54706bbd4c8ba7a1dde2e20145b33f6fff08954728e08c02d1377a8",
-      "size": 965320
+      "sha256": "2ccbb39e08922c18e5e7179364aa42eca794cf20297b62a17485741816db3a8e",
+      "size": 366370
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-thumb.webp",
@@ -2811,18 +2811,18 @@
     },
     {
       "path": "assets/ui/workshop/cover-general.webp",
-      "sha256": "1cfd87fbd201099ebd65846fe7c944325dc57b07ce0d822f191d056c0e1ba9d0",
-      "size": 13218
+      "sha256": "c5447a905ef47420aef8ae368eaeeaeb0376e915f9ba74968192f9d12f776936",
+      "size": 13220
     },
     {
       "path": "assets/ui/workshop/cover-jiangnan.webp",
-      "sha256": "09a8cb4519adf3bd486bbaa14d7e2474e3d1277f9c9d20b0f69f330e1a215f28",
-      "size": 13868
+      "sha256": "bd1868c78e53ac947974ccc0d9869ac77e9c3809c4e56e4d95b0b9497fe8dd20",
+      "size": 13870
     },
     {
       "path": "assets/ui/workshop/cover-yanmen.webp",
-      "sha256": "acd679272e6bb4cb8082ba5801f038234bb86e7ec22fbb96bb53f7262f37901a",
-      "size": 13364
+      "sha256": "ceee880f400bdb44e0b74d9ab5a4f65dd617a426045c6a16be6d9e7a3b70da38",
+      "size": 13362
     },
     {
       "path": "assets/ui/workshop/hero-jianyan.webp",
@@ -3178,11 +3178,6 @@
       "path": "generated/tm-ai-change-applier.bundle.js",
       "sha256": "f1cc99ca0ae693ea38dd824ea861f60dc695e24bcff45fca28f5e92aca19f348",
       "size": 442723
-    },
-    {
-      "path": "icon.png",
-      "sha256": "8dc2e56e23e2b0e5f9ea9040937c410dd9d676ad5730230f728c36eae1c22d09",
-      "size": 84926
     },
     {
       "path": "index.html",
@@ -6825,21 +6820,6 @@
       "size": 4360
     },
     {
-      "path": "ui/assets/fonts/_fallback/simfang.woff2",
-      "sha256": "c339c63d5cc878e268137becb66bddaa48d3894165de67cdf07f5f3502148967",
-      "size": 4491860
-    },
-    {
-      "path": "ui/assets/fonts/_fallback/simhei.woff2",
-      "sha256": "8d0006da51be97a7a69120bd4c0de2d3f5b1ea21984784bed4d4027977599250",
-      "size": 3898720
-    },
-    {
-      "path": "ui/assets/fonts/_fallback/simkai.woff2",
-      "sha256": "198fe6ae67c749ff499ccc96b591cd05898979b9cbc0d41603500a3482f94a07",
-      "size": 5058720
-    },
-    {
       "path": "ui/assets/fonts/LICENSES.md",
       "sha256": "307203d05b2e186f19c9c1df87770cfc5739d6cbea467658d7de039f3efc59ee",
       "size": 896
@@ -6855,114 +6835,9 @@
       "size": 15766
     },
     {
-      "path": "ui/assets/map/dem.png",
-      "sha256": "2d1b5166652162e2893429a5cdd85dcb60c2bd27fe781b3b756ffdcd066367d1",
-      "size": 15768841
-    },
-    {
       "path": "ui/assets/map/NOTICE.md",
       "sha256": "d941aad421341fc54de26f7bdb08fba485f878dc4c7e9f78da63fd81e3024209",
       "size": 569
-    },
-    {
-      "path": "ui/assets/study/tex/brocade.jpg",
-      "sha256": "932cc3d79533a0f0948391a7ee2bad8503d84a91d27619a04170b261ff3cc0ee",
-      "size": 524794
-    },
-    {
-      "path": "ui/assets/study/tex/caihua.jpg",
-      "sha256": "49639d2328fb21a0bdff009a9906f375511221598af44a210372c08afd1e88b4",
-      "size": 640885
-    },
-    {
-      "path": "ui/assets/study/tex/carpet.jpg",
-      "sha256": "6f0e7899ce257dc9ea71437fda802c3d6995cc64e127f0a5b54bdbddbef4eda5",
-      "size": 1281918
-    },
-    {
-      "path": "ui/assets/study/tex/carved-clouds.jpg",
-      "sha256": "2b6e75dfc79d6036ce75da99e91fd8c12ac0434eedb92ad6624ede5ed9a0cbeb",
-      "size": 329285
-    },
-    {
-      "path": "ui/assets/study/tex/ceiling.jpg",
-      "sha256": "57df03eeba08ddabf983de4bf20dc5c45adbe63e7d9a644b5cef003b0d32fef1",
-      "size": 528710
-    },
-    {
-      "path": "ui/assets/study/tex/cinnabar.jpg",
-      "sha256": "349da9a9c706512c8dcca50faaf42418a4793974919e36f1dabbe7b7fbe087f7",
-      "size": 122864
-    },
-    {
-      "path": "ui/assets/study/tex/clouds.jpg",
-      "sha256": "75d3b44366ccf2e19f76c878a9d8f72aeea002ac77493ef852004117c8f7669b",
-      "size": 294377
-    },
-    {
-      "path": "ui/assets/study/tex/door-skirt.jpg",
-      "sha256": "88a224b6b7b88ece0d9e3026418c9481a4623f1b7a7e3d8acac5f891909821ce",
-      "size": 441732
-    },
-    {
-      "path": "ui/assets/study/tex/fan-face.jpg",
-      "sha256": "fe1ff60ded50b33a2dcc95e86222527f559aa0ba9deb84672e3e4a83fa0c27dd",
-      "size": 306055
-    },
-    {
-      "path": "ui/assets/study/tex/floor-tiles.jpg",
-      "sha256": "13660984abdf6283ca41b2a7a9e804113d356c5657ef19f50c4150ce2ea816fc",
-      "size": 625569
-    },
-    {
-      "path": "ui/assets/study/tex/huanghuali.jpg",
-      "sha256": "b2747dc3bd736c9d29f3f6a5729d2c20b4527bbd4ae774836487b6302e852632",
-      "size": 309454
-    },
-    {
-      "path": "ui/assets/study/tex/lantern-painting.jpg",
-      "sha256": "0dc6317ae9a864f1bdf14fae2f6ee217183e8273c5336da4e3de13466d34b995",
-      "size": 551503
-    },
-    {
-      "path": "ui/assets/study/tex/plaque-frame.jpg",
-      "sha256": "7504f57631afd0dfb6152e5989b0bdf33c02fef203e5b720460a6c28ae8bbe31",
-      "size": 204011
-    },
-    {
-      "path": "ui/assets/study/tex/porcelain-wrap.jpg",
-      "sha256": "44a15f983d72a8fb07755091f20cd0b9f54c7e8a725bbb8dc4364fdda13e4660",
-      "size": 540650
-    },
-    {
-      "path": "ui/assets/study/tex/screen-qianli.jpg",
-      "sha256": "bc060a5f1e6741d7bf03e535184617c90f69efb3d4a6f525c09da240a186d1a6",
-      "size": 998395
-    },
-    {
-      "path": "ui/assets/study/tex/silk.jpg",
-      "sha256": "070651e96f6136b469abafbe30ac31178d4dd1f5f140147f86a48913e737e926",
-      "size": 215013
-    },
-    {
-      "path": "ui/assets/study/tex/throne-back.jpg",
-      "sha256": "2b2650803d8949ea91b23b299edf1e1bdab248de7ed26ddc06fb1fa3174a0f90",
-      "size": 830211
-    },
-    {
-      "path": "ui/assets/study/tex/wallpaper.jpg",
-      "sha256": "52ed6fc768ecb6db63539d303f001653ebd59973586101052be33b3607fc239a",
-      "size": 236601
-    },
-    {
-      "path": "ui/assets/study/tex/window-court.jpg",
-      "sha256": "02457308d112f39c471cb8ee33d7c7c8fe74455eb768a9626d24b8f4c11d63dc",
-      "size": 651666
-    },
-    {
-      "path": "ui/assets/study/tex/zitan.jpg",
-      "sha256": "81d0cac8fdeccd4d227901161c25b575bb42fbcfb175ed8d9daf01a51e89c7db",
-      "size": 207167
     },
     {
       "path": "ui/boot.js",
@@ -7688,36 +7563,6 @@
       "path": "vendor/models/README.md",
       "sha256": "35e056530e70defe27e597cf8b28ae7696e2fca7a8e5e49504af881a93b6e6b1",
       "size": 2743
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/config.json",
-      "sha256": "d4193ead3a810fd694fa8a31d7fc72fbaebc0668b603e398734bf2f6538ff42f",
-      "size": 716
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/onnx/model_quantized.onnx",
-      "sha256": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc",
-      "size": 24010842
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/special_tokens_map.json",
-      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
-      "size": 125
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/tokenizer_config.json",
-      "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a",
-      "size": 367
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/tokenizer.json",
-      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
-      "size": 439125
-    },
-    {
-      "path": "vendor/models/Xenova/bge-small-zh-v1.5/vocab.txt",
-      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
-      "size": 109540
     },
     {
       "path": "vendor/opencc/README.md",
