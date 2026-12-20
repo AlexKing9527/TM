@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-18T11:41:21.676Z",
+  "generatedAt": "2026-12-20T09:44:35.384Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -2771,8 +2771,8 @@
     },
     {
       "path": "assets/reference/tang840-wuchang.json",
-      "sha256": "9fcdf7c4ebe7517a6324a5c00a48f94c9b9af5fc144b70411887881f006c295b",
-      "size": 118502
+      "sha256": "3eb5ab278ea28e7549dab9921147cabb04b2f800cd15a8fe3323ba7368d31afe",
+      "size": 137078
     },
     {
       "path": "assets/ui/home/home-menu-imperial-study-v1.png",
@@ -2951,28 +2951,28 @@
     },
     {
       "path": "bundled-scenarios/绍宋·建炎元年八月（官方）.json",
-      "sha256": "7750bb95df442ec6469e004dfec34ecef6dca413772c51e9eac55e51d3f84549",
-      "size": 91057086
+      "sha256": "d1033d249e7efb52fdaeb7bfbff581cec311e6de632760fa613cd5cdd4d068ab",
+      "size": 91213136
     },
     {
       "path": "bundled-scenarios/天启七年·九月（官方）.json",
-      "sha256": "e8374e1d4425c424e4005a41b80db348f60b534e1db7931bc7e8bbfdcfb45986",
-      "size": 16415283
+      "sha256": "d302ebe31cc1df811bffad5cf4d3ff574d4910a06c8f7fcc92e933703f7db32a",
+      "size": 16848414
     },
     {
       "path": "bundled-scenarios/晚唐·开成五年（官方）.json",
-      "sha256": "1934a9592a7ce37b82da5c3248b8126997f1df7c4df0fea15bd85cd21a772109",
-      "size": 53247384
+      "sha256": "ca524e3c644a3305b02970bd810be7e101f884040f93e0c4520a44fb11a83b47",
+      "size": 53742173
     },
     {
       "path": "bundled-scenarios/manifest.js",
-      "sha256": "13d865d7ddc50e95f42b760f79516c7edbe01da3f081cf56c06b11f5d9d56419",
-      "size": 508725
+      "sha256": "8d23f9597e2973346e6b64b2539183912b6804ba139a9a5ec6472f7bb9586d5c",
+      "size": 647424
     },
     {
       "path": "bundled-scenarios/manifest.json",
-      "sha256": "77f82b71fdf04c72b4edc9080747691d31f71514354ab1c95142f2a8b15ce752",
-      "size": 509595
+      "sha256": "4a791ca7b01b01d549e0759cf4e19922bf8e65cdc97ce16cd4fdbffa1bc0f11f",
+      "size": 648294
     },
     {
       "path": "changelog.json",
@@ -2981,23 +2981,23 @@
     },
     {
       "path": "data/maps/scenario-library/index.json",
-      "sha256": "c422486a04b63242d3cc955860049e56fa7e53f7688ef10f467a5d96ac11bbff",
-      "size": 2410
+      "sha256": "4c0dae6b10ffde0f22e2471a29a5cd008cf7fc42ffc34751d540ebb43f012648",
+      "size": 2413
     },
     {
       "path": "data/maps/scenario-library/sc-jianyan1-1127-shaosong.json",
-      "sha256": "1cc904aab0c98e28bdc2bef6b39b370dc64e1919f194dd33e04f556436d98ad0",
-      "size": 11815292
+      "sha256": "c11b7e70a328fdaad1a7ed9e8d8aef7cd39b471be7472828b7d30ab0767cf5f8",
+      "size": 11815121
     },
     {
       "path": "data/maps/scenario-library/sc-tang840-840.json",
-      "sha256": "092703a4f6b1edec2a00f3506cc55cf1647e8a50e4be8eaab42b09653e6dc9d5",
+      "sha256": "eb7569303ac62f1a6f58075c458504e2a3813b5a8eacca8a1244fad364a987fd",
       "size": 5202646
     },
     {
       "path": "data/maps/scenario-library/sc-tianqi7-1627.json",
-      "sha256": "10a286f0bfa3bfd5e92542d1d7ebfeedb575f9edbd334d70bb716a39423eb178",
-      "size": 1486190
+      "sha256": "5c10db933875480329b6c6eb1387bebb8f3b804e7f7988b07f0d17155be49ffb",
+      "size": 1486211
     },
     {
       "path": "data/scenario-supplements/tianqi7-ming2-historical-supplement.json",
@@ -3056,8 +3056,8 @@
     },
     {
       "path": "editor-authoring-agent.js",
-      "sha256": "b45842923b690f985c4af790d48a0d06271af0ae2deaadf020be376c086ef099",
-      "size": 363769
+      "sha256": "c0adf7f517d4df921ae523cc615e07f3e025af1e43cc34a5d3d85a2dbeea0748",
+      "size": 363813
     },
     {
       "path": "editor-core.js",
@@ -3896,8 +3896,8 @@
     },
     {
       "path": "preview/scenario-editor-reset-data.js",
-      "sha256": "ad0f228d6800a817a8228d66d91073008eb3a8fb4ef015e0ea5b33dd63b35012",
-      "size": 10069185
+      "sha256": "cc52e4278269e37ea54f7a0d3e9df537ba36dc984cc0cf7f0f5623dbfebf197c",
+      "size": 10534340
     },
     {
       "path": "preview/scenario-editor-reset-preview.html",
@@ -3921,18 +3921,18 @@
     },
     {
       "path": "scenarios/shaosong-jianyan-1127.js",
-      "sha256": "b385884ab26d86299069ebc0e987e3d078270467b1623731070d99a1d5ca86d8",
-      "size": 50950629
+      "sha256": "9f760a2723feb9f3f58bb842c309d2acc9a795d039d2b3479a5bb22488b9154a",
+      "size": 51119922
     },
     {
       "path": "scenarios/tang840-840.js",
-      "sha256": "f93480f605aed0c6da5eb15e4c1185a6e050fcfa3816f1ad77620aaec3842e6d",
-      "size": 31914529
+      "sha256": "198e83ced0a1647c025a706db79ad672f34ea6046aca331970293b592cfac0ce",
+      "size": 32446692
     },
     {
       "path": "scenarios/tianqi7-1627.js",
-      "sha256": "51ef2e2ce10003a888f3201ee1f54f6e059c891f57c19670fe1da99a3da9fba9",
-      "size": 10052710
+      "sha256": "c7f10b8964f75cb46f3d4c65c63bdaa2ad8be794fc0521a7c4dd7cec74462a90",
+      "size": 10517778
     },
     {
       "path": "schemas/sc1.schema.json",
@@ -3961,8 +3961,8 @@
     },
     {
       "path": "startup-script-phases.json",
-      "sha256": "1f118c55cfe2033a337e360010358e8efdb7fe2708f010380efc0dbb76365277",
-      "size": 419561
+      "sha256": "20a435e11fa6006110b48e094579fa35da35b9a93cfa07debc183b70809ffc36",
+      "size": 419976
     },
     {
       "path": "styles.css",
@@ -5311,8 +5311,8 @@
     },
     {
       "path": "tm-keju-runtime.js",
-      "sha256": "d1dc3dbd336c2175eec0e2eb788f9deffeb4f8ab97a4dfe97ad3f5ece69b2c89",
-      "size": 116831
+      "sha256": "a6ea0e4e81697fb4e0aaa3df2adf6febb56cb945f6bb049ebfdb7067c1773033",
+      "size": 128207
     },
     {
       "path": "tm-keju-scandal.js",
@@ -6056,8 +6056,8 @@
     },
     {
       "path": "tm-referee-pending.js",
-      "sha256": "012557e07dbe0068cda39d8f864ee57fe71b40b74010fd42ddfb8d5d2a9e9acf",
-      "size": 31115
+      "sha256": "dcbbf9f7d47a4934350c92e197c5eb6ef084dc19ec8e5bd021325021ba0b35f6",
+      "size": 31426
     },
     {
       "path": "tm-referee-rehearsal-storage.js",
@@ -6371,7 +6371,7 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "24aaa1c566b1911df16afe6170f0d2673a2465d1e1ec6b11f1fd12ef56994a0a",
+      "sha256": "93ef3397515c143338c9b41cfe1b705d244419616a5f75d520445fc2f3c547f5",
       "size": 172456
     },
     {
@@ -6431,8 +6431,8 @@
     },
     {
       "path": "tm-tax-policy.js",
-      "sha256": "62f64cb225587dfe977b677ead1c14ad56eb525817876509f6b485b5b68f4ca5",
-      "size": 40533
+      "sha256": "993fc0f8d92cf95461758476a4b7fb11eaf330a3cba020f88f87b1434886cf32",
+      "size": 41694
     },
     {
       "path": "tm-test-harness.js",
@@ -6741,8 +6741,8 @@
     },
     {
       "path": "ui/adapter/keju.js",
-      "sha256": "3f40dc47b5531b40e2854f89833f480811777f18b595b04b4cbd296c6d62c1f8",
-      "size": 20245
+      "sha256": "7086273224e408bfb9a2b5a033869d76d7d7e0f7bd7c619b5fc1c1f1a6124690",
+      "size": 20466
     },
     {
       "path": "ui/adapter/kernel.js",
