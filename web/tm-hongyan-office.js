@@ -203,6 +203,17 @@ function _ltRecipient(l) {
   return typeof findCharByName === 'function' ? findCharByName(l.to) : null;
 }
 
+// 来函已经寄出，发信者此时可以不在世；身份不明的旧信仍留存，不猜它的发信地。
+function _ltQueuedSender(nl) {
+  var id = String(nl.fromId == null ? '' : nl.fromId).trim();
+  var from = String(nl.from || '').trim();
+  var hits = (GM.chars || []).filter(function(ch) {
+    if (!ch) return false;
+    return id ? ch.id != null && String(ch.id).trim() === id : from && String(ch.name || '').trim() === from;
+  });
+  return hits.length === 1 ? hits[0] : null;
+}
+
 // 旧版来书队列省略收件人，或使用“朝廷”。已有明确第三方收件人的信不能因出队而转寄给当前附身者。
 function _ltQueuedToId(nl, route) {
   if (nl.toId != null && String(nl.toId).trim()) return nl.toId;
@@ -780,7 +791,10 @@ function renderLetterPanel() {
       html += '<div class="hy-hist-empty" style="padding:6px 14px;">更早 ' + (letters.length - 120) + ' 封已收卷·只铺近 120 封</div>';
       letters = letters.slice(-120);
     }
-    letters.forEach(function(l) { html += _ltRenderLetterCard(l, target, route(l)); });
+    var blocked = _ltBlockedOriginalReplies(letters.filter(function(l){
+      return route(l)==='in' && l.status==='returned' && l._npcInitiated && !l._playerReplied;
+    }));
+    letters.forEach(function(l) { html += _ltRenderLetterCard(l, target, route(l), blocked); });
   }
   html += '</div>';
 
@@ -811,7 +825,7 @@ function _ltOnSearchInput(v) {
 }
 
 /** 渲染单封信笺卡片 */
-function _ltRenderLetterCard(l, target, direction) {
+function _ltRenderLetterCard(l, target, direction, blocked) {
   if(l._localActivity&&typeof TM!=='undefined'&&TM.NPC&&TM.NPC.DailyUI)return TM.NPC.DailyUI.letterCard(l);
   var html = '';
   var isOutgoing = (direction || _ltPlayerRoute(GM)(l)) === 'out';
@@ -896,7 +910,7 @@ function _ltRenderLetterCard(l, target, direction) {
     acts += '<button class="hy-filter-btn" onclick="_ltVerify(\'' + l.id + '\')" title="\u518D\u9063\u4FE1\u4F7F\u6838\u5B9E">\u9063\u4F7F\u6838\u5B9E</button>';
   }
   if (!isOutgoing && l.status === 'returned' && l._npcInitiated) {
-    if (!l._playerReplied && _ltCanReplyToOriginal(l)) {
+    if (!l._playerReplied && _ltCanReplyToOriginal(l, blocked)) {
       acts += '<button class="hy-filter-btn active" onclick="_ltReplyToNpc(\'' + l.id + '\')" title="\u56DE\u590D\u6B64\u51FD">\u56DE\u3000\u4E66</button>';
     }
     acts += '<button class="hy-filter-btn" onclick="_ltExcerptToEdict(\'' + l.id + '\')" title="\u5212\u9009\u4FE1\u4E2D\u6587\u5B57\u540E\u70B9\u6B64\uFF0C\u6458\u5165\u8BCF\u4E66\u5EFA\u8BAE\u5E93">\u6458\u3000\u5165</button>';
@@ -1048,8 +1062,12 @@ function _ltRecall(letterId) {
   renderLetterPanel();
 }
 
-function _ltCanReplyToOriginal(letter) {
-  return typeof TM === 'undefined' || TM.NPC?.ActionLedger?.playerOfficeLetterReplyable?.(letter) !== false;
+function _ltBlockedOriginalReplies(letters) {
+  return typeof TM === 'undefined' ? null : TM.NPC?.ActionLedger?.blockedPlayerOfficeLetters?.(letters);
+}
+function _ltCanReplyToOriginal(letter, blocked) {
+  return blocked ? !blocked.has(letter) :
+    typeof TM === 'undefined' || TM.NPC?.ActionLedger?.playerOfficeLetterReplyable?.(letter) !== false;
 }
 
 /** 回复NPC来函 */
@@ -1501,7 +1519,10 @@ function _settleLettersAndTravel() {
               };
               var _emo = _emoMap[l.letterType] || '敬';
               var _weight = l.urgency === 'extreme' ? 8 : l.urgency === 'urgent' ? 7 : 6;
+              // 签收只属于实际收件人；寄信者的寄出记忆另记，不镜像签收。
               NpcMemorySystem.remember(_rcvCh.name, _memTxt, _emo, _weight, _writer, {
+                characterRef: _rcvCh,
+                _noMirror: true,
                 type: 'dialogue',
                 source: 'witnessed',
                 credibility: 100
@@ -1577,13 +1598,15 @@ function _settleLettersAndTravel() {
     var _enqueued = 0, _skipped = 0;
     GM._pendingNpcLetters.forEach(function(nl) {
       try {
-        if (!nl || !nl.from) { _skipped++; return; }
-        var fromCh = findCharByName(nl.from);
+        if (!nl) { _skipped++; return; }
+        var fromCh = _ltQueuedSender(nl);
+        var senderName = fromCh && fromCh.name || nl.from;
+        if (!senderName) { _skipped++; return; }
         var fromLoc = fromCh ? (fromCh.location || '远方') : '远方';
         var days = (typeof calcLetterDays === 'function') ? calcLetterDays(fromLoc, capital, nl.urgency || 'normal') : 5;
         if (!isFinite(days) || days < 1) days = 5;
         var letter = {
-          id: uid(), from: nl.from, fromId: nl.fromId || (fromCh && fromCh.id),
+          id: uid(), from: senderName, fromId: nl.fromId || (fromCh && fromCh.id),
           to: nl.to || '玩家', toId: _ltQueuedToId(nl, route), fromLocation: fromLoc, toLocation: capital,
           content: nl.content||'', sentTurn: GM.turn,
           deliveryTurn: GM.turn + Math.max(1, Math.ceil(days / dpv)),
@@ -1599,13 +1622,13 @@ function _settleLettersAndTravel() {
           _sendMode: 'multi_courier' // NPC 默认多路驿递（更真实·享 ×0.15 截获折扣）
         };
         // NPC 来函先进入在途状态；截获判定交给到达阶段统一处理，避免刚入队即随机变成 intercepted。
-        // NPC记住自己写了什么（防止续奏/来函前后矛盾）
-        if (nl.from && typeof NpcMemorySystem !== 'undefined' && NpcMemorySystem.remember) {
+        // 旧队列没有寄信者记忆时在此补记；在途内容不镜像到收信者。
+        if (fromCh && !nl._senderMemoryRecorded && typeof NpcMemorySystem !== 'undefined' && NpcMemorySystem.remember) {
           var _typeLabels = {report:'奏报',plea:'陈情',warning:'急报',intelligence:'密信',personal:'私函'};
           var receiver = _ltRecipient(letter);
           var who = receiver && receiver.name || (!letter.toId && letter.to !== '玩家' ? letter.to : '');
-          NpcMemorySystem.remember(nl.from, (who ? '致' + who : '寄出') + (_typeLabels[nl.type]||'书') + '：' +
-            (nl.content||'').slice(0,60), '平', 5, who, { characterId: letter.fromId, relationshipHandled: true });
+          NpcMemorySystem.remember(fromCh.name, (who ? '致' + who : '寄出') + (_typeLabels[nl.type]||'书') + '：' +
+            (nl.content||'').slice(0,60), '平', 5, who, { characterRef: fromCh, relationshipHandled: true, _noMirror: true });
         }
         if (!GM.letters) GM.letters = [];
         GM.letters.push(letter);
@@ -2244,8 +2267,10 @@ function getLocationPromptInjection() {
 
   // NPC期望回信但未回
   var _npcWaiting = allLetters.filter(function(l) {
-    return route(l) === 'in' && l._npcInitiated && l._replyExpected && l.status === 'returned' && !l._playerReplied && _ltCanReplyToOriginal(l) && (GM.turn - l.deliveryTurn) > _hyTurnsForMonths(2);
+    return route(l) === 'in' && l._npcInitiated && l._replyExpected && l.status === 'returned' && !l._playerReplied && (GM.turn - l.deliveryTurn) > _hyTurnsForMonths(2);
   });
+  var _blockedReplies = _ltBlockedOriginalReplies(_npcWaiting);
+  _npcWaiting = _npcWaiting.filter(function(l){ return _ltCanReplyToOriginal(l,_blockedReplies); });
   if (_npcWaiting.length > 0) {
     lines.push('NPC待回信（期望回复但玩家未回）：');
     _npcWaiting.forEach(function(l) {
@@ -2336,12 +2361,14 @@ function letterDoctor() {
     GM._pendingNpcLetters = [];
     _nlBatch.forEach(function(nl) {
       try {
-        if (!nl || !nl.from) return;
-        var fromCh = (typeof findCharByName === 'function') ? findCharByName(nl.from) : null;
+        if (!nl) return;
+        var fromCh = _ltQueuedSender(nl);
+        var senderName = fromCh && fromCh.name || nl.from;
+        if (!senderName) return;
         var fromLoc = fromCh ? (fromCh.location || '远方') : '远方';
         GM.letters.push({
           id: (typeof uid === 'function') ? uid() : 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,5),
-          from: nl.from, fromId: nl.fromId || (fromCh && fromCh.id),
+          from: senderName, fromId: nl.fromId || (fromCh && fromCh.id),
           to: nl.to || '玩家', toId: _ltQueuedToId(nl, _ltPlayerRoute(GM)), fromLocation: fromLoc, toLocation: _capital,
           content: nl.content||'', sentTurn: nowTurn, deliveryTurn: nowTurn,
           _sentDay: nowDay, _deliveryDay: nowDay, _travelDays: 0,

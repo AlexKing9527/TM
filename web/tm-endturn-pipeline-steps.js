@@ -226,8 +226,12 @@
     return ctx;
   }
 
-  function _isRefereeTurn(ctx) {
+  function _isRefereeTrial(ctx) {
     return !!(TM.Referee && TM.Referee.Turn && TM.Referee.Turn.isTrial(ctx));
+  }
+
+  function _isRefereeTurn(ctx) {
+    return _isRefereeTrial(ctx) || !!(TM.Referee && TM.Referee.Harness && TM.Referee.Harness.isHarnessCtx(ctx));
   }
 
   /** @type {PipelineStep[]} */
@@ -249,7 +253,7 @@
           if (typeof ensureCharArcsBeforeEndturn === 'function') ensureCharArcsBeforeEndturn();
         });
 
-        if (!_isRefereeTurn(ctx)) _runPhase('0-0a', function(){
+        if (!_isRefereeTrial(ctx)) _runPhase('0-0a', function(){
           (function _clearPE(nodes){
             (nodes||[]).forEach(function(n){
               (n.positions||[]).forEach(function(p){ if (p && p._pendingEdict) { try { delete p._pendingEdict; } catch(_){} } });
@@ -274,7 +278,7 @@
           }
         });
 
-        if (!_isRefereeTurn(ctx)) _runPhase('0-0c', function(){
+        if (!_isRefereeTrial(ctx)) _runPhase('0-0c', function(){
           if (typeof _npcAutoAppointVacancies !== 'function') return;
           var _napR = _npcAutoAppointVacancies();
           if (_napR && _napR.appointed && _napR.appointed.length > 0) {
@@ -290,7 +294,7 @@
           }
         });
 
-        if (!_isRefereeTurn(ctx)) _runPhase('0-0commit', function(){
+        if (!_isRefereeTrial(ctx)) _runPhase('0-0commit', function(){
           if (typeof _commitMemorialDecisions === 'function') _commitMemorialDecisions();
         });
 
@@ -400,7 +404,13 @@
         ctx.meta = ctx.meta || {};
         ctx.meta.aiMode = _selectedMode;
         if (_selectedMode === 'referee') {
-          await TM.Referee.Turn.run(ctx);
+          if (_isRefereeTrial(ctx)) {
+            await TM.Referee.Turn.run(ctx);
+          } else if (TM.Referee && TM.Referee.Harness && typeof TM.Referee.Harness.run === 'function') {
+            await TM.Referee.Harness.run(ctx);
+          } else {
+            throw new Error('裁判推演模块未加载（TM.Referee.Harness）');
+          }
           var _trialValidity = TM.Endturn.Validity.validateBeforeCommit(ctx);
           ctx.meta.endturnValidity = _trialValidity;
           if (!_trialValidity.ok) throw new TM.Endturn.Validity.EndturnInvalidResultError(_trialValidity);
@@ -727,11 +737,10 @@
           ar.szjSummary || '',
           ar.personnelChanges || [],
           ar.hourenXishuo || '',
-          {
-            basis_refs: ar.basis_refs || ar.basisRefs || [],
-            source: _isRefereeTurn(ctx) ? 'referee-receipts' : 'sc1d',
-            refereeReceipts: _isRefereeTurn(ctx) ? TM.Referee.Turn.publicRefs(ctx) : undefined
-          }
+          _isRefereeTrial(ctx)
+            ? { basis_refs: [], source: 'referee-receipts', refereeReceipts: TM.Referee.Turn.publicRefs(ctx) }
+            : (_isRefereeTurn(ctx) ? TM.Referee.Harness.recordLineage(ctx)
+              : { basis_refs: ar.basis_refs || ar.basisRefs || [], source: 'sc1d' })
         ];
         ctx.meta.turnRenderArgs = _renderArgs;
         // [slice 6.5·2026-05-07] deferred 路径·shijiModal 后朝进行中
