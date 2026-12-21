@@ -107,11 +107,17 @@ export function createRenwu({ root, game, viewer, can, onAudience, onLetter, onO
   };
   const face = (n, src, cls = '') => {
     const row = n ? peopleRow(n) : null;
-    const url = src || (row && row.portrait) || '';
+    let url = src || (row && row.portrait) || '';
+    // 统一画像机制：无专属真图 / 真图失效时，按身份+性别+朝代取现存在盘的大众脸。
+    try { if (window.TMPortraitPools) url = window.TMPortraitPools.resolve(row || n) || url; } catch (_e) {}
     const initial = h('i', [...(n || '？')][0]);
     if (!url) return h('span.rw-face' + cls, initial);
-    const img = h('img', { src: url, alt: n, loading: 'lazy', decoding: 'async' });
-    img.addEventListener('error', () => img.replaceWith(initial), { once: true });
+    const img = h('img', { src: url, alt: n, loading: 'lazy', decoding: 'async', dataset: { char: n || '' } });
+    img.addEventListener('error', () => {
+      let rescued = false;
+      try { rescued = !!(window.TMPortraitPools && window.TMPortraitPools.onError(img)); } catch (_e) {}
+      if (!rescued) img.replaceWith(initial);
+    });
     return h('span.rw-face' + cls, img);
   };
   // 人名可点（在名册里才可点）：换人

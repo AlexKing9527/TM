@@ -44,8 +44,10 @@ function _wdPortraitErr(img) {
   // 那可能属于别的朝代甚至别的性别（例如妃子拿到男文官）。
   try {
     var PP = window.TMPortraitPools;
-    if (PP && typeof PP.alternate === 'function' && name && !img.getAttribute('data-pool-alt')) {
-      var alt = PP.alternate(name, img.getAttribute('src'));
+    if (PP && name && !img.getAttribute('data-pool-alt')) {
+      // 先在同朝代/同身份/同性别的大众脸池里换一张（池内只登记磁盘真实存在的图）。
+      var alt = (typeof PP.genericPick === 'function' ? PP.genericPick(name, null, img.getAttribute('src')) : '')
+        || (typeof PP.alternate === 'function' ? PP.alternate(name, img.getAttribute('src')) : '');
       if (alt) { img.setAttribute('data-pool-alt', '1'); img.src = alt; return; }
     }
   } catch (_) {}

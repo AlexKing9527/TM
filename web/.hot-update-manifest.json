@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-21T01:18:45.073Z",
+  "generatedAt": "2026-12-21T01:48:17.632Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -3746,8 +3746,8 @@
     },
     {
       "path": "phase8-formal-rightrail.js",
-      "sha256": "c36fa48686196e0db3616ed31613e56e1af453d499f3d6039b8d35d910a2995e",
-      "size": 147663
+      "sha256": "23ede01068ffaf3ffd9e3da552bf882a12d41e19494fabb112175176878c12b9",
+      "size": 147885
     },
     {
       "path": "phase8-formal-topbar.js",
@@ -5976,8 +5976,8 @@
     },
     {
       "path": "tm-portrait-pools.js",
-      "sha256": "0236fe35cb6e1de410adac19a2cb08985a384529e835a2286db583a89d403417",
-      "size": 16110
+      "sha256": "58439bf9a5c681a9416bed84b75fd4a07d953dbc696f03dce4cac19c30fa78d3",
+      "size": 39072
     },
     {
       "path": "tm-post-turn-jobs.js",
@@ -6266,8 +6266,8 @@
     },
     {
       "path": "tm-renwu-tuzhi.js",
-      "sha256": "bb181703498133bffef647165ff35723923b8dbc979bbe267da91e306f058214",
-      "size": 170202
+      "sha256": "e3d71d3d91323ac0e0e197471404915cd83b7ae4e02545ca581d88b24ade7527",
+      "size": 170216
     },
     {
       "path": "tm-renwu-ui.js",
@@ -6421,7 +6421,7 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "ef22ad1db5ddf50032d7db8775a714fb1acac73b24d986f1a668cd87d352dd55",
+      "sha256": "6e5f842371fe96c0ff5c89e7fc3059792d68be39569dac5e19f9f456f6f86017",
       "size": 175078
     },
     {
@@ -6611,8 +6611,8 @@
     },
     {
       "path": "tm-wendui.js",
-      "sha256": "51249d71c06e8422c87c8e7147cf80f249f6ba83e418bea87b233da68d657723",
-      "size": 192771
+      "sha256": "93c87f917caf5fc4679bb1332669e019145f9090962dd364bb30df8a5f526e42",
+      "size": 193006
     },
     {
       "path": "tm-wenfeng.js",
@@ -7656,8 +7656,8 @@
     },
     {
       "path": "ui/screens/renwu.js",
-      "sha256": "d59572f02d37a18e62b34272aa5f8922a120f65e2c327b22c5e89ca1e4a56c2c",
-      "size": 23965
+      "sha256": "47c9976b7369e90522cfb663cb1f3e7e1fb40a16057873b5a54f2252ebf54a7b",
+      "size": 24363
     },
     {
       "path": "ui/screens/saves.js",

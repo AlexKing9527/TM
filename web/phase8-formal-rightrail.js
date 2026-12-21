@@ -279,7 +279,9 @@
       if (/^(https?:|data:|\/|preview\/|assets\/)/.test(img)) {}
       else if (img.indexOf('img/') === 0) img = 'preview/' + img;
       else if (img.indexOf('portraits/') === 0) img = 'preview/img/' + img;
-      return '<span class="tmrp-avatar portrait">' + esc(String((p && p.name) || '?').slice(0, 1) || '?') + '<img src="' + attr(img) + '" alt="" onerror="this.remove()"></span>';
+      // 画像失败不再直接露首字：统一交给分池 onerror 换同朝代/同身份/同性别的大众脸。
+      return '<span class="tmrp-avatar portrait">' + esc(String((p && p.name) || '?').slice(0, 1) || '?')
+        + '<img src="' + attr(img) + '" alt="" data-char="' + attr(String((p && p.name) || '')) + '" onerror="window.TMPortraitPools&&TMPortraitPools.onError(this)"></span>';
     }
     return '<span class="tmrp-avatar">' + esc(String((p && p.name) || '?').slice(0, 1) || '?') + '</span>';
   }
