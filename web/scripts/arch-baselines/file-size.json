@@ -3,13 +3,12 @@
     "thresholdLines": 3000,
     "growBudget": 100
   },
-  "updatedAt": "2026-08-25T08:25:10.713Z",
+  "updatedAt": "2026-12-21T01:20:27.992Z",
   "files": {
-    "tm-endturn-apply.js": 5416,
-    "tm-endturn-ai.js": 4934,
-    "tm-endturn-prompt.js": 4200,
-    "tm-endturn-followup.js": 3741,
-    "tm-player-core.js": 3437,
-    "tm-fiscal-engine.js": 3007
+    "tm-endturn-apply.js": 5158,
+    "tm-endturn-ai.js": 4917,
+    "tm-endturn-prompt.js": 4301,
+    "tm-endturn-followup.js": 3705,
+    "tm-fiscal-engine.js": 3105
   }
 }
