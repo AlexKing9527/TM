@@ -125,7 +125,7 @@ const ROWS = [
   ['court_resolution_feedback', '诏令', { kind:'courtStall', note:'只收原跟进摘要中的已采纳公开决议，不代结案' }],
   ['reissue_topics', '诏令', { kind:'heldReissue', note: '公议封驳重提；留中的议题起复再议' }],
   ['regent_decisions', '诏令', { note: '摄政时替君主决断' }],
-  ['edict_relations', '诏令', { note: '诏令之间的关系，推演阶段收进 GM._edictRelations，回写不读' }],
+  ['edict_relations', '诏令', { note: '诏令之间的关系', why: '推演阶段校验并写入 GM._edictRelations；回合写回不再重复读取' }],
 
   // —— 事件 ——
   ['events', '事件'],
@@ -134,11 +134,11 @@ const ROWS = [
 
   // —— 排未来、势、发消息、任意改 ——
   ['timeline_triggers', '排未来', { note: '触发剧本预设事件，不是未来排期' }],
-  ['timeline_schedules', '排未来', { kind: 'case_review', note: '时钟管线读通用排期；裁判写口只接真实待决弹章的复核期限' }],
+  ['timeline_schedules', '排未来', { kind: ['case_review', 'timeline'], note: '时钟管线通用排期（timeline：排期/改判/撤销，保留 case-review:* 专责）与待决弹章复核期限（case_review）' }],
   ['era_state_delta', '势', { kind:'eraStability', note:'只记全局社会稳定一步，不改朝代阶段' }],
   ['global_state_delta', '势', { kind:'taxPressure', note:'只认全局税压一步，不改赋税或钱粮' }],
-  ['fengwen_snippets', '发消息', { why: '只收专项推演（sc1c）那份，推演阶段就进了风闻录事' }],
-  ['anyPathChanges', '任意改'],
+  ['fengwen_snippets', '发消息', { kind: 'message', why: '只收专项推演（sc1c）那份，推演阶段就进了风闻录事' }],
+  ['anyPathChanges', '任意改', { kind: 'anyPath', note: '兜底标量写口，禁写聚合量与已有专门写口领地，自动记缺口单' }],
   ['changes', '任意改', { note: '旧格式的通用变化，按路径落' }],
 
   // —— 成史（3.13）——

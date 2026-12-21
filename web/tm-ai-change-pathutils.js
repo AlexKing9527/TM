@@ -788,6 +788,52 @@
     });
   }
 
+  // Ordinary character writeback resolves to a single living roster entry.
+  // A supplied ID is authoritative; a dead or invalid ID never retargets a namesake.
+  // References for irreversible writes: an explicit ID can never fall back to a name.
+  function resolveExactCharacter(G, id, legacyId, name, nameOnly) {
+    var key = function(value) { return value == null ? '' : String(value).trim(); };
+    var stable = key(id), oldId = key(legacyId), label = key(name);
+    var target = stable || oldId || label;
+    var fail = function(code) { return { entity: null, code: code, target: target }; };
+    if (!target) return fail('missing-required-field');
+    if (stable && oldId && stable !== oldId) return fail('conflicting-identity');
+    var chars = G && Array.isArray(G.chars) ? G.chars : [];
+    var hits = chars.filter(function(ch) {
+      if (!ch) return false;
+      if (stable || oldId) return key(ch.id) === target;
+      return key(ch.name) === target || (!nameOnly && key(ch.id) === target);
+    });
+    if (hits.length !== 1) return fail(hits.length ? 'ambiguous-reference' : 'character-not-found');
+    var ch = hits[0];
+    if ((stable || oldId) && label && key(ch.name) !== label && key(ch.id) !== label &&
+        !(Array.isArray(ch.aliases) && ch.aliases.some(function(alias) { return key(alias) === label; }))) return fail('conflicting-identity');
+    return { entity: ch, target: target };
+  }
+
+  function resolveLivingCharacter(G, id, legacyId, name, justDied) {
+    var key = function(value) { return value == null ? '' : String(value).trim(); };
+    var stable = key(id), aliasId = key(legacyId), label = key(name);
+    var target = stable || aliasId || label;
+    var chars = G && Array.isArray(G.chars) ? G.chars : [];
+    var living = function(ch) { return (ch.alive !== false && ch.dead !== true) || ch._fakeDeath === true || !!(justDied && justDied.has(ch)); };
+    var fail = function(code) { return { entity: null, code: code, target: target }; };
+    if (!target) return fail('missing-required-field');
+    if (stable && aliasId && stable !== aliasId) return fail('conflicting-identity');
+    var byId = chars.filter(function(ch) { return ch && key(ch.id) === target; });
+    if (byId.length > 1) return fail('ambiguous-reference');
+    if (byId.length === 1) {
+      var entity = byId[0];
+      if (label && key(entity.id) !== label && key(entity.name) !== label &&
+          !(Array.isArray(entity.aliases) && entity.aliases.some(function(a) { return key(a) === label; }))) return fail('conflicting-identity');
+      return living(entity) ? { entity: entity } : fail('target-not-living');
+    }
+    if (stable || aliasId) return fail('character-not-found');
+    var named = chars.filter(function(ch) { return ch && key(ch.name) === label; });
+    var active = named.filter(living);
+    return active.length === 1 ? { entity: active[0] } : fail(active.length > 1 ? 'ambiguous-reference' : named.length ? 'target-not-living' : 'character-not-found');
+  }
+
   // ── Export ──
   var TM = global.TM = global.TM || {};
   TM.AIChange = TM.AIChange || {};
@@ -809,7 +855,9 @@
     isPlainObject: _isPlainObject,
     validateNestedJsonValue: _validateNestedJsonValue,
     managedFactionWrite: _managedFactionWrite,
-    isPathBlocked: _isPathBlocked
+    isPathBlocked: _isPathBlocked,
+    resolveExactCharacter: resolveExactCharacter,
+    resolveLivingCharacter: resolveLivingCharacter
   };
 
   if (typeof module !== 'undefined' && module.exports) {
