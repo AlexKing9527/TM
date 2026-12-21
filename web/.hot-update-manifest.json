@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-21T06:33:16.564Z",
+  "generatedAt": "2026-12-21T08:39:58.947Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -23,21 +23,6 @@
       "path": "assets/audio/bgm/hanwei-fengyun.mp3",
       "sha256": "f6e9334e8f0af74c002d0c8bcc297b842b929be453e12551f83abd3bab681653",
       "size": 15846
-    },
-    {
-      "path": "assets/audio/bgm/changhe-zhangu.mp3",
-      "sha256": "d556aac0ac333f7d1daf2918c1fd858b9a93b286f26bd4115c1126812e7f5b0f",
-      "size": 3599354
-    },
-    {
-      "path": "assets/audio/bgm/gucheng-junqi.mp3",
-      "sha256": "629cb169c90527f2f54ccbca50d5ba1f05a4bdc31a099f5f60b1a5a1fd3857fa",
-      "size": 4638815
-    },
-    {
-      "path": "assets/audio/bgm/hanwei-fengyun.mp3",
-      "sha256": "d0d0d2fe85af1f7543b994704f569b379f42e28a0c1113b66ebe5f87291a8c2c",
-      "size": 3028284
     },
     {
       "path": "assets/audio/bgm/README.md",
@@ -3201,8 +3186,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "1595716b50fa2dcf88439c9b805ac827ed592f1b075ceec16b51b0b57ee24c3f",
-      "size": 113559
+      "sha256": "a920ee53d0e1b20f6030bc954978bbfcc1ba677d146ef22715dd0161f0979488",
+      "size": 105657
     },
     {
       "path": "INDEX.md",
@@ -3981,8 +3966,8 @@
     },
     {
       "path": "startup-script-phases.json",
-      "sha256": "f8462912965cfbbd3ccff33c3da3ad3a5c66b9c71a107a91c6833f218a7f2ca0",
-      "size": 424822
+      "sha256": "e8f48759af5923d14aabdc89cc17d26c8b22aa0617f903df801b871eca6da45e",
+      "size": 425491
     },
     {
       "path": "styles.css",
@@ -4281,13 +4266,13 @@
     },
     {
       "path": "tm-chaoyi-tinyi.js",
-      "sha256": "a56b728e6c0f5755b3cdc1c939266df16298479b696af8d9e6fa289165d2c461",
-      "size": 92423
+      "sha256": "408727b6cce89d5f5fcc20653c042b91cd0d14af25c9da49ad36371370171e49",
+      "size": 95865
     },
     {
       "path": "tm-chaoyi-yuqian.js",
-      "sha256": "0b94a6fbffa640776b83b64c81c87a74e973ff7fd1d438dad1800fd838cf3a11",
-      "size": 53075
+      "sha256": "81ff2b6e5fe431fe560c6e2ee1d92fa28f3d40fde49621658eea42f9d3a6f5cd",
+      "size": 53253
     },
     {
       "path": "tm-chaoyi.js",
@@ -4671,8 +4656,8 @@
     },
     {
       "path": "tm-endturn-ai.js",
-      "sha256": "462b18d568f87b20b5b7bf51ab6c507888d2bb2a1ecd593632402f210ec53c73",
-      "size": 405080
+      "sha256": "3b4ea2f12549af23e78b3fccbca6e1d4b7b8d43c581c6c5fc483a6ed00be6d28",
+      "size": 405258
     },
     {
       "path": "tm-endturn-apply-stages.js",
@@ -4746,8 +4731,8 @@
     },
     {
       "path": "tm-endturn-prompt.js",
-      "sha256": "75a2ef28fabd14c6076834bda7b6281cb3f2b23d1a2f87f65d8526a2ea52454b",
-      "size": 375483
+      "sha256": "bdb89498d2fca04aa8423df6345e13e431783c3c0620c9152cc370254c1c2281",
+      "size": 375634
     },
     {
       "path": "tm-endturn-province.js",
@@ -6436,8 +6421,8 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "e25217645ce3ab4039afcbb6924daf1bc5382a084ba1e0a9a1e6b1827a60a5da",
-      "size": 182831
+      "sha256": "92e1f848c58d1a5d074a343e5e7666577341218dbf6bf19529b5bd2fdaafef48",
+      "size": 175078
     },
     {
       "path": "tm-start-selector.js",
@@ -6751,8 +6736,8 @@
     },
     {
       "path": "ui/adapter/court.js",
-      "sha256": "f0e097e3d0dde1add01da0556b3e1fb766eddfded3f6f47f0aa02216fbeff4ac",
-      "size": 33622
+      "sha256": "383e26d71e4ad3587b19ae14d3930fffd73a9e358f57dbed31b70b850c5f1708",
+      "size": 33836
     },
     {
       "path": "ui/adapter/currency.js",

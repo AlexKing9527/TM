@@ -3,7 +3,7 @@
     "thresholdLines": 3000,
     "growBudget": 100
   },
-  "updatedAt": "2026-12-21T01:20:27.992Z",
+  "updatedAt": "2026-12-21T08:41:54.319Z",
   "files": {
     "tm-endturn-apply.js": 5158,
     "tm-endturn-ai.js": 4917,
