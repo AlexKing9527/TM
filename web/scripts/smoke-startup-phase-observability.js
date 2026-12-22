@@ -75,9 +75,6 @@ assert(scriptNames.indexOf('tm-timeline.js')<scriptNames.indexOf('tm-clock.js'),
 // 驿递私信通用状态机：先于鸿雁私信与日钟装载，承接在途限知、按日投递与真实回程
 const courierModules=['tm-courier-letters.js'];
 courierModules.forEach(name=>{assert.strictEqual(scriptNames.filter(src=>src===name).length,1,name+' loads once');assert(scriptNames.indexOf(name)<scriptNames.indexOf('tm-hongyan-office.js'),name+' precedes hongyan letter UI/service');assert(scriptNames.indexOf(name)<scriptNames.indexOf('tm-clock.js'),name+' precedes clock daily delivery hook');});
-// 统一画像分池（本地定制）：按类型取图·性别锁定，注册计数以便 scriptCount 断言对齐
-const localPortraitPoolModules=['tm-portrait-pools.js'];
-localPortraitPoolModules.forEach(name=>assert.strictEqual(scriptNames.filter(src=>src===name).length,1,name+' loads once'));
 // 附身引擎（换人·换1）：紧跟时钟执行器装载，依赖 tm-indices.js 与 tm-clock.js
 const possessModules=['tm-player-possess.js'];
 possessModules.forEach(name=>{assert.strictEqual(scriptNames.filter(src=>src===name).length,1,name+' loads once');assert(scriptNames.indexOf(name)>scriptNames.indexOf('tm-indices.js'),name+' follows player indices');assert(scriptNames.indexOf(name)>scriptNames.indexOf('tm-clock.js'),name+' follows clock executor');});
@@ -121,6 +118,9 @@ const refereeM2Modules = ['tm-referee-read-tools.js', 'tm-referee-prompt.js', 't
 const refereeM3Modules = ['tm-referee-harness.js'];
 const refereeModules=['tm-referee-docket.js','tm-referee-context.js','tm-referee-journal.js','tm-referee-delegate.js','tm-referee-loop.js','tm-referee-writes.js','tm-referee-write-death.js','tm-referee-write-faction.js','tm-referee-write-army.js','tm-referee-write-person.js','tm-referee-write-item.js','tm-referee-write-affinity.js','tm-referee-write-population.js','tm-referee-write-region-status.js','tm-referee-write-territory.js','tm-referee-write-party.js','tm-referee-write-case-review.js','tm-referee-write-class-demand.js','tm-referee-write-project.js','tm-referee-write-order.js','tm-referee-write-public-ledger.js','tm-edict-confirmed-intent.js','tm-referee-write-civic.js','tm-referee-write-governance.js','tm-referee-pending.js','tm-referee-intake.js','tm-referee-write-post-route.js',...refereeM1Modules,...refereeM2Modules,...refereeM3Modules,'tm-referee-turn.js','tm-referee-rehearsal.js','tm-referee-custody.js','tm-referee-history.js'];
 refereeModules.forEach((name,i)=>{assert.strictEqual(scriptNames.filter(src=>src===name).length,1,name+' loads once');assert.strictEqual(scriptNames.indexOf(name),scriptNames.indexOf('tm-agent-kernel.js')+1+i,name+' loads in its registered slot after the agent kernel (writes before readers, casebook before harness)');});
+// 本地定制：统一人物画像分池（类型池 + 性别锁定），本仓在 agent-kernel 之后、问对面板之前加载，上游主干无此模块。
+const localPortraitPoolModules=['tm-portrait-pools.js'];
+localPortraitPoolModules.forEach(name=>{assert.strictEqual(scriptNames.filter(src=>src===name).length,1,name+' loads once');});
 // 第二十八拆：tm-fiscal-engine.js 的军饷按户头出账三件拆进分片，紧随 origin 装载（装载期捕获 TM.__fiscalParts，fixedCollect 调用期才取）
 const armyPayOrigin='tm-fiscal-engine.js',armyPayModules=['tm-fiscal-army-pay.js'];
 armyPayModules.forEach(name=>{assert.strictEqual(scriptNames.filter(src=>src===name).length,1,name+' loads once');assert.strictEqual(scriptNames.indexOf(name),scriptNames.indexOf(armyPayOrigin)+1,'army-pay split loads right after the fiscal engine');});
