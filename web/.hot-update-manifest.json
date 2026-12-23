@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-22T01:16:56.254Z",
+  "generatedAt": "2026-12-23T02:25:55.797Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -211,13 +211,13 @@
     },
     {
       "path": "assets/fonts/LongCang-Regular.ttf",
-      "sha256": "e5a3a1e2e2cb6fee66d1e7f821b5c04f3ad7792f1e5b3cac545c2e52173e908d",
-      "size": 9223160
+      "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+      "size": 5162508
     },
     {
       "path": "assets/fonts/MaShanZheng-Regular.ttf",
-      "sha256": "a29c99c161fc43ce6aba2d7c152065359c2cb3019be4ae6248171178cb7d04d5",
-      "size": 12736196
+      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "size": 5857936
     },
     {
       "path": "assets/fonts/README.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf",
-      "sha256": "9dd76f7ab430edd091db24c3f18e71410325c1414141aad5fe67947873ffba06",
-      "size": 11787328
+      "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+      "size": 8328684
     },
     {
       "path": "assets/fonts/ZCOOLXiaoWei-Regular.ttf",
-      "sha256": "3e2d44b01c9a248a61bedae4f15c8aae501328b1f7adfe6e111a5da5aa5c5104",
-      "size": 10578152
+      "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+      "size": 6313808
     },
     {
       "path": "assets/portraits/shaosong/俺巴孩.png",
@@ -2781,8 +2781,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-4k.webp",
-      "sha256": "6ed02fbb891159422dd6c19dfcefeb032d55354c3902f6fa87fea9f0803e83d5",
-      "size": 333118
+      "sha256": "c7ddcba8e0bf41f86ec0eceea3746d3402cbb3212425b84201c5e52f2f7cf990",
+      "size": 918322
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-thumb.webp",
@@ -2791,8 +2791,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-4k.webp",
-      "sha256": "96a3594ad4d676f75d5f17d317c3eee209f7c291d636f493759042a4ab30dd00",
-      "size": 412224
+      "sha256": "33cd81cc6fc98b8159bb042781c15b7eb525ec0800163f498253f335f14601d8",
+      "size": 1145108
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-thumb.webp",
@@ -2801,8 +2801,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-4k.webp",
-      "sha256": "2ccbb39e08922c18e5e7179364aa42eca794cf20297b62a17485741816db3a8e",
-      "size": 366370
+      "sha256": "80091a0fc54706bbd4c8ba7a1dde2e20145b33f6fff08954728e08c02d1377a8",
+      "size": 965320
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-thumb.webp",
@@ -2811,18 +2811,18 @@
     },
     {
       "path": "assets/ui/workshop/cover-general.webp",
-      "sha256": "c5447a905ef47420aef8ae368eaeeaeb0376e915f9ba74968192f9d12f776936",
-      "size": 13220
+      "sha256": "1cfd87fbd201099ebd65846fe7c944325dc57b07ce0d822f191d056c0e1ba9d0",
+      "size": 13218
     },
     {
       "path": "assets/ui/workshop/cover-jiangnan.webp",
-      "sha256": "bd1868c78e53ac947974ccc0d9869ac77e9c3809c4e56e4d95b0b9497fe8dd20",
-      "size": 13870
+      "sha256": "09a8cb4519adf3bd486bbaa14d7e2474e3d1277f9c9d20b0f69f330e1a215f28",
+      "size": 13868
     },
     {
       "path": "assets/ui/workshop/cover-yanmen.webp",
-      "sha256": "ceee880f400bdb44e0b74d9ab5a4f65dd617a426045c6a16be6d9e7a3b70da38",
-      "size": 13362
+      "sha256": "acd679272e6bb4cb8082ba5801f038234bb86e7ec22fbb96bb53f7262f37901a",
+      "size": 13364
     },
     {
       "path": "assets/ui/workshop/hero-jianyan.webp",
@@ -3966,8 +3966,8 @@
     },
     {
       "path": "startup-script-phases.json",
-      "sha256": "4072c564bde69bf7c0027adcfa6349ff4f432159a2e8501e54f3f35ea0e0fcc0",
-      "size": 426375
+      "sha256": "58dd75c8c18f2ff1138113e25c7d05e3cd95f13d010f173ee4f8b267b6ee7e65",
+      "size": 426405
     },
     {
       "path": "styles.css",
@@ -4666,18 +4666,18 @@
     },
     {
       "path": "tm-endturn-apply-stages.js",
-      "sha256": "06ac1518239333485b03e80c5bf9f082562ca46754bd473fc8ae4edbc2ec8747",
-      "size": 99675
+      "sha256": "2b33b648eafbbfa591cadd82978d8aef256fff098b22fbdd75d94389acb7b2e9",
+      "size": 99717
     },
     {
       "path": "tm-endturn-apply.js",
-      "sha256": "fb42c446715883dd5d8ee5236fbb9aa5ac41ded25822d070358e464a3054dccc",
-      "size": 361998
+      "sha256": "eaaaccfc788b3be157ad921fbb2959f91a9ff72767496babec6fbce5faceaeff",
+      "size": 366636
     },
     {
       "path": "tm-endturn-core.js",
-      "sha256": "ae4e97ab796b6b1ccf14bbf856cbac42e5dc14b29e7457a93347d9a9a04b5d0e",
-      "size": 125837
+      "sha256": "e8347735bbdf28341ba076bff18b8eeb8ac570959da7c404e7aef60136a0c83a",
+      "size": 126482
     },
     {
       "path": "tm-endturn-edict.js",
@@ -4701,8 +4701,8 @@
     },
     {
       "path": "tm-endturn-loading.js",
-      "sha256": "eb2726285886a004fafc86b777635029781496bb2e0244e1aaec3f8e27c7d5a6",
-      "size": 43966
+      "sha256": "d5ce7fa8829306fbb3c941f46f0289c7efa170c83f70c9f1a7d1098f517ddefa",
+      "size": 52752
     },
     {
       "path": "tm-endturn-mode-contract.js",
@@ -4731,8 +4731,8 @@
     },
     {
       "path": "tm-endturn-progress.js",
-      "sha256": "750011513e049004447d0f8d27b4b025e1d2dd9120528676fcd4919882b146ee",
-      "size": 11366
+      "sha256": "4348df38c01db465c314662a559b635100061765320a13ccbe18db73486233a6",
+      "size": 12858
     },
     {
       "path": "tm-endturn-prompt.js",
@@ -5151,8 +5151,8 @@
     },
     {
       "path": "tm-indices.js",
-      "sha256": "dcdf4ba56096ef7560e7f03957f88f8fd6371d98511c2aa4f814408dee04a915",
-      "size": 81003
+      "sha256": "12dbcc4be3e9a7455c8a53b4bd5ccbc65fcee6f1f39518c5e9ffc30ec48c767d",
+      "size": 82119
     },
     {
       "path": "tm-influence-groups.js",
@@ -5476,8 +5476,8 @@
     },
     {
       "path": "tm-mechanics-memory.js",
-      "sha256": "96e09746521cea70ac766f31fc44473085712b3467ad58ba3a2db63b2a86f8e6",
-      "size": 86961
+      "sha256": "4de86628ae694002d3379cdf09aa015b55e18914c2c9b95759fc8db052bdb143",
+      "size": 87469
     },
     {
       "path": "tm-mechanics-world.js",
@@ -6056,8 +6056,8 @@
     },
     {
       "path": "tm-referee-harness.js",
-      "sha256": "b6df9f1f6736064acc039e2f9a24110237b020567a8ba074a1930ea01fa8c5bb",
-      "size": 34949
+      "sha256": "d92e1a6981cf3e682b2837219c4923c362bcbb21db91dbeaa131fc1f1fdc2e13",
+      "size": 56595
     },
     {
       "path": "tm-referee-history.js",
@@ -6071,13 +6071,13 @@
     },
     {
       "path": "tm-referee-journal.js",
-      "sha256": "5fadbe8b413761e5d53961c23d8d0dd9ae6c12f9016f9c1b141d85f1a55b8540",
-      "size": 10052
+      "sha256": "ed58aef295345feed98f7d994243e9e4c04c4e39868d88931aedc79668238e8d",
+      "size": 11542
     },
     {
       "path": "tm-referee-loop.js",
-      "sha256": "35fe7e3bc5811fa3433f2d126187dbe3c7a1c7997f1272dc6a7adda61854d28e",
-      "size": 64990
+      "sha256": "13c67a68ae6e8600046adc294efa697ef3ae6371823c07c3a8d7b65a5af5540d",
+      "size": 66439
     },
     {
       "path": "tm-referee-measures.js",
@@ -6251,8 +6251,8 @@
     },
     {
       "path": "tm-relations.js",
-      "sha256": "f6e1b1ff5572b85dc85237fba916c0b8ec4bdc0543937f0807e8beedbba5951f",
-      "size": 71069
+      "sha256": "09cb9a2850a487b333d1cf84086d799db3812770c0a9902bca7b434d538350a7",
+      "size": 73718
     },
     {
       "path": "tm-relief-governance-ui.js",
@@ -6426,7 +6426,7 @@
     },
     {
       "path": "tm-start-runtime-manifest.json",
-      "sha256": "4817f907dfa1a979ec9351786b9577572097c6a582f57f44a109db9fcfe84ebf",
+      "sha256": "3915a68a86b3f7241f0a9fd5cdba9189a0e40a36511e6c93833a9e513d89be64",
       "size": 175252
     },
     {
@@ -6851,8 +6851,8 @@
     },
     {
       "path": "ui/adapter/turn.js",
-      "sha256": "e75b23949392dcfc23090e499fe98eb00031d04e7897ad99b79a7eb387092efc",
-      "size": 6053
+      "sha256": "a59a981d3dc5650ba2a333cd8b93ca421281f2f469f9e655b5b901822dfee195",
+      "size": 8344
     },
     {
       "path": "ui/adapter/wentian.js",
@@ -7691,13 +7691,13 @@
     },
     {
       "path": "ui/screens/turnveil.css",
-      "sha256": "6b724645971d0bfc33128d02f8bc76aa6998beadcd43e7bcbcf7bcad08bae430",
-      "size": 9596
+      "sha256": "e55def5f33871cf5dfb5ab2059109a23b6c2ee3e9637c71f45d44588660e8e49",
+      "size": 10093
     },
     {
       "path": "ui/screens/turnveil.js",
-      "sha256": "621e91929b6a032bcad8ce4ca3e675b4b76a74cf098953a3cb87e96013d03e24",
-      "size": 13730
+      "sha256": "81f905fcc5b9a4e87eaed240937b196c3cd557bdd43842fa3c4a9ea0bf9e7470",
+      "size": 16620
     },
     {
       "path": "ui/screens/welcome.js",
