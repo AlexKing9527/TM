@@ -16,13 +16,13 @@
   "metrics": {
     "scriptSrcCount": 540,
     "inlineScriptCount": 15,
-    "jsFileCount": 2317,
-    "totalLines": 1001749,
-    "gmReads": 28344,
+    "jsFileCount": 2321,
+    "totalLines": 1002764,
+    "gmReads": 28345,
     "daCalls": 239,
     "windowGlobals": 1300,
     "duplicateGlobals": 196,
     "emptyCatch": 3353,
-    "eagerBytes": 24439954
+    "eagerBytes": 24472872
   }
 }
