@@ -268,6 +268,11 @@ function memMatchesLive(targetGM) {
 }
 const openingReadViews = new WeakMap();
 function ordinaryDocketView() { return perspective().previewing === false && !rehearse()?.partition?.(); }
+// 读行囊与选件走同一条本位检查。借观、排演都不能沿用先前的选择。
+const satchel = {
+  canOffer: name => ordinaryDocketView() && !!w.TM?.MemorialExhibit?.atSeat?.(name),
+  open: name => ordinaryDocketView() ? w.TM?.MemorialExhibit?.satchel?.(name, ordinaryDocketView) : null
+};
 const docketDecisions = new WeakMap();
 const staleDocketPaper = '此件原纸已变或不能唯一确认，请重开案头。';
 function docketPaper(g,id) {
@@ -325,6 +330,12 @@ const docket = {
       turn:g.turn,actor:g.playerCharacterId,timeline:g._timelineId,campaign:g._campaignId,route:docketRoute(row),
       qiaozhi:shown.qiaozhi===row._qiaozhiTarget ? qiaozhi : null});
     return token;
+  },
+  summonPapers(id,token) {
+    const record=docketDecisions.get(token);
+    const valid=()=>docketDecisions.get(token)===record && !record?.running && currentDocketDecision(record,id);
+    if (!valid()) return null;
+    return { valid, papers:w.TM?.MemorialExhibit?.offer(record.row,record.shown,valid) || null };
   },
   namedOpeningOriginal(id) { return docket.openingReadState(id) !== null; },
   openingReadState(id,displayed) {
@@ -853,7 +864,7 @@ const dailyMeeting = {
 };
 
 export const game = {
-  boot, scenarios, newGame, advance, leave, saves, act, select, custody, refereeTrial, dailyMeeting, clock, config, edict, docket, letters, audience, offices, fiscal, court, army, guoshi, realm, social, archive, bio, mizhao, prison, endgame, fangzhi, yingzao, ceming, wenyuan, keju, gaizhi, turn, battle, keyi, wentian, gongwei, help, perspective, seat, standing, setViewAs, observe, stopObserving, possess, canPossess,
+  boot, scenarios, newGame, advance, leave, saves, act, select, custody, refereeTrial, dailyMeeting, clock, config, edict, docket, letters, audience, satchel, offices, fiscal, court, army, guoshi, realm, social, archive, bio, mizhao, prison, endgame, fangzhi, yingzao, ceming, wenyuan, keju, gaizhi, turn, battle, keyi, wentian, gongwei, help, perspective, seat, standing, setViewAs, observe, stopObserving, possess, canPossess,
   // 书案显隐时告知内核「是否在局中的案前」（内核的 Esc 暂停、Ctrl+S 案卷等快捷键据此生效）
   setSurface: setGameSurface,
   get viewAs() { return viewAs; },

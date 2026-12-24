@@ -17,6 +17,11 @@
   var recordProofs = new WeakMap();
   var RECORD_SOURCE = 'referee-formal-receipts';
   var MAX_HISTORIAN_ROWS = 64;
+  var JOURNAL_HASH_LIMIT = 32000000;
+  var _sessionSeq = 0;
+  var _activeSession = null;
+  var _pauseHandler = null;
+  var _pauseHandlerPriority = 0;
 
   function str(v) { return v == null ? '' : String(v).trim(); }
   function arr(v) { return Array.isArray(v) ? v : []; }
@@ -478,15 +483,209 @@
       (closeout.gapCount ? '，缺口 ' + closeout.gapCount + ' 条' : '');
   }
 
+  function safeShowLoading(label, pct) {
+    if (typeof global.showLoading !== 'function') return;
+    try { global.showLoading(label, pct); } catch (_e) { /* 离线或无加载遮罩时跳过 */ }
+  }
+
+  function dispatchSessionEvent(detail) {
+    if (typeof global.dispatchEvent !== 'function') return;
+    try {
+      var evt = typeof global.CustomEvent === 'function'
+        ? new global.CustomEvent('tm-referee-session', { detail: detail })
+        : { type: 'tm-referee-session', detail: detail };
+      global.dispatchEvent(evt);
+    } catch (_e) { /* 运行期进度事件派发失败不阻断推演 */ }
+  }
+
+  function fallbackHashHex(text) {
+    var h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+      h2 ^= (c + i); h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    return 'fnv-' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + '-' + text.length.toString(16);
+  }
+
+  async function digestString(text) {
+    try {
+      if (global.crypto && global.crypto.subtle && typeof global.TextEncoder === 'function') {
+        var bytes = new global.TextEncoder().encode(text);
+        var timer = null;
+        var buf = await Promise.race([
+          global.crypto.subtle.digest('SHA-256', bytes),
+          new Promise(function(_, reject) { timer = setTimeout(function() { reject(new Error('digest-timeout')); }, 3000); })
+        ]);
+        if (timer) clearTimeout(timer);
+        return Array.from(new Uint8Array(buf), function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+    } catch (_e) { /* WebCrypto 不可用或超时，降级至确定性 FNV 指纹 */ }
+    return fallbackHashHex(text);
+  }
+
+  /**
+   * 计算本次正式裁判回合的世界指纹（用于 IndexedDB 推演日志精准续办）。
+   * 故意排除 P.ai（密钥/地址/模型）与瞬态锁字段：玩家遇 401/403 换密钥或充值后仍可从断点续办；
+   * 一旦修改诏令、行止、世界实账或切换存档，指纹即变，绝不误放旧日志。
+   */
+  function hasResumableEntries(entries) {
+    return Array.isArray(entries) && entries.some(function(e) { return !!(e && e.res && e.res.ok); });
+  }
+
+  async function computeJournalIdentity(game, cfg, ctx) {
+    if (!game || typeof game !== 'object') return null;
+    if (TM.RefereeRehearsalStorage && TM.RefereeRehearsalStorage.name) return null;
+    var txn = ctx && ctx.meta && ctx.meta.transaction;
+    var rawGm = (txn && txn.gm && txn.gm.data) ? txn.gm.data : game;
+    var gmClean = Object.assign({}, rawGm);
+    ['busy', '_endTurnBusy', '_endTurnCommitPending', '_lastEndTurnRollback', '_tmLoadGen', 'mapData', 'map'].forEach(function(k) {
+      delete gmClean[k];
+    });
+    var conf = (cfg && cfg.conf) || {};
+    var payloadObj = {
+      version: 1,
+      turn: Number(gmClean.turn) || 0,
+      gm: gmClean,
+      edicts: (ctx && ctx.input && ctx.input.edicts) || null,
+      xinglu: (ctx && ctx.input && ctx.input.xinglu) || null,
+      clockWindow: (ctx && ctx.meta && ctx.meta.clockWindow) || null,
+      p: {
+        dynasty: cfg && cfg.dynasty || '',
+        time: cfg && cfg.time || null,
+        playerInfo: cfg && cfg.playerInfo || null,
+        gameMode: conf.gameMode || '',
+        refText: conf.refText || '',
+        refereeInsightCap: conf.refereeInsightCap || null,
+        refereeMeasureCap: conf.refereeMeasureCap || null
+      }
+    };
+    var minChars = 0;
+    var tooBig = {};
+    var serialized;
+    try {
+      serialized = JSON.stringify(payloadObj, function(_k, v) {
+        if (v === null) minChars += 4;
+        else if (typeof v === 'string') minChars += v.length + 2;
+        else if (typeof v === 'number') minChars += isFinite(v) ? String(v).length : 4;
+        else if (typeof v === 'boolean') minChars += v ? 4 : 5;
+        if (minChars > JOURNAL_HASH_LIMIT) throw tooBig;
+        return v;
+      });
+    } catch (_serErr) {
+      return null;
+    }
+    if (!serialized || serialized.length > JOURNAL_HASH_LIMIT) return null;
+    var fp = await digestString(serialized);
+    if (!fp) return null;
+    var world = [str(gmClean._campaignId || game._campaignId), str(gmClean._timelineId || game._timelineId)].join('|');
+    return { fingerprint: fp, world: world };
+  }
+
+  function setPauseHandler(fn, opts) {
+    var prio = (opts && Number(opts.priority)) || 1;
+    if (fn == null) {
+      if (!opts || prio >= _pauseHandlerPriority) {
+        _pauseHandler = null;
+        _pauseHandlerPriority = 0;
+      }
+      return true;
+    }
+    if (typeof fn !== 'function') return false;
+    if (_pauseHandler && prio < _pauseHandlerPriority) return false;
+    _pauseHandler = fn;
+    _pauseHandlerPriority = prio;
+    return true;
+  }
+
+  function isResumableJournal(row) {
+    if (Referee.Journal && typeof Referee.Journal.isResumable === 'function') return Referee.Journal.isResumable(row);
+    if (!row || typeof row !== 'object') return false;
+    if (hasResumableEntries(row.entries)) return true;
+    return !!(row.stop && row.stop.reason === 'wrapped');
+  }
+
+  async function inspectPersistedCheckpoint(target) {
+    if (!target || !target.fingerprint) return { state: 'absent', row: null, resumable: false, canClear: false, error: '' };
+    if (!Referee.Journal) return { state: 'absent', row: null, resumable: false, canClear: false, error: '' };
+    var match = { fingerprint: target.fingerprint, world: target.world };
+    if (typeof Referee.Journal.inspect === 'function') {
+      try {
+        var res = await Referee.Journal.inspect(target.store || null, match);
+        if (!res || res.state === 'unavailable') return { state: 'unavailable', row: null, resumable: false, canClear: false, error: str(res && res.error) };
+        if (res.state === 'unreadable') return { state: 'unreadable', row: null, resumable: false, canClear: false, error: str(res.error) };
+        if (res.state === 'found') {
+          var ok = isResumableJournal(res.row);
+          return { state: ok ? 'present' : 'empty', row: ok ? res.row : null, resumable: ok, canClear: !ok, error: '' };
+        }
+        return { state: 'absent', row: null, resumable: false, canClear: !!res.sameOwner, error: '' };
+      } catch (_ie) {
+        return { state: 'unreadable', row: null, resumable: false, canClear: false, error: str(_ie && _ie.message || _ie) };
+      }
+    }
+    if (typeof Referee.Journal.find !== 'function') return { state: 'absent', row: null, resumable: false, canClear: false, error: '' };
+    try {
+      var persisted = await Referee.Journal.find(target.store || null, match);
+      var okLegacy = isResumableJournal(persisted);
+      return { state: okLegacy ? 'present' : 'absent', row: okLegacy ? persisted : null, resumable: okLegacy, canClear: false, error: '' };
+    } catch (_e) {
+      return { state: 'unreadable', row: null, resumable: false, canClear: false, error: str(_e && _e.message || _e) };
+    }
+  }
+
+  function activeSession() {
+    if (!_activeSession) return null;
+    return clone(_activeSession.snapshot);
+  }
+
+  function stopActive(reason) {
+    if (!_activeSession || !_activeSession.runner) return false;
+    try {
+      _activeSession.stopping = true;
+      _activeSession.runner.stop(reason || 'player-stop');
+      if (typeof _activeSession.publish === 'function') {
+        _activeSession.publish({ state: 'stopping', canStop: false, waiting: '正在暂停推演…' });
+      }
+      return true;
+    } catch (_e) { return false; }
+  }
+
+  async function clearCommittedJournal(ctx) {
+    var meta = ctx && ctx.meta && ctx.meta.refereeJournal;
+    if (!meta || !meta.fingerprint) return false;
+    if (!Referee.Journal || typeof Referee.Journal.clear !== 'function') return false;
+    try {
+      var cleared = await Referee.Journal.clear(meta.store || null, meta.fingerprint);
+      if (!cleared) return false;
+      meta.cleared = true;
+      return true;
+    } catch (_e) { return false; }
+  }
+
+  function makeModeError(code, message, meta) {
+    var MC = TM.Endturn && TM.Endturn.ModeContract;
+    if (MC && typeof MC.ModeExecutionError === 'function') {
+      return new MC.ModeExecutionError('referee', code, message, meta || {});
+    }
+    var err = new Error(message);
+    err.code = code === 'referee-undone' ? 'REFEREE_UNDONE' : 'REFEREE_INCOMPLETE';
+    err.meta = meta || {};
+    return err;
+  }
+
   // The generic runner can automatically defer a matter after repeated early
   // exits, not just through the controlled deferMatter tool. In formal mode
   // a missing mandatory review is an unverified result, never a successful
   // review; replaying an already-landed matter would repeat those writes.
   function verifyCloseout(asm) {
     var unverifiedFacets = [];
+    var unverifiedFacetDetails = [];
     var landedUnclosed = new Set();
     asm.docket.items().forEach(function(item) {
-      if (item.kind === 'facet' && item.status !== 'closed') unverifiedFacets.push(item.id);
+      if (item.kind === 'facet' && item.status !== 'closed') {
+        unverifiedFacets.push(item.id);
+        unverifiedFacetDetails.push({ id: item.id, title: str(item.title) || item.id });
+      }
       if (item.status === 'deferred' && asm.writes.book.of(item.id).length > 0) landedUnclosed.add(item.id);
     });
     var summary = asm.docket.summary();
@@ -496,7 +695,113 @@
       summary.deferred--;
       summary.failed++;
     });
-    return { summary: summary, unverifiedFacets: unverifiedFacets, landedUnclosed: landedUnclosed };
+    return { summary: summary, unverifiedFacets: unverifiedFacets, unverifiedFacetDetails: unverifiedFacetDetails, landedUnclosed: landedUnclosed };
+  }
+
+  var PUBLIC_DEFER_NOTICES = {
+    pending_reply: '尚无回奏，留待下期续办',
+    awaiting_schedule: '尚待排期兑现，留待下期续办',
+    awaiting_prerequisite: '前事未决，留待下期续办',
+    pending_review: '尚待覆核，留待下期续办'
+  };
+  var PUBLIC_DEFER_ALLOWED_FIXED = {
+    '尚无回奏，留待下期续办': true,
+    '玩家就此收束，留待下期续办': true,
+    '本期尚未核结，留待下期续办': true,
+    '本期暂未成裁，留待下期续办': true,
+    '尚待排期兑现，留待下期续办': true,
+    '前事未决，留待下期续办': true,
+    '尚待覆核，留待下期续办': true,
+    '已记公开排期回案，留待下期续办': true
+  };
+  var PUBLIC_DEFER_SCHEDULE_RE = /^待第\s*\d+\s*日公开排期兑现后继办$/;
+  var PUBLIC_DEFER_RECEIPT_RE = /^已记公开回执（(?:[sj]\d+\.)?r[1-9]\d*），留待下期续办$/;
+
+  function sanitizePublicDeferReason(rawReason) {
+    var s = str(rawReason);
+    if (!s) return '';
+    if (PUBLIC_DEFER_ALLOWED_FIXED[s] || PUBLIC_DEFER_SCHEDULE_RE.test(s) || PUBLIC_DEFER_RECEIPT_RE.test(s)) {
+      return s;
+    }
+    return PUBLIC_DEFER_NOTICES.pending_reply;
+  }
+
+  function resolvePublicDeferReason(row, game, visibleReceipts) {
+    if (!row || typeof row !== 'object') return PUBLIC_DEFER_NOTICES.pending_reply;
+    var by = str(row.by);
+    if (by === 'player') return '玩家就此收束，留待下期续办';
+    if (by === 'gate') return '本期尚未核结，留待下期续办';
+    if (by === 'refusal') return '本期暂未成裁，留待下期续办';
+    var ref = str(row.publicRef);
+    if (ref) {
+      if (ref.indexOf('timeline:') === 0 && TM.Timeline) {
+        var tid = str(ref.slice(9));
+        if (tid && typeof TM.Timeline.listPending === 'function') {
+          var pend = TM.Timeline.listPending(game, { visibility: 'public' }) || [];
+          var hit = pend.find(function(e) { return e && str(e.id) === tid && e.visibility === 'public' && Number.isSafeInteger(e.day) && e.day > 0; });
+          if (hit) return '待第 ' + hit.day + ' 日公开排期兑现后继办';
+        }
+        if (tid && typeof TM.Timeline.listPendingReview === 'function') {
+          var revs = TM.Timeline.listPendingReview(game) || [];
+          var hitRev = revs.find(function(e) { return e && str(e.id) === tid && e.visibility === 'public'; });
+          if (hitRev) return '已记公开排期回案，留待下期续办';
+        }
+      } else if (/^(?:[sj]\d+\.)?r[1-9]\d*$/.test(ref) && Array.isArray(visibleReceipts)) {
+        var rec = visibleReceipts.find(function(r) { return r && str(r.id) === ref; });
+        if (rec) return '已记公开回执（' + rec.id + '），留待下期续办';
+      }
+    }
+    var noticeKey = str(row.publicNotice);
+    if (noticeKey && Object.prototype.hasOwnProperty.call(PUBLIC_DEFER_NOTICES, noticeKey)) {
+      return PUBLIC_DEFER_NOTICES[noticeKey];
+    }
+    return PUBLIC_DEFER_NOTICES.pending_reply;
+  }
+
+  function sanitizePublicCloseout(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var s = raw.docketSummary && typeof raw.docketSummary === 'object' ? raw.docketSummary : {};
+    var docketSummary = {
+      total: Number(s.total) || 0,
+      closed: Number(s.closed) || 0,
+      failed: Number(s.failed) || 0,
+      deferred: Number(s.deferred) || 0
+    };
+    var rawFacets = Array.isArray(raw.unverifiedFacetDetails) ? raw.unverifiedFacetDetails
+      : (Array.isArray(raw.unverifiedFacets) ? raw.unverifiedFacets : []);
+    var unverifiedFacets = rawFacets.map(function(f) {
+      if (typeof f === 'string') {
+        var id = str(f);
+        return id ? { id: id, title: id } : null;
+      }
+      if (!f || typeof f !== 'object') return null;
+      var fid = str(f.id);
+      var ftitle = str(f.title) || fid;
+      return ftitle ? { id: fid || ftitle, title: ftitle.slice(0, 60) } : null;
+    }).filter(Boolean);
+    // 严格只保留显式已知（known !== false）的留案题名与封闭/核验过的公开留案提示；裁判自由内部缘由与暗线留案不得外泄。
+    var rawDeferred = Array.isArray(raw.deferredVisible) ? raw.deferredVisible : [];
+    var deferredVisible = rawDeferred.filter(function(d) {
+      return d && typeof d === 'object' && d.known !== false && str(d.title);
+    }).map(function(d) {
+      var cleanTitle = str(d.title).replace(/（并\s*\d+\s*件）\s*$/, '').trim() || str(d.title);
+      return { title: cleanTitle.slice(0, 80), reason: sanitizePublicDeferReason(d.reason) };
+    });
+    var out = {
+      badge: str(raw.badge),
+      docketSummary: docketSummary,
+      landedCount: Number(raw.landedCount) || 0,
+      landedUnclosedCount: Number(raw.landedUnclosedCount) || 0,
+      gapCount: Number(raw.gapCount) || 0,
+      deferredCount: Number(raw.deferredCount) || 0,
+      unverifiedFacets: unverifiedFacets,
+      deferredVisible: deferredVisible,
+      wrapped: !!raw.wrapped,
+      resumedFromJournal: !!raw.resumedFromJournal,
+      historianFallback: !!raw.historianFallback
+    };
+    if (!out.badge) out.badge = formatOutcomeBadge(out);
+    return out;
   }
 
   /**
@@ -513,6 +818,52 @@
     }
 
     assertWorldOwner(ctx);
+
+    // 0. 在任何政治账推进或写口动世界之前计算本次回合世界指纹并查找未完推演日志
+    var journalStore = opts.journalStore || null;
+    var journalIdentity = null;
+    var foundResumeLog = null;
+    var journalOpt = opts.journal;
+    var resumeOpt = opts.resume;
+    var useAutoJournal = !journalOpt && !resumeOpt && opts.disableJournal !== true &&
+      !(TM.RefereeRehearsalStorage && TM.RefereeRehearsalStorage.name) &&
+      !!(Referee.Journal && typeof Referee.Journal.find === 'function' && typeof Referee.Journal.writer === 'function');
+    if (useAutoJournal) {
+      journalIdentity = opts.journalIdentity || await computeJournalIdentity(game, cfg, ctx);
+      assertWorldOwner(ctx);
+      if (journalIdentity && journalIdentity.fingerprint) {
+        var startupCheck = await inspectPersistedCheckpoint({
+          store: journalStore,
+          fingerprint: journalIdentity.fingerprint,
+          world: journalIdentity.world
+        });
+        assertWorldOwner(ctx);
+        if (startupCheck.state === 'unreadable') {
+          var readWhy = '推演日志存储暂时无法读取，为避免覆盖已有进度或重复请求已暂停本次启动，请稍后重试' +
+            (startupCheck.error ? '（' + startupCheck.error + '）' : '');
+          throw makeModeError('referee-incomplete', readWhy, {
+            stop: { reason: 'journal-unreadable', message: readWhy },
+            undone: false,
+            journalKept: false,
+            journalUnverified: true
+          });
+        }
+        if (startupCheck.state !== 'unavailable') {
+          foundResumeLog = startupCheck.state === 'present' ? startupCheck.row : null;
+          journalOpt = { store: journalStore, fingerprint: journalIdentity.fingerprint, world: journalIdentity.world };
+          if (foundResumeLog) resumeOpt = foundResumeLog;
+          ctx.meta = ctx.meta || {};
+          ctx.meta.refereeJournal = { fingerprint: journalIdentity.fingerprint, world: journalIdentity.world, store: journalStore, resumed: !!foundResumeLog };
+        }
+      }
+    }
+    var journalTarget = (journalOpt && journalOpt.fingerprint)
+      ? { store: journalOpt.store || journalStore, fingerprint: journalOpt.fingerprint, world: journalOpt.world }
+      : (journalIdentity && journalIdentity.fingerprint
+        ? { store: journalStore, fingerprint: journalIdentity.fingerprint, world: journalIdentity.world }
+        : null);
+
+    safeShowLoading(foundResumeLog ? '⟨裁判⟩立卷核案（续办进度）' : '⟨裁判⟩立卷核案', 36);
 
     // 1. 共用确定性账头：不跑旧模型写回，仍须结算普通 NPC 原队列。
     // 正式模式不持隔离试验的分区；既有 flush 会保护已接管的凭据。
@@ -545,36 +896,244 @@
       includeFacets: opts.includeFacets
     });
 
+    var sessionId = 'ref-' + (++_sessionSeq);
+    var runner = null;
+    var sessionRec = {
+      id: sessionId,
+      runner: null,
+      stopping: false,
+      publish: null,
+      snapshot: {
+        id: sessionId,
+        state: 'running',
+        round: 0,
+        settled: 0,
+        total: asm.docket ? asm.docket.items().length : 0,
+        doing: [],
+        text: '',
+        waiting: '',
+        replaying: !!resumeOpt,
+        resumedFromJournal: !!resumeOpt,
+        canStop: true,
+        stopReason: '',
+        stopMessage: '',
+        stopStatus: 0,
+        limit: null,
+        hasJournal: !!foundResumeLog
+      }
+    };
+    function publishSession(patch) {
+      var prog = runner && typeof runner.progress === 'function' ? runner.progress() : null;
+      if (prog) {
+        sessionRec.snapshot.settled = prog.settled;
+        sessionRec.snapshot.total = prog.total;
+        sessionRec.snapshot.doing = prog.doing.slice();
+        sessionRec.snapshot.text = prog.text;
+      }
+      if (patch) Object.keys(patch).forEach(function(k) { sessionRec.snapshot[k] = patch[k]; });
+      dispatchSessionEvent(clone(sessionRec.snapshot));
+      if (sessionRec.snapshot.state === 'running' && sessionRec.snapshot.text) {
+        var frac = sessionRec.snapshot.total > 0 ? (sessionRec.snapshot.settled / sessionRec.snapshot.total) : 0;
+        var pct = Math.min(84, Math.round(42 + frac * 40));
+        var suffix = sessionRec.snapshot.waiting ? (' · ' + sessionRec.snapshot.waiting)
+          : (sessionRec.snapshot.replaying ? ' · 续办重放中' : '');
+        safeShowLoading('⟨裁判⟩推演核办 · ' + sessionRec.snapshot.text + suffix, pct);
+      }
+    }
+    sessionRec.publish = publishSession;
+
     var cacheKey = ('tm-ref-' + str(game._campaignId || game.sid || 'default')).slice(0, 64);
+    var parentSignal = (ctx && ctx.signal) || (ctx && ctx.meta && ctx.meta.signal) || opts.signal || null;
     var runOpts = {
       call: opts.call,
       callOptions: Object.assign({ id: 'referee-harness', maxTokens: 8192, cacheKey: cacheKey }, opts.callOptions || {}),
       limits: opts.limits || { calls: 60, tokens: 600000, ms: 12 * 60 * 1000 },
-      signal: (ctx && ctx.signal) || (ctx && ctx.meta && ctx.meta.signal) || opts.signal,
-      journal: opts.journal,
-      resume: opts.resume,
-      onEvent: opts.onEvent,
+      signal: parentSignal,
+      journal: journalOpt,
+      resume: resumeOpt,
+      deferJournalClear: !!(useAutoJournal || opts.deferJournalClear === true),
+      onEvent: function(ev) {
+        if (typeof opts.onEvent === 'function') {
+          try { opts.onEvent(ev); } catch (_oe) { /* 外部监听回调异常不阻断推演 */ }
+        }
+        if (!ev) return;
+        if (ev.type === 'request') {
+          publishSession({
+            state: sessionRec.stopping ? 'stopping' : 'running',
+            round: Number(ev.data && ev.data.round) || sessionRec.snapshot.round,
+            replaying: !!(ev.data && ev.data.replay),
+            waiting: sessionRec.stopping ? '正在暂停推演…' : '',
+            canStop: !sessionRec.stopping
+          });
+        } else if (ev.type === 'progress') {
+          publishSession({ state: sessionRec.stopping ? 'stopping' : 'running', canStop: !sessionRec.stopping });
+        } else if (ev.type === 'wait') {
+          var sec = Math.max(1, Math.round((Number(ev.data && ev.data.ms) || 0) / 1000));
+          publishSession({ state: sessionRec.stopping ? 'stopping' : 'running', waiting: sessionRec.stopping ? '正在暂停推演…' : ('等待重试（约 ' + sec + ' 秒）'), canStop: !sessionRec.stopping });
+        } else if (ev.type === 'resume') {
+          publishSession({ state: sessionRec.stopping ? 'stopping' : 'running', replaying: false, waiting: sessionRec.stopping ? '正在暂停推演…' : '', canStop: !sessionRec.stopping });
+        }
+      },
       rollback: opts.rollback,
       gate: function() { assertWorldOwner(ctx); return ''; }
     };
 
-    var runner = asm.createRun(runOpts);
-    var got = await runner.go();
-    assertWorldOwner(ctx);
+    runner = asm.createRun(runOpts);
+    sessionRec.runner = runner;
+    _activeSession = sessionRec;
+    publishSession({ state: 'running', canStop: true });
 
-    if (!got || !got.stop || got.stop.reason !== 'done') {
-      var why = str(got && got.stop && (got.stop.message || got.stop.reason)) || '裁判未能完成全部必办案单';
-      var MC = TM.Endturn && TM.Endturn.ModeContract;
-      if (MC && typeof MC.ModeExecutionError === 'function') {
-        throw new MC.ModeExecutionError('referee', 'referee-incomplete', why, { stop: got && got.stop });
+    var got;
+    var close;
+    var hist;
+    try {
+      got = await runner.go();
+      assertWorldOwner(ctx);
+
+      while (got && got.stop && got.stop.reason !== 'done' && got.stop.reason !== 'wrapped') {
+        assertWorldOwner(ctx);
+        if (parentSignal && parentSignal.aborted) break;
+        if (got.stop.reason === 'stale-world' || got.stop.reason === 'undone') break;
+        var pauseHandler = typeof opts.onPause === 'function' ? opts.onPause : _pauseHandler;
+        if (typeof pauseHandler !== 'function') break;
+
+        sessionRec.stopping = false;
+        var pauseCheck = await inspectPersistedCheckpoint(journalTarget);
+        assertWorldOwner(ctx);
+        if (parentSignal && parentSignal.aborted) break;
+        var hasSavedProgress = pauseCheck.state === 'present' ||
+          (pauseCheck.state === 'unreadable' && !!(foundResumeLog || (runner && typeof runner.journalSaved === 'function' && runner.journalSaved())));
+        publishSession({
+          state: 'paused',
+          canStop: false,
+          waiting: '',
+          replaying: false,
+          hasJournal: hasSavedProgress,
+          stopReason: got.stop.reason,
+          stopMessage: str(got.stop.message),
+          stopStatus: Number(got.stop.status) || 0,
+          limit: got.stop.limit ? clone(got.stop.limit) : null
+        });
+
+        // 暂停等待期间监听世界切换或外部取消，防止换档后弹窗残留
+        var pauseCtrl = typeof global.AbortController === 'function' ? new global.AbortController() : null;
+        var pauseWatch = null;
+        var onParentAbort = function() { if (pauseCtrl && !pauseCtrl.signal.aborted) pauseCtrl.abort('parent-aborted'); };
+        if (parentSignal && pauseCtrl) {
+          if (parentSignal.aborted) onParentAbort();
+          else parentSignal.addEventListener('abort', onParentAbort, { once: true });
+        }
+        if (pauseCtrl && ctx && ctx.meta && ctx.meta.transaction && typeof global._tmEndTurnTransactionCurrent === 'function') {
+          pauseWatch = setInterval(function() {
+            if (!global._tmEndTurnTransactionCurrent(ctx.meta.transaction) && !pauseCtrl.signal.aborted) {
+              pauseCtrl.abort('stale-world');
+            }
+          }, 300);
+        }
+
+        var choice = null;
+        try {
+          choice = await pauseHandler({
+            id: sessionId,
+            reason: got.stop.reason,
+            message: str(got.stop.message),
+            status: Number(got.stop.status) || 0,
+            limit: got.stop.limit ? clone(got.stop.limit) : null,
+            progress: runner.progress(),
+            docket: runner.docket.summary(),
+            rounds: Number(got.rounds) || 0,
+            hasJournal: hasSavedProgress
+          }, pauseCtrl ? pauseCtrl.signal : parentSignal);
+        } catch (_pauseErr) {
+          choice = 'keep-journal';
+        } finally {
+          if (pauseWatch) clearInterval(pauseWatch);
+          if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+        }
+
+        assertWorldOwner(ctx);
+        if (parentSignal && parentSignal.aborted) break;
+
+        var action = (choice && typeof choice === 'object') ? str(choice.action) : str(choice);
+        if (action === 'continue' || action === 'raise-limit') {
+          if (action === 'raise-limit' && got.stop.limit && runner.limits) {
+            var lk = got.stop.limit.kind;
+            var curCap = Number(runner.limits[lk]);
+            if (isFinite(curCap) && curCap > 0) {
+              var requestedCap = choice && typeof choice === 'object' ? Number(choice.newLimit) : NaN;
+              runner.limits[lk] = (isFinite(requestedCap) && requestedCap > curCap)
+                ? requestedCap
+                : (lk === 'calls' ? curCap + 30 : lk === 'tokens' ? Math.round(curCap * 1.5) : curCap + 5 * 60 * 1000);
+            }
+          }
+          sessionRec.stopping = false;
+          publishSession({ state: 'running', canStop: true, stopReason: '', stopMessage: '', stopStatus: 0, limit: null });
+          got = await runner.go();
+          continue;
+        }
+        if (action === 'wrap-up') {
+          sessionRec.stopping = false;
+          publishSession({ state: 'running', canStop: false, stopReason: '', stopMessage: '' });
+          got = await runner.wrapUp();
+          break;
+        }
+        if (action === 'undo') {
+          if (typeof opts.rollback === 'function') {
+            got = await runner.undo();
+          } else {
+            var jTarget = (journalOpt && journalOpt.fingerprint) ? journalOpt : journalIdentity;
+            if (jTarget && jTarget.fingerprint && Referee.Journal && typeof Referee.Journal.clear === 'function') {
+              var undoCleared = false;
+              try { undoCleared = await Referee.Journal.clear(jTarget.store || journalStore, jTarget.fingerprint); } catch (_ce) { /* 撤回清日志失败不阻断回滚 */ }
+              if (undoCleared && ctx && ctx.meta && ctx.meta.refereeJournal) ctx.meta.refereeJournal.cleared = true;
+            }
+            got = Object.assign({}, got, { stop: Object.assign({}, got.stop, { reason: 'undone', message: '已撤回整次推演，回到按键之前' }) });
+          }
+          break;
+        }
+        break;
       }
-      throw Object.assign(new Error(why), { code: 'REFEREE_INCOMPLETE' });
-    }
 
-    // 3. 独立成史不连坐已落账；收工自动留案不能冒作已经核验。
-    var close = verifyCloseout(asm);
-    var hist = await compileHistory(game, ctx, asm, opts, close);
-    assertWorldOwner(ctx);
+      assertWorldOwner(ctx);
+
+      if (!got || !got.stop || (got.stop.reason !== 'done' && got.stop.reason !== 'wrapped')) {
+        var stopReason = str(got && got.stop && got.stop.reason) || 'failed';
+        var why = str(got && got.stop && (got.stop.message || got.stop.reason)) || '裁判未能完成全部必办案单';
+        var isUndone = stopReason === 'undone';
+        var exitCheck = (!isUndone && stopReason !== 'stale-world')
+          ? await inspectPersistedCheckpoint(journalTarget)
+          : { state: 'skipped', resumable: false, canClear: false };
+        assertWorldOwner(ctx);
+        var confirmedWrite = !!(foundResumeLog || (runner && typeof runner.journalSaved === 'function' && runner.journalSaved()));
+        var journalUnverified = !isUndone && stopReason !== 'stale-world' && exitCheck.state === 'unreadable';
+        var journalKept = !isUndone && stopReason !== 'stale-world' &&
+          (exitCheck.state === 'present' || (journalUnverified && confirmedWrite));
+        if (!isUndone && stopReason !== 'stale-world' && exitCheck.canClear && journalTarget && Referee.Journal && typeof Referee.Journal.clear === 'function') {
+          try { await Referee.Journal.clear(journalTarget.store || journalStore, journalTarget.fingerprint); } catch (_ece) { /* 清理空日志失败不阻断中止 */ }
+        }
+        publishSession({ state: 'stopped', canStop: false, stopReason: stopReason, stopMessage: why });
+        throw makeModeError(isUndone ? 'referee-undone' : 'referee-incomplete', why, {
+          stop: got && got.stop,
+          undone: isUndone,
+          journalKept: journalKept,
+          journalUnverified: journalUnverified
+        });
+      }
+
+      // 3. 独立成史不连坐已落账；收工自动留案（含玩家就此收束）不能冒作已经核验。
+      publishSession({ state: 'historian', canStop: false, waiting: '', replaying: false });
+      safeShowLoading('⟨裁判⟩史官成文', 86);
+      close = verifyCloseout(asm);
+      hist = await compileHistory(game, ctx, asm, opts, close);
+      assertWorldOwner(ctx);
+      if (!(ctx && ctx.meta && ctx.meta.transaction) && opts.deferJournalClear !== true) {
+        await clearCommittedJournal(ctx);
+      }
+      publishSession({ state: 'done', canStop: false });
+    } finally {
+      if (_activeSession === sessionRec) _activeSession = null;
+      dispatchSessionEvent({ id: sessionId, state: 'idle', canStop: false });
+    }
 
     // 4. 跨期承接：保存留案索引与收工记要（专有字段，不碰普通旧账）
     var deferred = asm.extractDeferred().filter(function(row) { return !close.landedUnclosed.has(row.id); });
@@ -596,19 +1155,33 @@
     var promptTotal = (Number(runUsage.input) || 0) + (Number(runUsage.cacheRead) || 0) + (Number(runUsage.cacheWrite) || 0);
     var cacheHitRate = promptTotal > 0 ? Math.round(((Number(runUsage.cacheRead) || 0) / promptTotal) * 1000) / 1000 : 0;
 
+    var deferredVisible = deferred.filter(function(row) {
+      return row && row.known === true && str(row.publicTitle || row.title);
+    }).map(function(row) {
+      var pubT = str(row.publicTitle) || '前期留案';
+      return {
+        title: pubT.slice(0, 80),
+        reason: resolvePublicDeferReason(row, game, hist.visibleReceipts)
+      };
+    });
+
     var closeout = {
       turn: Number(game.turn) || 1,
       mode: 'referee',
       docketSummary: close.summary,
       unverifiedFacets: close.unverifiedFacets,
+      unverifiedFacetDetails: close.unverifiedFacetDetails,
       landedUnclosedCount: close.landedUnclosed.size,
       landedCount: asm.writes.book.size(),
       gapCount: asm.writes.gaps.list().length,
       deferredCount: deferred.length,
+      deferredVisible: deferredVisible,
       receiptIds: hist.visibleReceipts.map(function(r) { return r.id; }),
       closedAccounts: [], // 原案经过没有逐项公开凭据，不进入共享成果。
       historianFallback: hist.historianFallback,
       historianError: hist.historianError,
+      wrapped: !!(got && got.stop && got.stop.reason === 'wrapped'),
+      resumedFromJournal: !!resumeOpt,
       usage: {
         input: Number(runUsage.input) || 0,
         output: Number(runUsage.output) || 0,
@@ -622,6 +1195,7 @@
       badge: ''
     };
     closeout.badge = formatOutcomeBadge(closeout);
+    var publicCloseout = sanitizePublicCloseout(closeout);
 
     var frozenResult = Object.freeze(hist.result);
     ctx.results = ctx.results || {};
@@ -633,7 +1207,7 @@
     ctx.meta.aiModeContract = { ok: true, mode: 'referee', problems: [] };
     ctx.input._aiInferRan = true;
 
-    attested.set(ctx, { result: frozenResult, publicRefs: hist.visibleReceipts });
+    attested.set(ctx, { result: frozenResult, publicRefs: hist.visibleReceipts, closeout: publicCloseout });
 
     return ctx;
   }
@@ -659,7 +1233,7 @@
 
   function recordProof(lineage) {
     var a = recordProofs.get(lineage);
-    return a ? { result: a.result, publicRefs: clone(a.publicRefs) } : null;
+    return a ? { result: a.result, publicRefs: clone(a.publicRefs), closeout: a.closeout ? clone(a.closeout) : null } : null;
   }
 
   Referee.Harness = {
@@ -668,10 +1242,17 @@
     isHarnessCtx: isHarnessCtx,
     run: run,
     compileHistory: compileHistory,
+    computeJournalIdentity: computeJournalIdentity,
+    clearCommittedJournal: clearCommittedJournal,
+    activeSession: activeSession,
+    stopActive: stopActive,
+    setPauseHandler: setPauseHandler,
     mainResult: mainResult,
     publicRefs: publicRefs,
     recordLineage: recordLineage,
     recordProof: recordProof,
-    formatOutcomeBadge: formatOutcomeBadge
+    formatOutcomeBadge: formatOutcomeBadge,
+    sanitizePublicCloseout: sanitizePublicCloseout,
+    sanitizePublicDeferReason: sanitizePublicDeferReason
   };
 })(typeof window !== 'undefined' ? window : globalThis);

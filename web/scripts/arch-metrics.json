@@ -14,15 +14,15 @@
     "eagerBytes": "index.html 里每个 <script src> 指向的文件 size 之和（URL 去掉 ?v= 后）"
   },
   "metrics": {
-    "scriptSrcCount": 539,
+    "scriptSrcCount": 540,
     "inlineScriptCount": 15,
-    "jsFileCount": 2313,
-    "totalLines": 998297,
-    "gmReads": 28280,
+    "jsFileCount": 2322,
+    "totalLines": 1007169,
+    "gmReads": 28485,
     "daCalls": 239,
     "windowGlobals": 1300,
     "duplicateGlobals": 196,
     "emptyCatch": 3353,
-    "eagerBytes": 24374039
+    "eagerBytes": 24544427
   }
 }

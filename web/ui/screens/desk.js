@@ -23,6 +23,7 @@ import { createDocket } from './docket.js';
 import { createEdict } from './edict.js';
 import { createLetters } from './letters.js';
 import { createAudience } from './audience.js';
+import { openSatchel } from './satchel.js';
 import { createOffices } from './offices.js';
 import { createFiscal } from './fiscal.js';
 import { createArmy } from './army.js';
@@ -163,7 +164,7 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
   const legendDesk = h('div.legend');
   const maptools = qiPanel({ title: '舆图', note: '七种看法' }, chips, legendDesk);
   // 邸报：元首全见；余者是外间所知（禁中之事只录其目，见 gazette.js）。舆图上在屏幕正中展开（与诸册、寻人同时只开一样）
-  let gazetteScroll = null;
+  let gazetteScroll = null, bagScroll = null;
   const gazette = () => {
     const j = openGazette({ game, outer: per.tier !== 'sovereign', self: per.name });
     gazetteScroll = j;
@@ -194,7 +195,7 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
   const selfBadges = h('div.hm-badges');
   const ring = h('nav.hm-ring');
   const selfBox = h('section.hm-me',
-    h('button.hm-xiang', { type: 'button', title: '本人', onclick: () => (renwu.current === per.name ? renwu.hide() : renwu.show(per.name)), dataset: { person: '' } }, selfFace, selfSeal),
+    h('button.hm-xiang', { type: 'button', title: '本人', onclick: () => (renwu.isShowing({ id: per.id, name: per.name }) ? renwu.hide() : renwu.show(per.name, { id: per.id })), dataset: { person: '' } }, selfFace, selfSeal),
     h('div.hm-side', h('div.hm-plate', h('div.hm-namerow', selfName, selfBadges), selfTitle, selfUp, selfEnergy), ring));
   const alerts = h('nav.hm-alerts');
   const corner = h('div.hm-corner', { role: 'group', 'aria-label': '时钟与工具' });
@@ -324,7 +325,7 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
   createBattle({ game });                             // 战事三卷：会战阶段的请旨、战报、旁观（推演中弹出，压在推演幕上）
 
   function furnish() {
-    replaceChildren(rail, prof.books.map(([ch, name, key], i) => { const b = wadang({ ch, name, onclick: () => onBook(key, name) }); if (i < 10) b.title = `${name}（数字键${(i + 1) % 10}）`; return b; }));
+    replaceChildren(rail, prof.books.map(([ch, name, key], i) => { const b = wadang({ ch, name, onclick: () => onBook(key, name) }); if (i < 10) b.title = i < 5 && game.clock.state().enabled ? name : `${name}（数字键${(i + 1) % 10}）`; return b; }));
     plaques = {};
     for (const c of prof.channels) {
       const st = per.channels && per.channels[c.key];
@@ -654,12 +655,18 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
   });
   // 数字键一至九、〇：时钟启用时 1–5 切时速，其余键开右侧书目第几册（案前、无卷无册开着、不在输入时）
   window.addEventListener('keydown', (e) => {
-    if (!/^[0-9]$/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (!/^[0-9]$/.test(e.key) && e.key !== 'Home' || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     const t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (!el.classList.contains('on') && dive.mode !== 'map') return;
     const blocking = booksDocked() ? '.q-juan-veil:not(.side)' : '.ce-ov.on, .q-juan-veil';
     if (document.querySelector(blocking) || game.select.date().busy) return;
+    if (e.key === 'Home') {
+      if (dive.mode !== 'map' || dive.busy || picking || document.querySelector('.ce-ov.on, .q-kewei')) return;
+      const center = focus?.center || regionList()[byPlace(per.location)[0]]?.center || regionList()[byPlace(per.capital)[0]]?.center;
+      if (center) { e.preventDefault(); flyMapTo(center, 820); }
+      return;
+    }
     if (/^[1-5]$/.test(e.key) && !per.previewing && game.clock.state().enabled) {
       e.preventDefault();
       game.clock.setSpeed(Number(e.key));
@@ -1401,9 +1408,14 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
     juan({ title, note, width: '30rem', content: h('p', { style: { margin: 0, lineHeight: 2 } }, '这一卷还没有做好，这一版先不开。') });
   }
   function onBook(key, name) {
-    if (key === 'map') {
-      if (homeMap() && dive.mode === 'map') return focus && focus.center ? flyMapTo(focus.center, 820) : null;
-      return dive.mode === 'desk' ? enterMap() : dive.rise();
+    if (key === 'satchel') {
+      if (readOnly() || dive.busy || picking || game.select.date().busy) return;
+      if (bagScroll && !bagScroll.closing) return bagScroll.close('dismiss');
+      clearRight(null);
+      const j = openSatchel({ game });
+      bagScroll = j;
+      j.closed.then(() => { if (bagScroll === j) bagScroll = null; });
+      return;
     }
     // 寻人、诸册、邸报同时只开一样：点开一样先收其余；再点开着的那一样即收起（照 CK3 顶上诸钮再点即关）
     const page = { people: xunren, offices: officesPage, fiscal: fiscalPage, army: armyPage, realm: realmPage, wenyuan: wenyuanPage, keju: kejuPage, gongwei: gongweiPage,
@@ -1419,10 +1431,10 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
     if (key === 'people') return xunren.show(renwu.current);
     if (key === 'charge') return openCharge();
     // 家：本人人物窗的家人页（照 CK3 角色窗口的家人页：尊长、配偶、子女、同辈），舆图露着；五代家谱在详传，族谱另在朝野册「家族」
-    if (key === 'family') return renwu.show(per.name, { tab: 'kin' });
+    if (key === 'family') return renwu.show(per.name, { tab: 'kin', id: per.id });
     if (key === 'gazette') return gazette();
-    // 史：元首翻史馆（实录、起居注……）；通用一套是本人年谱——人物窗的履历页（履历与近事），国史非其所能翻
-    if (key === 'annals') return per.tier === 'sovereign' ? archivePage.show() : renwu.show(per.name, { tab: 'career' });
+    // 史：元首翻史馆（实录、起居注……）；通用一套是本人年谱——人物窗的履历页（履历与近事），国史非其所能翻；传稳定 id 防同名 NPC 抢占本人
+    if (key === 'annals') return per.tier === 'sovereign' ? archivePage.show() : renwu.show(per.name, { tab: 'career', id: per.id });
     if (key === 'offices') return officesPage.show();
     if (key === 'fiscal') return fiscalPage.show();
     if (key === 'army') return armyPage.show();
@@ -1653,13 +1665,13 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
   const leaveDeskScene = () => { el.classList.remove('on'); game.clock.suspendForModal('scene'); toStudyIfHome(); };
   const returnDeskScene = () => { el.classList.add('on'); game.clock.resumeFromModal('scene'); refresh(); backHome(); };
   const docket = createDocket({ root, study, game, profile: () => sceneProfile(), onPerson: (name) => renwu.show(name), onClose: returnDeskScene,
-    onSummon: (name) => { el.classList.add('on'); audiencePage.summon(name); } });
+    onSummon: (name, papers) => { el.classList.add('on'); audiencePage.summon(name, 'pick', papers); } });
   const issues = createIssues({ game, profile: () => prof, onConvene: (id) => !readOnly() && courtPage.convene(id), onSecret: (id) => { if (!readOnly()) mizhaoPage.pick(id); } });
   // 人物：照 CK3——点人像左边展开人物窗，书目「人」右边展开寻人；舆图在中间露着（同志 10-11：人物图志不必另做册页）
   const xunren = createXunren({ root, game, current: () => renwu.current, onPick: (name) => renwu.show(name), onBio: (name) => bioPage.show(name), seesHearts: () => per.tier === 'sovereign',
     colorOf: (name) => map.realmColorOf(facIdOf(name)) || '' });
   const renwu = createRenwu({ root, game,
-    viewer: () => ({ name: per.name, player: !per.previewing, sovereign: per.tier === 'sovereign', lord: (prof.bio && prof.bio.lord) || '主上' }),
+    viewer: () => ({ id: per.id, name: per.name, player: !per.previewing, sovereign: per.tier === 'sovereign', lord: (prof.bio && prof.bio.lord) || '主上' }),
     can: (name) => personCan(name),
     onAudience: (name) => audiencePage.summon(name), onLetter: (name) => openLetters(name), onOffice: (name) => bioPage.show(name, 'office'),
     onBio: (name) => bioPage.show(name), onFind: (name) => xunren.show(name), locate: (text) => locatePlace(text), compare: xunren.compare,
@@ -1676,7 +1688,7 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
   // 列传：召对、传书、官制、追赠（开撰写）、寻人
   const bioPage = createBio({ root, game, profile: () => prof, onAudience: (name) => { if (!readOnly()) audiencePage.summon(name); }, onLetter: (name) => openLetters(name),
     onOffices: () => officesPage.show(), onEdict: () => { if (!readOnly() && per.tier === 'sovereign') openEdict(); }, onAtlas: (name) => xunren.show(name),
-    viewer: () => per.name });
+    viewer: () => ({ id: per.id, name: per.name }) });
   const edictPage = createEdict({ root, study, game, profile: () => sceneProfile(), onClose: returnDeskScene, onPromulgate: () => confirmAdvance() });
   function openEdict(at) {
     leaveDeskScene();
@@ -1979,6 +1991,7 @@ export function createDesk({ root, stage, study, map, game, labels, clouds }) {
     },
     hide() {
       game.clock.pause('hide');
+      bagScroll?.close('cancel');
       if (dive.mode === 'map') dive.toStudy();
       el.classList.remove('on');
       game.setSurface(false);
