@@ -571,6 +571,9 @@
       failedBasis: null,
       receipt: null
     };
+    if (src.matterOrigin != null && String(src.matterOrigin).trim()) {
+      entry.source.matterOrigin = String(src.matterOrigin).trim();
+    }
 
     if (caseEvidence !== null) {
       // 一案只排一次，滚动裁判案单、回案、历史都不是真相。存档内保留不随它们淘汰的标记；
@@ -839,11 +842,13 @@
 
       var evText = entry.payload && entry.payload.eventText ? String(entry.payload.eventText) : '';
       if (entry.kind === 'deadline') {
+        var dlVis = entry.visibility === 'public' ? 'public' : 'hidden';
         var revDl = {
           id: entry.id,
           day: entry.day,
           resolvedDay: day,
           kind: 'deadline',
+          visibility: dlVis,
           status: 'overdue',
           title: entry.title,
           summary: entry.summary,
@@ -853,7 +858,9 @@
         };
         _pushBounded(tl.pendingReview, revDl, REVIEW_LIMIT);
         out.deadlines.push(revDl);
-        _note(evText || ('【期限到期】' + entry.title + '（第' + day + '日）：' + revDl.reason + '。'), opts);
+        if (dlVis === 'public') {
+          _note(evText || ('【期限到期】' + entry.title + '（第' + day + '日）：' + revDl.reason + '。'), opts);
+        }
         _emit('timeline:deadline', revDl);
       } else if (entry.kind === 'arrival') {
         var arrInfo = {

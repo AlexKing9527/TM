@@ -2,10 +2,10 @@
   "config": {
     "marker": "design-ok"
   },
-  "updatedAt": "2026-12-24T02:29:05.345Z",
+  "updatedAt": "2026-12-25T01:27:37.480Z",
   "totals": {
     "colors": 10707,
-    "fontSizes": 4499
+    "fontSizes": 4498
   },
   "files": {
     "editor-details.js": {
@@ -526,7 +526,7 @@
     },
     "tm-topbar-vars.js": {
       "colors": 6,
-      "fontSizes": 144
+      "fontSizes": 143
     },
     "tm-traits-data.js": {
       "colors": 9,
