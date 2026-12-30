@@ -2,10 +2,10 @@
   "config": {
     "marker": "design-ok"
   },
-  "updatedAt": "2026-12-29T08:32:18.184Z",
+  "updatedAt": "2026-12-30T15:33:45.414Z",
   "totals": {
     "colors": 10707,
-    "fontSizes": 4498
+    "fontSizes": 4499
   },
   "files": {
     "editor-details.js": {
@@ -426,7 +426,7 @@
     },
     "tm-patches.js": {
       "colors": 50,
-      "fontSizes": 151
+      "fontSizes": 152
     },
     "tm-pause-fab.js": {
       "colors": 23,
