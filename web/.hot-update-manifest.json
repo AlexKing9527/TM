@@ -2,7 +2,7 @@
   "type": "tianming-hot-update",
   "version": "1.3.5.3",
   "entry": "index.html",
-  "generatedAt": "2026-12-29T08:30:22.243Z",
+  "generatedAt": "2026-12-31T10:50:40.195Z",
   "files": [
     {
       "path": "ARCHITECTURE.md",
@@ -211,13 +211,13 @@
     },
     {
       "path": "assets/fonts/LongCang-Regular.ttf",
-      "sha256": "e5a3a1e2e2cb6fee66d1e7f821b5c04f3ad7792f1e5b3cac545c2e52173e908d",
-      "size": 9223160
+      "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+      "size": 5162508
     },
     {
       "path": "assets/fonts/MaShanZheng-Regular.ttf",
-      "sha256": "a29c99c161fc43ce6aba2d7c152065359c2cb3019be4ae6248171178cb7d04d5",
-      "size": 12736196
+      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "size": 5857936
     },
     {
       "path": "assets/fonts/README.md",
@@ -226,13 +226,13 @@
     },
     {
       "path": "assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf",
-      "sha256": "9dd76f7ab430edd091db24c3f18e71410325c1414141aad5fe67947873ffba06",
-      "size": 11787328
+      "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+      "size": 8328684
     },
     {
       "path": "assets/fonts/ZCOOLXiaoWei-Regular.ttf",
-      "sha256": "3e2d44b01c9a248a61bedae4f15c8aae501328b1f7adfe6e111a5da5aa5c5104",
-      "size": 10578152
+      "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+      "size": 6313808
     },
     {
       "path": "assets/portraits/shaosong/俺巴孩.png",
@@ -2781,8 +2781,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-4k.webp",
-      "sha256": "6ed02fbb891159422dd6c19dfcefeb032d55354c3902f6fa87fea9f0803e83d5",
-      "size": 333118
+      "sha256": "c7ddcba8e0bf41f86ec0eceea3746d3402cbb3212425b84201c5e52f2f7cf990",
+      "size": 918322
     },
     {
       "path": "assets/ui/home/home-ui-desk-v3-thumb.webp",
@@ -2791,8 +2791,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-4k.webp",
-      "sha256": "96a3594ad4d676f75d5f17d317c3eee209f7c291d636f493759042a4ab30dd00",
-      "size": 412224
+      "sha256": "33cd81cc6fc98b8159bb042781c15b7eb525ec0800163f498253f335f14601d8",
+      "size": 1145108
     },
     {
       "path": "assets/ui/home/home-ui-gate-v3-thumb.webp",
@@ -2801,8 +2801,8 @@
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-4k.webp",
-      "sha256": "2ccbb39e08922c18e5e7179364aa42eca794cf20297b62a17485741816db3a8e",
-      "size": 366370
+      "sha256": "80091a0fc54706bbd4c8ba7a1dde2e20145b33f6fff08954728e08c02d1377a8",
+      "size": 965320
     },
     {
       "path": "assets/ui/home/home-ui-map-v3-thumb.webp",
@@ -2811,18 +2811,18 @@
     },
     {
       "path": "assets/ui/workshop/cover-general.webp",
-      "sha256": "c5447a905ef47420aef8ae368eaeeaeb0376e915f9ba74968192f9d12f776936",
-      "size": 13220
+      "sha256": "1cfd87fbd201099ebd65846fe7c944325dc57b07ce0d822f191d056c0e1ba9d0",
+      "size": 13218
     },
     {
       "path": "assets/ui/workshop/cover-jiangnan.webp",
-      "sha256": "bd1868c78e53ac947974ccc0d9869ac77e9c3809c4e56e4d95b0b9497fe8dd20",
-      "size": 13870
+      "sha256": "09a8cb4519adf3bd486bbaa14d7e2474e3d1277f9c9d20b0f69f330e1a215f28",
+      "size": 13868
     },
     {
       "path": "assets/ui/workshop/cover-yanmen.webp",
-      "sha256": "ceee880f400bdb44e0b74d9ab5a4f65dd617a426045c6a16be6d9e7a3b70da38",
-      "size": 13362
+      "sha256": "acd679272e6bb4cb8082ba5801f038234bb86e7ec22fbb96bb53f7262f37901a",
+      "size": 13364
     },
     {
       "path": "assets/ui/workshop/hero-jianyan.webp",
