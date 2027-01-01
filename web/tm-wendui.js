@@ -12,6 +12,63 @@
 // 包含: 正式问对/密问/独召·问对弹窗模式+发起人选择+对话推进+提示词生成+结算
 // ============================================================
 
+// ── 立绘兜底：ch.portrait 为空时按人名查磁盘静态立绘（三套剧本目录）──
+// 真图相对 web/ 根：assets/portraits/<set>/<人名>.png。
+// 与 TM.WorkshopAssets.portraitFor 并列（工坊 IDB 包优先由调用方先试）。
+var _WD_PORTRAIT_SETS = ['shaosong', 'tang840', 'tianqi7'];
+function _wdPortraitSrc(ch, name) {
+  // 统一分池：按类型取图 + 性别锁定，显式 portrait 不合规也会被纠正。
+  // 模块不可用时保持原行为（显式优先 → 工坊包 → 同名静态图）。
+  try {
+    var PP = window.TMPortraitPools;
+    if (PP && typeof PP.pick === 'function') {
+      var pooled = PP.pick(ch || name);
+      if (pooled) return pooled;
+    }
+  } catch (_) {}
+  var explicit = ch && ch.portrait;
+  if (explicit) return explicit;
+  var nm = name || (ch && ch.name) || '';
+  if (!nm) return '';
+  try {
+    var WA = window.TM && TM.WorkshopAssets;
+    var viaWA = WA && typeof WA.portraitFor === 'function' ? WA.portraitFor(nm) : '';
+    if (viaWA) return viaWA;
+  } catch (_) {}
+  return 'assets/portraits/shaosong/' + encodeURIComponent(String(nm)) + '.png';
+}
+// img 失败时：先切下一个剧本目录；三套都没有则显示首字。名字从 data-nm 读，避免引号嵌套。
+function _wdPortraitErr(img) {
+  var name = img.getAttribute('data-nm') || '';
+  // 优先在类型池内换一张：旧实现会跳到 tang840/tianqi7 同名图，
+  // 那可能属于别的朝代甚至别的性别（例如妃子拿到男文官）。
+  try {
+    var PP = window.TMPortraitPools;
+    if (PP && name && !img.getAttribute('data-pool-alt')) {
+      // 先在同朝代/同身份/同性别的大众脸池里换一张（池内只登记磁盘真实存在的图）。
+      var alt = (typeof PP.genericPick === 'function' ? PP.genericPick(name, null, img.getAttribute('src')) : '')
+        || (typeof PP.alternate === 'function' ? PP.alternate(name, img.getAttribute('src')) : '');
+      if (alt) { img.setAttribute('data-pool-alt', '1'); img.src = alt; return; }
+    }
+  } catch (_) {}
+  var sets = _WD_PORTRAIT_SETS;
+  var cur = img.getAttribute('data-pset');
+  var i = cur == null ? 0 : (parseInt(cur, 10) + 1);
+  if (i < sets.length) {
+    img.setAttribute('data-pset', String(i));
+    img.src = 'assets/portraits/' + sets[i] + '/' + encodeURIComponent(name) + '.png';
+    return;
+  }
+  var host = img.parentNode;
+  img.style.display = 'none';
+  if (host) {
+    var ph = document.createElement('span');
+    ph.className = 'wd-portrait-ph';
+    ph.textContent = String(name || '?').charAt(0);
+    host.appendChild(ph);
+  }
+}
+
 // ============================================================
 //  问对（弹窗模式）
 // ============================================================
@@ -221,7 +278,7 @@ function renderWenduiChars(force, options){
       }
       var _safeName = ch.name.replace(/'/g, "\\'");
       var _initial = escHtml(String(ch.name||'?').charAt(0));
-      var _portraitHtml = ch.portrait ? '<img src="'+escHtml(ch.portrait)+'" loading="lazy" decoding="async">' : _initial;
+      var _ps = _wdPortraitSrc(ch, ch.name); var _portraitHtml = _ps ? '<img src="'+escHtml(_ps)+'" loading="lazy" decoding="async" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(ch.name) + '">' : _initial;
       html += '<div class="wdp-req-item">';
       html += '<div class="wdp-req-portrait">' + _portraitHtml + '</div>';
       html += '<div class="wdp-req-info"><div class="wdp-req-name">' + escHtml(ch.name) + '</div><div class="wdp-req-reason">' + reason + '</div></div>';
@@ -245,7 +302,7 @@ function renderWenduiChars(force, options){
       var _hasHist = (GM.wenduiHistory && GM.wenduiHistory[ch.name] && GM.wenduiHistory[ch.name].length > 0);
       var _loyDisp = typeof _fmtNum1==='function' ? _fmtNum1(ch.loyalty) : (ch.loyalty||0);
       var _initial = escHtml(String(ch.name||'?').charAt(0));
-      var _portraitHtml = ch.portrait ? '<img src="'+escHtml(ch.portrait)+'" loading="lazy" decoding="async">' : _initial;
+      var _ps = _wdPortraitSrc(ch, ch.name); var _portraitHtml = _ps ? '<img src="'+escHtml(_ps)+'" loading="lazy" decoding="async" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(ch.name) + '">' : _initial;
       var _spouseMark = _wdIsPlayerConsort(ch) ? '<span class="spouse">\u2766</span>' : '';
       html += '<div class="wdp-char-card ' + _cardCls + ' ' + _loyCls + (_hasHist?' has-hist':'') + '" onclick="openWenduiPick(\'' + ch.name.replace(/'/g,"") + '\')">';
       html += '<div class="wdp-char-top">';
@@ -308,7 +365,7 @@ function openWenduiPick(name) {
   _wdPickedMode = 'formal';
   var hist = GM.wenduiHistory && GM.wenduiHistory[name] && GM.wenduiHistory[name].length > 0;
   var _initial = escHtml(String(name||'?').charAt(0));
-  var _portraitHtml = ch.portrait ? '<img src="'+escHtml(ch.portrait)+'" loading="lazy" decoding="async">' : _initial;
+  var _ps = _wdPortraitSrc(ch, ch.name); var _portraitHtml = _ps ? '<img src="'+escHtml(_ps)+'" loading="lazy" decoding="async" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(ch.name) + '">' : _initial;
   var _subTitle = escHtml((ch.officialTitle || ch.title || '').slice(0,20)) + (_wdIsPlayerConsort(ch) ? ' · 后妃' : '');
   var modal = document.createElement('div');
   modal.className = 'modal-bg show';
@@ -506,7 +563,7 @@ function openWenduiModal(name, mode, prefillMsg) {
     // 立绘对话两栏：左立绘舞台 + 右(原 hint/topics/chat/footer)·2026-06 landing
     + '<div class="wd-modal-body">'
     + '<div class="wd-actor">'
-    +   '<div class="wd-actor-stage">' + (ch && ch.portrait ? '<img class="wd-actor-img" src="' + escHtml(ch.portrait) + '" alt="">' : '<div class="wd-actor-ph">' + escHtml(String(name||'?').charAt(0)) + '</div>') + '<div class="wd-actor-vig"></div></div>'
+    +   '<div class="wd-actor-stage">' + (ch && _wdPortraitSrc(ch, name) ? '<img class="wd-actor-img" src="' + escHtml(_wdPortraitSrc(ch, name)) + '" alt="" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(name) + '">' : '<div class="wd-actor-ph">' + escHtml(String(name||'?').charAt(0)) + '</div>') + '<div class="wd-actor-vig"></div></div>'
     +   '<div class="wd-actor-plate"><div class="wd-actor-nm">' + escHtml(name) + '</div><div class="wd-actor-rl">' + escHtml(ch ? (ch.officialTitle || ch.title || '') : '') + ' · ' + modeLabel + '</div></div>'
     + '</div>'
     + '<div class="wd-main">'
@@ -582,9 +639,9 @@ function openWenduiModal(name, mode, prefillMsg) {
         _peers.push(_c);
       }
       if (_peers.length) {
-        var _figs = '<div class="wd-court-fig on" title="' + escHtml(name) + '">' + (ch && ch.portrait ? '<img src="' + escHtml(ch.portrait) + '">' : '<span style="color:#a98f55">' + escHtml(String(name||'?').charAt(0)) + '</span>') + '<span class="wd-court-nm">' + escHtml(name) + '</span></div>';
+        var _figs0 = ch && _wdPortraitSrc(ch, name); var _figs = '<div class="wd-court-fig on" title="' + escHtml(name) + '">' + (_figs0 ? '<img src="' + escHtml(_figs0) + '" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(name) + '">' : '<span style="color:#a98f55">' + escHtml(String(name||'?').charAt(0)) + '</span>') + '<span class="wd-court-nm">' + escHtml(name) + '</span></div>';
         _peers.forEach(function(_c) {
-          var _pic = _c.portrait ? '<img src="' + escHtml(_c.portrait) + '">' : '<span style="color:#a98f55">' + escHtml(String(_c.name).charAt(0)) + '</span>';
+          var _psrc5 = _wdPortraitSrc(_c, _c.name); var _pic = _psrc5 ? '<img src="' + escHtml(_psrc5) + '" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(_c.name) + '">' : '<span style="color:#a98f55">' + escHtml(String(_c.name).charAt(0)) + '</span>';
           _figs += '<div class="wd-court-fig" title="' + escHtml(_c.name) + '" onclick="closeWenduiModal();openWenduiPick(\'' + String(_c.name).replace(/'/g, '') + '\')">' + _pic + '<span class="wd-court-nm">' + escHtml(_c.name) + '</span></div>';
         });
         var _strip = document.createElement('div'); _strip.className = 'wd-court';
@@ -1377,7 +1434,7 @@ async function _wdNpcInitiateSpeak(name) {
   // 创建NPC气泡
   var div = document.createElement('div');
   div.className = 'wendui-npc';
-  div.innerHTML = (ch.portrait?'<img src="'+escHtml(ch.portrait)+'" loading="lazy" decoding="async" style="width:28px;height:28px;object-fit:cover;border-radius:50%;flex-shrink:0;border:1.5px solid var(--gold-d);">':'<div style="width:28px;height:28px;border-radius:50%;background:var(--bg-4);display:flex;align-items:center;justify-content:center;font-size:0.8rem;border:1.5px solid var(--gold-d);flex-shrink:0;">\uD83D\uDC64</div>')
+  var _ps6 = _wdPortraitSrc(ch, name); div.innerHTML = (_ps6?'<img src="'+escHtml(_ps6)+'" loading="lazy" decoding="async" onerror="_wdPortraitErr(this)" data-nm="' + escHtml(name) + '" style="width:28px;height:28px;object-fit:cover;border-radius:50%;flex-shrink:0;border:1.5px solid var(--gold-d);">':'<div style="width:28px;height:28px;border-radius:50%;background:var(--bg-4);display:flex;align-items:center;justify-content:center;font-size:0.8rem;border:1.5px solid var(--gold-d);flex-shrink:0;">\uD83D\uDC64</div>')
     + '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + '</div>'
     + '<div class="wendui-npc-bubble wd-selectable" id="wd-init-bubble">\u2026</div></div>';
   chatEl.appendChild(div);
@@ -2299,7 +2356,7 @@ function _wdAppendNpcBubble(chat, name, ch, text, loyaltyDelta, suggestions, ton
   var _lF = typeof _fmtNum1==='function' ? _fmtNum1 : function(x){return x;};
   if (loyaltyDelta && loyaltyDelta > 0) deltaTag = ' <span style="color:var(--green);font-size:0.7rem;">忠+' + _lF(loyaltyDelta) + '</span>';
   else if (loyaltyDelta && loyaltyDelta < 0) deltaTag = ' <span style="color:var(--red);font-size:0.7rem;">忠' + _lF(loyaltyDelta) + '</span>';
-  var _portrait = ch && ch.portrait ? '<img src="'+escHtml(ch.portrait)+'" loading="lazy" decoding="async" style="width:28px;height:28px;object-fit:cover;border-radius:50%;flex-shrink:0;">' : '';
+  var _ps7 = (ch && _wdPortraitSrc(ch, ch.name || name)) || ''; var _portrait = _ps7 ? '<img src="'+escHtml(_ps7)+'" loading="lazy" decoding="async" onerror="_wdPortraitErr(this)" data-nm="' + escHtml((ch&&ch.name||name)) + '" style="width:28px;height:28px;object-fit:cover;border-radius:50%;flex-shrink:0;">' : '';
   var _ts = (typeof _wdShichen === 'function') ? _wdShichen(chat.children.length) : '';
   div.innerHTML = _portrait + '<div style="flex:1;min-width:0;"><div class="wendui-npc-name">' + escHtml(name) + deltaTag + '</div>'
     + '<div class="wendui-npc-bubble wd-selectable">' + escHtml(text) + '<span class="wd-ts">' + _ts + '</span></div>'

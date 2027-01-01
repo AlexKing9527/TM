@@ -3011,11 +3011,14 @@
         "_memIsPlayerChar",
         "_memMarkIllegalPresenter",
         "_memMergeTaskReports",
+        "_memNoteAct",
+        "_memNoteVerdict",
         "_memPlayerFaction",
         "_memPlayerNameMap",
         "_memResolve",
         "_memSafePresenterName",
         "_memSameFactionAsPlayer",
+        "_memSendByRoad",
         "_memorialHoldFields",
         "_memorialSendReply",
         "_memorialSupersedeOpeningHold",
@@ -3024,6 +3027,7 @@
         "_stageMemorialDecision",
         "_summonForMemorial",
         "_summonRecall",
+        "_tmSendMemorial",
         "genMemorialsAI",
         "generateMemorials",
         "renderMemorials"
@@ -3059,7 +3063,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -4262,11 +4268,14 @@
         "_probeRunOutput",
         "_probeRunSelfReport",
         "_refreshBothProbePanels",
+        "_renderActorSettingsHtml",
         "_renderEvidenceDetails",
         "_renderMemoryDiagnosticsButton",
         "_renderModelProbePanel",
         "_renderRefereeInsightsHtml",
         "_saveSecondaryAPI",
+        "_setActorFloor",
+        "_setActorsEnabled",
         "_setAgentMemoryDepth",
         "_setAgentTranscriptRounds",
         "_setAiSubcallConcurrency",
@@ -4419,7 +4428,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -4434,7 +4445,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -12822,7 +12835,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -12837,7 +12852,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -12852,7 +12869,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -12867,7 +12886,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
@@ -12882,7 +12903,9 @@
       "loadPolicy": "eager-ordered",
       "platform": "any",
       "sideEffects": "legacy-unknown",
-      "provides": [],
+      "provides": [
+        "TM"
+      ],
       "consumes": [],
       "dependsOn": [],
       "mustLoadBefore": [],
